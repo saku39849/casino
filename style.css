@@ -1,0 +1,914 @@
+:root {
+  --bg-dark: #0d1117;
+  --bg-panel: #161b22;
+  --felt-green: #0f4c29;
+  --felt-border: #1e7e46;
+  --gold: #f5b942;
+  --gold-hover: #ffd166;
+  --purple: #8b5cf6;
+  --danger: #ef4444;
+  --text-main: #f0f6fc;
+  --text-muted: #8b949e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top, #1b2432 0%, var(--bg-dark) 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ログイン・新規登録画面 */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.auth-box {
+  background: var(--bg-panel);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.auth-logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #0d1117;
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-tab.active {
+  background: var(--gold);
+  color: #111;
+}
+
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: #e2e8f0;
+  font-weight: bold;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: white;
+  font-size: 1rem;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  padding-right: 44px;
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.pw-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.pw-hint code {
+  background: #21262d;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--gold);
+}
+
+.auth-error {
+  color: #f87171;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  min-height: 20px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.guest-area {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #30363d;
+  text-align: center;
+}
+
+.guest-btn {
+  background: transparent;
+  border: 1px solid #484f58;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.guest-btn:hover {
+  color: white;
+  border-color: white;
+}
+
+/* フィーバーバナー */
+.fever-banner {
+  background: linear-gradient(90deg, #dc2626, #f59e0b, #dc2626);
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+/* ヘッダー */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: rgba(13, 17, 23, 0.95);
+  border-bottom: 2px solid var(--gold);
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo h1 {
+  font-size: 1.4rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.rank-badge {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+/* 通貨表示・操作 */
+.wallet-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: #21262d;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid #30363d;
+}
+
+.coin-display {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.currency-unit {
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.wallet-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-add, .btn-custom {
+  background: #238636;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-add:hover { background: #2ea043; }
+.btn-custom { background: var(--purple); }
+.btn-custom:hover { opacity: 0.9; }
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-header-btn {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid #fca5a5;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+}
+
+.admin-header-btn:hover {
+  background: #b91c1c;
+}
+
+.user-badge {
+  background: #21262d;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.icon-btn {
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: white;
+  font-size: 1.1rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.logout-btn {
+  background: #30363d;
+  border: 1px solid #484f58;
+  color: #f87171;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #da3633;
+  color: white;
+}
+
+/* ナビゲーション */
+.game-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+}
+
+.nav-btn {
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  border: 1px solid #30363d;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover {
+  border-color: var(--gold);
+  color: var(--text-main);
+}
+
+.nav-btn.active {
+  background: var(--gold);
+  color: #111;
+  border-color: var(--gold);
+}
+
+/* カジノフロア */
+.casino-floor {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.bet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg-panel);
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  border: 1px solid #30363d;
+}
+
+.bet-bar input {
+  width: 110px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: #0d1117;
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.quick-bets button {
+  background: #30363d;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.quick-bets button:hover {
+  background: #484f58;
+}
+
+/* ゲームパネル */
+.game-panel {
+  display: none;
+  background: var(--bg-panel);
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.game-panel.active {
+  display: block;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #30363d;
+  padding-bottom: 10px;
+}
+
+.rule-btn {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.rule-btn:hover {
+  background: rgba(245, 185, 66, 0.15);
+}
+
+/* カードテーブル */
+.card-table {
+  background: radial-gradient(circle, var(--felt-green) 0%, #09331b 100%);
+  border: 4px solid var(--felt-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.card-table.two-col {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.hand-area {
+  text-align: center;
+  flex: 1;
+  min-width: 240px;
+}
+
+.hand-area h3 {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: #d1fae5;
+}
+
+.cards-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 95px;
+}
+
+.playing-card {
+  width: 66px;
+  height: 94px;
+  background: white;
+  color: #111;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  user-select: none;
+  position: relative;
+  transition: transform 0.2s;
+}
+
+.playing-card.red { color: #dc2626; }
+.playing-card.back {
+  background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 8px, #1e3a8a 8px, #1e3a8a 16px);
+  color: transparent;
+  border: 2px solid white;
+}
+
+.poker-hand .playing-card {
+  cursor: pointer;
+}
+
+.playing-card.held {
+  transform: translateY(-10px);
+  border: 3px solid var(--gold);
+}
+
+.playing-card.held::after {
+  content: "HOLD";
+  position: absolute;
+  bottom: -20px;
+  background: var(--gold);
+  color: #111;
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* スロット */
+.slot-machine {
+  background: #0d1117;
+  border: 3px solid var(--gold);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.jackpot-banner {
+  background: linear-gradient(90deg, #b91c1c, #d97706, #b91c1c);
+  padding: 6px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+.reels {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.reel {
+  width: 90px;
+  height: 90px;
+  background: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  box-shadow: inset 0 0 12px rgba(0,0,0,0.5);
+}
+
+.slot-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+/* バカラベット選択 */
+.baccarat-bets {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.bet-choice {
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  border: 2px solid transparent;
+}
+
+.bet-choice.player { background: #1d4ed8; }
+.bet-choice.tie { background: #047857; }
+.bet-choice.banker { background: #b91c1c; }
+
+.roadmap-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.history-dots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.dot.P { background: #2563eb; }
+.dot.B { background: #dc2626; }
+.dot.T { background: #059669; }
+
+/* ルーレット */
+.roulette-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--felt-green);
+  border: 3px solid var(--felt-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  gap: 20px;
+}
+
+.wheel-display {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #111;
+  border: 6px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: bold;
+}
+
+.roulette-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bet-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.bet-group h4 {
+  width: 100%;
+  color: var(--gold);
+  font-size: 0.9rem;
+}
+
+/* ボタン・メッセージ */
+.game-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  background: #30363d;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.action-btn.gold { background: var(--gold); color: #111; }
+.action-btn.gold:hover:not(:disabled) { background: var(--gold-hover); }
+.action-btn.purple { background: var(--purple); }
+.action-btn.danger { background: var(--danger); }
+
+.game-message {
+  margin-top: 16px;
+  text-align: center;
+  padding: 12px;
+  background: #0d1117;
+  border-radius: 8px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.poker-paytable-mini {
+  font-size: 0.78rem;
+  background: #0d1117;
+  padding: 8px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  text-align: center;
+  color: #cbd5e1;
+}
+
+.hint-text {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* モーダル */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 200;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.75);
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.modal-content {
+  background: var(--bg-panel);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-content.small {
+  max-width: 420px;
+  text-align: center;
+}
+
+.modal-content.admin-modal-box {
+  max-width: 780px;
+  border-color: #ef4444;
+}
+
+.close-btn {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.rule-text {
+  margin-top: 14px;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.rule-text h4 {
+  color: var(--gold);
+  margin-top: 12px;
+}
+
+.modal-content.small input {
+  width: 100%;
+  padding: 10px;
+  margin: 14px 0;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: #0d1117;
+  color: white;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.stats-list {
+  list-style: none;
+  text-align: left;
+  margin: 16px 0;
+  line-height: 2;
+}
+
+.rank-guide {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: #0d1117;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* 管理者パネル内部 */
+.admin-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 6px 0 16px;
+}
+
+.admin-section {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.admin-section h3 {
+  font-size: 0.95rem;
+  color: #fca5a5;
+  margin-bottom: 10px;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.admin-row input, .admin-row select {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #484f58;
+  background: #161b22;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.admin-row .action-btn {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.fever-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  color: #fbbf24;
+  cursor: pointer;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.admin-table th, .admin-table td {
+  padding: 8px;
+  border-bottom: 1px solid #30363d;
+}
+
+.admin-table th {
+  color: var(--gold);
+}
+
+.mini-btn {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.mini-btn.ban { background: #d97706; color: white; }
+.mini-btn.del { background: #dc2626; color: white; }
+
+.admin-log {
+  max-height: 110px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  color: #a5d6ff;
+  line-height: 1.6;
+}
