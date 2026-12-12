@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAKU CASINO - 5大カジノゲーム＆ルールガイド</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ログイン・新規登録画面 -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-box">
+      <div class="auth-logo">👑 SAKU CASINO</div>
+      <p class="auth-subtitle">アカウントでログインしてsakuコインや戦績を保存しよう</p>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthMode('login')">ログイン</button>
+        <button id="tab-register" class="auth-tab" onclick="switchAuthMode('register')">新規アカウント作成</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="input-group">
+          <label for="auth-username">プレイヤー名（ユーザー名）</label>
+          <input type="text" id="auth-username" placeholder="例: saku" required autocomplete="username">
+        </div>
+
+        <div class="input-group">
+          <label for="auth-password">パスワード（4文字以上）</label>
+          <div class="password-wrapper">
+            <input type="password" id="auth-password" placeholder="例: 1234" required minlength="4" autocomplete="current-password">
+            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" title="パスワードを表示">👁️</button>
+          </div>
+          <small class="pw-hint">※管理者ログイン: 名前 <code>admin</code> / パスワード <code>saku1234</code></small>
+        </div>
+
+        <div id="auth-error" class="auth-error"></div>
+
+        <button type="submit" id="auth-submit-btn" class="action-btn gold full-width">ログインする</button>
+      </form>
+
+      <div class="guest-area">
+        <button type="button" class="guest-btn" onclick="loginAsGuest()">ログインせずにゲストで遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フィーバーイベントバナー（管理者がONにした時だけ表示） -->
+  <div id="fever-banner" class="fever-banner hidden">
+    🔥 只今【管理者開催イベント】全ゲーム配当 2倍 フィーバー中！！ 🔥
+  </div>
+
+  <!-- ヘッダー＆通貨管理バー -->
+  <header class="top-bar">
+    <div class="logo">
+      <span class="crown">👑</span>
+      <h1>SAKU CASINO</h1>
+      <span class="rank-badge" id="vip-rank">ビギナー</span>
+    </div>
+
+    <div class="wallet-area">
+      <div class="coin-display">
+        <span class="coin-icon">🪙</span>
+        <span id="balance">10,000</span>
+        <span class="currency-unit">sakuコイン</span>
+      </div>
+      <div class="wallet-controls">
+        <button class="btn-add" onclick="addCoins(1000)">+1,000</button>
+        <button class="btn-add" onclick="addCoins(10000)">+10,000</button>
+        <button class="btn-custom" onclick="openCustomCoinModal()">自由に追加</button>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- 管理者専用ボタン（adminログイン時のみ表示） -->
+      <button id="admin-open-btn" class="admin-header-btn hidden" onclick="openAdminModal()">🛡️ 管理者パネル</button>
+
+      <div class="user-badge" title="ログイン中のアカウント">
+        👤 <span id="current-user-name">ゲスト</span>
+      </div>
+      <button id="sound-toggle" class="icon-btn" onclick="toggleSound()" title="効果音切替">🔊</button>
+      <button class="icon-btn" onclick="openStatsModal()" title="戦績・統計">📊</button>
+      <button class="logout-btn" onclick="logoutUser()" title="ログアウト / アカウント切替">ログアウト</button>
+    </div>
+  </header>
+
+  <!-- ゲーム選択ナビゲーション -->
+  <nav class="game-nav">
+    <button class="nav-btn active" data-game="slot" onclick="switchGame('slot')">🎰 スロット</button>
+    <button class="nav-btn" data-game="blackjack" onclick="switchGame('blackjack')">🃏 ブラックジャック</button>
+    <button class="nav-btn" data-game="baccarat" onclick="switchGame('baccarat')">🎴 バカラ</button>
+    <button class="nav-btn" data-game="roulette" onclick="switchGame('roulette')">🎡 ルーレット</button>
+    <button class="nav-btn" data-game="poker" onclick="switchGame('poker')">♠️ ポーカー</button>
+  </nav>
+
+  <!-- メインコンテンツ -->
+  <main class="casino-floor">
+    <!-- 共通ベットコントロール -->
+    <section class="bet-bar">
+      <label for="bet-amount">ベット額:</label>
+      <input type="number" id="bet-amount" value="500" min="10" step="10">
+      <div class="quick-bets">
+        <button onclick="setBet(100)">100</button>
+        <button onclick="setBet(500)">500</button>
+        <button onclick="setBet(2000)">2,000</button>
+        <button onclick="setBetHalf()">1/2</button>
+        <button onclick="setBetMax()">ALL IN</button>
+      </div>
+    </section>
+
+    <!-- 1. スロットマシン -->
+    <section id="game-slot" class="game-panel active">
+      <div class="panel-header">
+        <h2>🎰 SAKU MEGA SLOTS</h2>
+        <button class="rule-btn" onclick="openRuleModal('slot')">📖 ルール・配当表</button>
+      </div>
+      <div class="slot-machine">
+        <div class="jackpot-banner">🔥 JACKPOT (7️⃣7️⃣7️⃣): ベット額の 50倍！ 🔥</div>
+        <div class="reels">
+          <div class="reel" id="reel1">🍒</div>
+          <div class="reel" id="reel2">🍋</div>
+          <div class="reel" id="reel3">💎</div>
+        </div>
+        <div class="slot-controls">
+          <button id="spin-btn" class="action-btn gold" onclick="playSlot()">SPIN! (回す)</button>
+          <label class="auto-spin-label">
+            <input type="checkbox" id="auto-spin-check" onchange="toggleAutoSpin()"> オートスピン
+          </label>
+        </div>
+      </div>
+      <div id="slot-msg" class="game-message">リールを回してsakuコインを稼ごう！</div>
+    </section>
+
+    <!-- 2. ブラックジャック -->
+    <section id="game-blackjack" class="game-panel">
+      <div class="panel-header">
+        <h2>🃏 BLACKJACK</h2>
+        <button class="rule-btn" onclick="openRuleModal('blackjack')">📖 ルール説明</button>
+      </div>
+      <div class="card-table">
+        <div class="hand-area">
+          <h3>ディーラーの手札 (<span id="bj-dealer-score">0</span>)</h3>
+          <div id="bj-dealer-cards" class="cards-container"></div>
+        </div>
+        <div class="hand-area">
+          <h3>あなたの手札 (<span id="bj-player-score">0</span>)</h3>
+          <div id="bj-player-cards" class="cards-container"></div>
+        </div>
+      </div>
+      <div class="game-controls">
+        <button id="bj-deal-btn" class="action-btn gold" onclick="startBlackjack()">ディール (開始)</button>
+        <button id="bj-hit-btn" class="action-btn" onclick="bjHit()" disabled>ヒット (もう1枚)</button>
+        <button id="bj-stand-btn" class="action-btn" onclick="bjStand()" disabled>スタンド (勝負)</button>
+        <button id="bj-double-btn" class="action-btn purple" onclick="bjDouble()" disabled>ダブルダウン (倍賭け)</button>
+      </div>
+      <div id="bj-msg" class="game-message">21に近づけてディーラーに勝利しよう！</div>
+    </section>
+
+    <!-- 3. バカラ -->
+    <section id="game-baccarat" class="game-panel">
+      <div class="panel-header">
+        <h2>🎴 BACCARAT</h2>
+        <button class="rule-btn" onclick="openRuleModal('baccarat')">📖 ルール説明</button>
+      </div>
+      <div class="baccarat-bets">
+        <label class="bet-choice player">
+          <input type="radio" name="bacc-bet" value="PLAYER" checked>
+          <span>PLAYER (2.0倍)</span>
+        </label>
+        <label class="bet-choice tie">
+          <input type="radio" name="bacc-bet" value="TIE">
+          <span>TIE 引き分け (9.0倍)</span>
+        </label>
+        <label class="bet-choice banker">
+          <input type="radio" name="bacc-bet" value="BANKER">
+          <span>BANKER (1.95倍)</span>
+        </label>
+      </div>
+      <div class="card-table two-col">
+        <div class="hand-area">
+          <h3>PLAYER (<span id="bacc-player-score">-</span>)</h3>
+          <div id="bacc-player-cards" class="cards-container"></div>
+        </div>
+        <div class="hand-area">
+          <h3>BANKER (<span id="bacc-banker-score">-</span>)</h3>
+          <div id="bacc-banker-cards" class="cards-container"></div>
+        </div>
+      </div>
+      <div class="game-controls">
+        <button class="action-btn gold" onclick="playBaccarat()">勝負する！</button>
+      </div>
+      <div class="roadmap-bar">
+        <span>履歴 (罫線): </span>
+        <div id="bacc-history" class="history-dots"></div>
+      </div>
+      <div id="bacc-msg" class="game-message">PLAYER と BANKER どちらが9に近いか予想しよう！</div>
+    </section>
+
+    <!-- 4. ルーレット -->
+    <section id="game-roulette" class="game-panel">
+      <div class="panel-header">
+        <h2>🎡 EUROPEAN ROULETTE</h2>
+        <button class="rule-btn" onclick="openRuleModal('roulette')">📖 ルール・倍率説明</button>
+      </div>
+      <div class="roulette-stage">
+        <div id="roulette-wheel" class="wheel-display">0</div>
+        <div class="roulette-options">
+          <div class="bet-group">
+            <h4>色・奇偶・大小 (2倍)</h4>
+            <label><input type="radio" name="roul-type" value="RED" checked> 🔴 赤 (RED)</label>
+            <label><input type="radio" name="roul-type" value="BLACK"> ⚫ 黒 (BLACK)</label>
+            <label><input type="radio" name="roul-type" value="EVEN"> 偶数 (EVEN)</label>
+            <label><input type="radio" name="roul-type" value="ODD"> 奇数 (ODD)</label>
+            <label><input type="radio" name="roul-type" value="LOW"> 1〜18</label>
+            <label><input type="radio" name="roul-type" value="HIGH"> 19〜36</label>
+          </div>
+          <div class="bet-group">
+            <h4>1点予想 (36倍)</h4>
+            <label>
+              <input type="radio" name="roul-type" value="NUMBER"> 数字指定:
+              <input type="number" id="roul-number" min="0" max="36" value="7">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="game-controls">
+        <button id="roul-spin-btn" class="action-btn gold" onclick="playRoulette()">ホイールを回す！</button>
+      </div>
+      <div id="roul-msg" class="game-message">予想を選んでルーレットを回そう！</div>
+    </section>
+
+    <!-- 5. ビデオポーカー -->
+    <section id="game-poker" class="game-panel">
+      <div class="panel-header">
+        <h2>♠️ VIDEO POKER (Jacks or Better)</h2>
+        <button class="rule-btn" onclick="openRuleModal('poker')">📖 役一覧・ルール</button>
+      </div>
+      <div class="poker-paytable-mini">
+        ロイヤル: 250x | ストレートフラッシュ: 50x | フォーカード: 25x | フルハウス: 9x | フラッシュ: 6x | ストレート: 4x | スリーカード: 3x | ツーペア: 2x | ワンペア(J以上): 1x
+      </div>
+      <div class="card-table">
+        <div id="poker-cards" class="cards-container poker-hand"></div>
+      </div>
+      <p class="hint-text">※残したいカードをクリックして「HOLD」してからドローしてください</p>
+      <div class="game-controls">
+        <button id="poker-deal-btn" class="action-btn gold" onclick="startPoker()">ディール (配る)</button>
+        <button id="poker-draw-btn" class="action-btn purple" onclick="drawPoker()" disabled>ドロー (交換して勝負)</button>
+      </div>
+      <div id="poker-msg" class="game-message">最強のポーカー役を作ろう！</div>
+    </section>
+  </main>
+
+  <!-- 🛡️ 管理者専用ダッシュボードモーダル -->
+  <div id="admin-modal" class="modal">
+    <div class="modal-content admin-modal-box">
+      <span class="close-btn" onclick="closeModal('admin-modal')">&times;</span>
+      <h2>🛡️ SAKU CASINO 管理者コントロールパネル</h2>
+      <p class="admin-desc">登録アカウントへのsakuコイン送付・没収、イベント開催、アカウント管理が行えます。</p>
+
+      <!-- 1. 全体イベント＆ばらまき操作 -->
+      <div class="admin-section">
+        <h3>⚡ 全体イベント・一斉配布</h3>
+        <div class="admin-row">
+          <label class="fever-switch">
+            <input type="checkbox" id="admin-fever-toggle" onchange="toggleFeverEvent()">
+            <span>🔥 全ゲーム配当2倍フィーバーを開催する</span>
+          </label>
+        </div>
+        <div class="admin-row">
+          <input type="number" id="admin-rain-amount" value="50000" min="1" placeholder="配布コイン数">
+          <button class="action-btn gold" onclick="adminDistributeAll()">🎁 全アカウントに一斉配布</button>
+        </div>
+      </div>
+
+      <!-- 2. 特定アカウントへコイン送付・操作 -->
+      <div class="admin-section">
+        <h3>💸 指定アカウントへsakuコイン送付 / 操作</h3>
+        <div class="admin-row">
+          <select id="admin-target-user"></select>
+          <input type="number" id="admin-send-amount" value="10000" placeholder="枚数">
+          <button class="action-btn gold" onclick="adminModifyCoins(1)">送る (+)</button>
+          <button class="action-btn danger" onclick="adminModifyCoins(-1)">減らす (-)</button>
+        </div>
+      </div>
+
+      <!-- 3. 登録アカウント一覧管理 -->
+      <div class="admin-section">
+        <h3>👥 登録ユーザー一覧（パスワード・残高・BAN管理）</h3>
+        <div class="table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ユーザー名</th>
+                <th>パスワード</th>
+                <th>所持sakuコイン</th>
+                <th>状態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-user-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. 操作ログ -->
+      <div class="admin-section">
+        <h3>📜 管理者操作ログ</h3>
+        <div id="admin-log-box" class="admin-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ルール解説モーダル -->
+  <div id="rule-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('rule-modal')">&times;</span>
+      <h2 id="rule-title">ルール説明</h2>
+      <div id="rule-body" class="rule-text"></div>
+    </div>
+  </div>
+
+  <!-- sakuコイン自由追加モーダル -->
+  <div id="coin-modal" class="modal">
+    <div class="modal-content small">
+      <span class="close-btn" onclick="closeModal('coin-modal')">&times;</span>
+      <h2>🪙 sakuコインを自由に追加</h2>
+      <p>好きな金額を入力して補充できます（マイナス値で減らすことも可能）。</p>
+      <input type="number" id="custom-coin-input" placeholder="例: 50000" value="50000">
+      <div class="modal-actions">
+        <button class="action-btn gold" onclick="applyCustomCoins()">追加する</button>
+        <button class="action-btn danger" onclick="resetCoins()">初期値(10,000)にリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 戦績・統計モーダル -->
+  <div id="stats-modal" class="modal">
+    <div class="modal-content small">
+      <span class="close-btn" onclick="closeModal('stats-modal')">&times;</span>
+      <h2>📊 <span id="stat-username">プレイヤー</span> の戦績</h2>
+      <ul class="stats-list">
+        <li>総プレイ回数: <strong id="stat-plays">0</strong> 回</li>
+        <li>総勝利回数: <strong id="stat-wins">0</strong> 回</li>
+        <li>勝率: <strong id="stat-winrate">0%</strong></li>
+        <li>最大獲得配当: <strong id="stat-maxwin">0</strong> sakuコイン</li>
+        <li>現在のVIPランク: <strong id="stat-rank">ビギナー</strong></li>
+      </ul>
+      <p class="rank-guide">
+        【ランク基準】<br>
+        0〜49,999: ビギナー / 50,000〜: シルバー / 200,000〜: ゴールド / 1,000,000〜: SAKUロイヤルVIP
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
