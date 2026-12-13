@@ -232,7 +232,6 @@
       color: var(--sub);
     }
 
-    /* 3ゲーム切替タブ */
     .game-switch-bar {
       position: relative;
       z-index: 1;
@@ -493,7 +492,6 @@
       margin-bottom: 8px;
     }
 
-    /* ルーレット */
     .wheel-stage {
       display: flex;
       flex-direction: column;
@@ -661,7 +659,6 @@
     }
     .rl-multi-row:last-child { border-bottom: none; }
 
-    /* スロット */
     .slot-cabinet {
       max-width: 480px;
       margin: 0 auto;
@@ -801,7 +798,6 @@
       height: 14px;
     }
 
-    /* GOLD RUSH VAULT（0コイン対応・控えめ配当） */
     .vault-metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -970,11 +966,11 @@
     <div style="display:flex; align-items:center; gap:7px;">
       <span style="color:var(--text); font-weight:800;" id="hudUserName">Guest</span>
       <span class="role-badge role-guest" id="hudRoleBadge">GUEST</span>
+      <span id="cloudSyncTag" style="font-size:0.65rem; padding:1px 7px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-weight:800;">NPOINT SYNC</span>
     </div>
     <div>LAST WIN: <strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
   </div>
 
-  <!-- 3ゲーム切替タブ -->
   <nav class="game-switch-bar">
     <button class="switch-tab active" id="tabBtnRoulette" onclick="selectGame('roulette')">
       <span class="tab-orb"></span>
@@ -997,7 +993,6 @@
     <section class="glass-panel" id="stage"></section>
   </main>
 
-  <!-- メニュードロワー -->
   <div class="drawer-bg" id="menuDrawer" onclick="if(event.target===this) closeMenuDrawer()">
     <aside class="drawer-panel">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1033,7 +1028,7 @@
       </div>
 
       <div class="drawer-card" id="drawerAdminQuick" style="display:none;">
-        <div style="font-size:0.8rem; font-weight:900; color:var(--gold); margin-bottom:6px;">QUICK GRANT（登録済み自動反映）</div>
+        <div style="font-size:0.8rem; font-weight:900; color:var(--gold); margin-bottom:6px;">QUICK GRANT（全端末自動反映）</div>
         <select id="drawerTargetSelect" class="field-select"></select>
         <input type="number" id="drawerGrantInput" class="field-input" value="25000" min="0" max="999999999" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -1043,13 +1038,15 @@
       </div>
 
       <div class="drawer-card">
-        <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">AUDIO</div>
-        <button class="btn" style="width:100%;" id="menuSoundBtn" onclick="toggleSound()">SOUND : ON</button>
+        <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">AUDIO &amp; SYNC</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="btn" id="menuSoundBtn" onclick="toggleSound()">SOUND : ON</button>
+          <button class="btn btn-emerald" onclick="pullCloudState(true)">今すぐ同期</button>
+        </div>
       </div>
     </aside>
   </div>
 
-  <!-- ログイン / 新規登録モーダル -->
   <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-box">
       <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -1074,7 +1071,6 @@
     </div>
   </div>
 
-  <!-- 管理者ログイン＆詳細パネルモーダル -->
   <div class="modal-bg" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
       <h2 style="margin:0 0 8px; color:var(--gold); font-size:1.05rem;">ADMIN CONTROL PANEL</h2>
@@ -1087,6 +1083,16 @@
       </div>
 
       <div id="adminFullPanel" style="display:none;">
+        <div class="drawer-card" style="margin-bottom:10px; border-color:rgba(16,185,129,0.45);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:900; color:#6ee7b7; font-size:0.84rem;">npoint.io 全端末ユーザー同期中</div>
+              <div style="font-size:0.72rem; color:var(--sub);" id="cloudStatusDetail">状態: 接続済み</div>
+            </div>
+            <button class="btn btn-emerald" onclick="pullCloudState(true)">最新ユーザー一覧を取得</button>
+          </div>
+        </div>
+
         <div class="drawer-card" style="margin-bottom:10px;">
           <div style="font-weight:900; color:var(--gold-bright); margin-bottom:6px; font-size:0.84rem;">ユーザー選択＆コイン配布（登録・ログイン済み自動反映）</div>
           <select id="modalTargetSelect" class="field-select"></select>
@@ -1135,6 +1141,7 @@
   </div>
 
   <script>
+    const NPOINT_URL = "https://api.npoint.io/7818681b9a7da7c6966b";
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1581477662919106652/KNMOaZk6SWDaiWXJbibfs80RGAo5LRNwDl6-fFTnLHcwJtQX0aUAlhK-nBslHjvbJVz0";
     const ADMIN_NAME = "saku";
     const ADMIN_PASS = "0309saku";
@@ -1147,14 +1154,18 @@
     const JP_POOL_KEY = "saku_royale_jp_pool_v1";
     const AUDIT_LOG_KEY = "saku_royale_audit_logs_v1";
 
+    let cloudSyncing = false;
+    let deletedUsersSet = new Set();
+
     function loadUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
       catch (_) { return {}; }
     }
 
-    function saveUsers(u) {
+    function saveUsers(u, pushCloud = true) {
       localStorage.setItem(USERS_KEY, JSON.stringify(u));
       refreshUserSelects();
+      if (pushCloud) pushCloudState();
     }
 
     let guestCoins = Number(localStorage.getItem(GUEST_COINS_KEY));
@@ -1194,6 +1205,127 @@
       return isAdminAuth || (session.role === "ADMIN" && session.username === ADMIN_NAME);
     }
 
+    function updateCloudBadge(text, ok = true) {
+      const tag = document.getElementById("cloudSyncTag");
+      if (tag) {
+        tag.textContent = text;
+        tag.style.color = ok ? "#6ee7b7" : "#fda4af";
+        tag.style.borderColor = ok ? "rgba(16,185,129,0.45)" : "rgba(244,63,94,0.45)";
+      }
+      const det = document.getElementById("cloudStatusDetail");
+      if (det) {
+        det.textContent = `状態: ${text}（登録済み: ${Object.keys(loadUsers()).length}人）`;
+      }
+    }
+
+    async function pushCloudState() {
+      if (cloudSyncing) return;
+      cloudSyncing = true;
+      try {
+        const localUsers = loadUsers();
+        let remoteUsers = {};
+        let remoteJp = jpPool;
+        try {
+          const getRes = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (getRes.ok) {
+            const remoteData = await getRes.json();
+            if (remoteData && typeof remoteData.users === "object") {
+              remoteUsers = remoteData.users;
+            }
+            if (remoteData && Number.isFinite(Number(remoteData.jpPool))) {
+              remoteJp = Number(remoteData.jpPool);
+            }
+          }
+        } catch (_) {}
+
+        const mergedUsers = {};
+        for (const [uname, uobj] of Object.entries(remoteUsers)) {
+          if (!deletedUsersSet.has(uname)) mergedUsers[uname] = uobj;
+        }
+        for (const [uname, uobj] of Object.entries(localUsers)) {
+          if (deletedUsersSet.has(uname)) continue;
+          const r = remoteUsers[uname];
+          if (!r || (uobj.updatedAt || 0) >= (r.updatedAt || 0)) {
+            mergedUsers[uname] = uobj;
+          }
+        }
+
+        localStorage.setItem(USERS_KEY, JSON.stringify(mergedUsers));
+        refreshUserSelects();
+
+        const payload = {
+          users: mergedUsers,
+          jpPool: Math.max(jpPool, remoteJp),
+          econ,
+          updatedAt: Date.now()
+        };
+
+        const putRes = await fetch(NPOINT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (putRes.ok) {
+          deletedUsersSet.clear();
+          updateCloudBadge(`SYNCED (${Object.keys(mergedUsers).length} USERS)`, true);
+        }
+      } catch (_) {
+        updateCloudBadge("OFFLINE CACHE", false);
+      } finally {
+        cloudSyncing = false;
+      }
+    }
+
+    async function pullCloudState(manualNotify = false) {
+      try {
+        const res = await fetch(NPOINT_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return;
+
+        const localUsers = loadUsers();
+        const remoteUsers = (data.users && typeof data.users === "object") ? data.users : {};
+        const merged = {};
+
+        for (const [uname, rObj] of Object.entries(remoteUsers)) {
+          if (deletedUsersSet.has(uname)) continue;
+          const lObj = localUsers[uname];
+          if (!lObj || (rObj.updatedAt || 0) >= (lObj.updatedAt || 0)) {
+            merged[uname] = rObj;
+          } else {
+            merged[uname] = lObj;
+          }
+        }
+        for (const [uname, lObj] of Object.entries(localUsers)) {
+          if (!deletedUsersSet.has(uname) && !merged[uname]) {
+            merged[uname] = lObj;
+          }
+        }
+
+        localStorage.setItem(USERS_KEY, JSON.stringify(merged));
+
+        if (Number.isFinite(Number(data.jpPool)) && Number(data.jpPool) > jpPool) {
+          jpPool = Number(data.jpPool);
+          localStorage.setItem(JP_POOL_KEY, String(jpPool));
+        }
+
+        if (data.econ && Number(data.econ.maxBet) > 0 && Number(data.econ.payoutScale) > 0) {
+          econ = { maxBet: Number(data.econ.maxBet), payoutScale: Number(data.econ.payoutScale) };
+          localStorage.setItem(ECON_KEY, JSON.stringify(econ));
+        }
+
+        syncHud();
+        updateCloudBadge(`SYNCED (${Object.keys(merged).length} USERS)`, true);
+        if (manualNotify) {
+          flashWin();
+          tone(760, 0.08);
+          setMarquee(`最新ユーザー一覧を同期しました（登録アカウント: ${Object.keys(merged).length}人）`);
+        }
+      } catch (_) {
+        updateCloudBadge("OFFLINE CACHE", false);
+      }
+    }
+
     function saveJpPool(val) {
       jpPool = Math.max(0, Math.min(999999999, Math.floor(Number(val) || 0)));
       localStorage.setItem(JP_POOL_KEY, String(jpPool));
@@ -1201,6 +1333,7 @@
       if (d) d.textContent = jpPool.toLocaleString();
       const ad = document.getElementById("adminJpPoolVal");
       if (ad) ad.textContent = jpPool.toLocaleString();
+      pushCloudState();
     }
 
     function contributeToJp(amount) {
@@ -1274,10 +1407,12 @@
       } else {
         const users = loadUsers();
         if (!users[session.username]) {
-          users[session.username] = { pwHash: "", coins: INITIAL_MEMBER_COINS, online: true };
+          users[session.username] = { pwHash: "", coins: INITIAL_MEMBER_COINS, online: true, updatedAt: Date.now() };
         }
         users[session.username].coins = v;
-        saveUsers(users);
+        users[session.username].online = true;
+        users[session.username].updatedAt = Date.now();
+        saveUsers(users, true);
       }
       if (trackAudit && prev !== v) {
         recordAuditLog({
@@ -1296,17 +1431,27 @@
       const names = new Set(["Guest", ...Object.keys(users)]);
       if (session.username && session.username !== "Guest") names.add(session.username);
 
+      const dSel = document.getElementById("drawerTargetSelect");
+      const mSel = document.getElementById("modalTargetSelect");
+      const prevD = dSel ? dSel.value : "";
+      const prevM = mSel ? mSel.value : "";
+
       const html = Array.from(names).map(name => {
         if (name === "Guest") return `<option value="Guest">Guest (${guestCoins.toLocaleString()})</option>`;
         const u = users[name];
-        const c = u ? u.coins.toLocaleString() : INITIAL_MEMBER_COINS.toLocaleString();
-        return `<option value="${name}">${name} (${c})</option>`;
+        const c = u ? Number(u.coins || 0).toLocaleString() : INITIAL_MEMBER_COINS.toLocaleString();
+        const st = u && u.online ? "ONLINE" : "MEMBER";
+        return `<option value="${name}">${name} [${st}] (${c})</option>`;
       }).join("");
 
-      const dSel = document.getElementById("drawerTargetSelect");
-      const mSel = document.getElementById("modalTargetSelect");
-      if (dSel) dSel.innerHTML = html;
-      if (mSel) mSel.innerHTML = html;
+      if (dSel) {
+        dSel.innerHTML = html;
+        if (prevD && names.has(prevD)) dSel.value = prevD;
+      }
+      if (mSel) {
+        mSel.innerHTML = html;
+        if (prevM && names.has(prevM)) mSel.value = prevM;
+      }
     }
 
     function applyBadge(el, role) {
@@ -1332,7 +1477,11 @@
       renderAuditLogs();
     }
 
-    function openMenuDrawer() { refreshUserSelects(); document.getElementById("menuDrawer").classList.add("open"); }
+    function openMenuDrawer() {
+      pullCloudState(false);
+      refreshUserSelects();
+      document.getElementById("menuDrawer").classList.add("open");
+    }
     function closeMenuDrawer() { document.getElementById("menuDrawer").classList.remove("open"); }
 
     function notifyNewRegistration(username, rawPassword) {
@@ -1464,7 +1613,8 @@
         if (!users[target]) return;
         const prev = users[target].coins;
         users[target].coins = Math.min(999999999, users[target].coins + grant);
-        saveUsers(users);
+        users[target].updatedAt = Date.now() + 2000;
+        saveUsers(users, true);
         recordAuditLog({ targetUser: target, source: "管理者JP発火", prevCoins: prev, nextCoins: users[target].coins, delta: grant });
       }
       syncHud(); renderCurrentGame(); flashWin(); tone(920, 0.2);
@@ -1492,6 +1642,7 @@
     }
 
     function openAuthModal(mode = "login") {
+      pullCloudState(false);
       switchAuthMode(mode);
       document.getElementById("authModal").classList.add("open");
     }
@@ -1513,13 +1664,14 @@
       const username = document.getElementById("authUserInput").value.trim();
       const pass = document.getElementById("authPassInput").value;
       if (username.length < 2 || pass.length < 4) return;
+      await pullCloudState(false);
       const pwHash = await hashPassword(pass);
       const users = loadUsers();
 
       if (authMode === "register") {
         if (users[username]) { alert("そのユーザー名は既に使われています。"); return; }
-        users[username] = { pwHash, coins: INITIAL_MEMBER_COINS, online: true };
-        saveUsers(users);
+        users[username] = { pwHash, coins: INITIAL_MEMBER_COINS, online: true, updatedAt: Date.now() };
+        saveUsers(users, true);
         session = { username, role: "USER" };
         isAdminAuth = false;
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -1534,7 +1686,8 @@
         const u = users[username];
         if (!u || u.pwHash !== pwHash) { alert("ユーザー名またはパスワードが違います。"); return; }
         u.online = true;
-        saveUsers(users);
+        u.updatedAt = Date.now();
+        saveUsers(users, true);
         session = { username, role: "USER" };
         isAdminAuth = false;
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -1551,7 +1704,8 @@
         const users = loadUsers();
         if (users[prevUser]) {
           users[prevUser].online = false;
-          saveUsers(users);
+          users[prevUser].updatedAt = Date.now();
+          saveUsers(users, true);
         }
       }
       session = { username: "Guest", role: "GUEST" };
@@ -1566,8 +1720,9 @@
       setMarquee(`${prevUser} からログアウトしました（現在 Guest）`);
     }
 
-    function openAdminModal() {
+    async function openAdminModal() {
       document.getElementById("adminModal").classList.add("open");
+      await pullCloudState(false);
       if (isAdmin()) {
         document.getElementById("adminAuthStep").style.display = "none";
         document.getElementById("adminFullPanel").style.display = "block";
@@ -1584,13 +1739,14 @@
 
     function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
 
-    function verifyAdminLogin() {
+    async function verifyAdminLogin() {
       const name = document.getElementById("adminNameInput").value.trim();
       const pass = document.getElementById("adminPassInput").value;
       if (name !== ADMIN_NAME || pass !== ADMIN_PASS) { alert("管理者名またはパスワードが違います。"); return; }
       isAdminAuth = true;
       session = { username: ADMIN_NAME, role: "ADMIN" };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      await pullCloudState(false);
       document.getElementById("adminAuthStep").style.display = "none";
       document.getElementById("adminFullPanel").style.display = "block";
       document.getElementById("maxBetLimitInput").value = econ.maxBet;
@@ -1615,7 +1771,8 @@
         if (mode === "add") users[targetName].coins = Math.min(999999999, users[targetName].coins + v);
         else if (mode === "init50k") users[targetName].coins = INITIAL_MEMBER_COINS;
         else users[targetName].coins = v;
-        saveUsers(users);
+        users[targetName].updatedAt = Date.now() + 2000;
+        saveUsers(users, true);
         recordAuditLog({ targetUser: targetName, source: "管理者操作", prevCoins: prev, nextCoins: users[targetName].coins, delta: users[targetName].coins - prev });
       }
       syncHud(); renderCurrentGame(); flashWin(); tone(820, 0.12);
@@ -1628,9 +1785,10 @@
       if (!isAdmin()) return;
       const target = document.getElementById("modalTargetSelect").value;
       if (!target || target === "Guest") return;
+      deletedUsersSet.add(target);
       const users = loadUsers();
       delete users[target];
-      saveUsers(users);
+      saveUsers(users, true);
       if (session.username === target) logoutAccount();
       syncHud();
     }
@@ -1642,6 +1800,7 @@
         payoutScale: Math.max(0.2, Math.min(2.5, Number(document.getElementById("payoutScaleInput").value) || 0.85))
       };
       localStorage.setItem(ECON_KEY, JSON.stringify(econ));
+      pushCloudState();
       flashWin(); tone(740, 0.1); renderCurrentGame();
     }
 
@@ -2250,7 +2409,6 @@
     }
 
     function vaultPayout() {
-      // 控えめ配当設計（0コインエントリー時は純粋な小額獲得、有償エントリー時は控えめな上乗せ）
       const mult = vaultMult();
       const bonus = vaultScoreBase * mult * 0.45;
       return Math.max(0, Math.floor((vaultActiveEntry + bonus) * econ.payoutScale));
@@ -2323,7 +2481,6 @@
           setMarquee("TRAP HIT — コンボがリセットされました");
         } else {
           vaultCombo += 1;
-          // 0コインでも控えめに少額コインが貯まる基礎値
           const baseScale = vaultActiveEntry > 0 ? Math.max(15, vaultActiveEntry * 0.08) : 25;
           const weight = kind === "CROWN" ? 2.2 : kind === "CRYSTAL" ? 1.4 : 1.0;
           const gainedBase = Math.max(5, Math.floor(baseScale * weight));
@@ -2517,6 +2674,12 @@
 
     syncHud();
     renderCurrentGame();
+    pullCloudState(false);
+    setInterval(() => {
+      if (!rSpinning && !slotSpinning && !vaultActive) {
+        pullCloudState(false);
+      }
+    }, 6000);
   </script>
 </body>
 </html>
