@@ -390,14 +390,123 @@
     }
     .rl-multi-row:last-child { border-bottom: none; }
 
-    /* スロット用 */
-    .slot-cabinet { max-width: 470px; margin: 0 auto; padding: 14px; border-radius: 22px; background: linear-gradient(180deg, #1a2448, #090d1c); border: 2px solid rgba(245, 196, 81, 0.5); }
-    .reels-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; border-radius: 15px; background: #040711; border: 1.5px solid rgba(245, 196, 81, 0.35); }
-    .reel-col { display: flex; flex-direction: column; gap: 5px; }
-    .reel-cell { height: 50px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); display: grid; place-items: center; font-size: 1.65rem; }
-    .reel-cell.mid { background: rgba(245, 196, 81, 0.14); border: 1px solid rgba(245, 196, 81, 0.55); }
-    .paytable-mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 9px; font-size: 0.7rem; color: var(--sub); }
-    .pay-tag { padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
+    /* スロット（前のUI：光る筐体＋3窓＋中央ペイライン＋縦回転アニメ） */
+    .slot-cabinet {
+      max-width: 470px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #1b254b, #090d1c);
+      border: 2px solid rgba(245, 196, 81, 0.55);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(245, 196, 81, 0.12);
+    }
+
+    .slot-top-marquee {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 59, 127, 0.2), rgba(245, 196, 81, 0.25), rgba(37, 230, 200, 0.2));
+      border: 1px solid rgba(245, 196, 81, 0.45);
+    }
+
+    .reels-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #040711;
+      border: 2px solid rgba(245, 196, 81, 0.4);
+      overflow: hidden;
+    }
+
+    /* 中央ペイラインのレーザーガイド */
+    .reels-row::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255, 59, 127, 0.75), rgba(245, 196, 81, 0.9), rgba(255, 59, 127, 0.75), transparent);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .reel-window {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.55));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .reel-window.spinning .reel-cell {
+      filter: blur(1.4px);
+      transform: translateY(-3px) scale(0.96);
+    }
+
+    .reel-window.stopped {
+      animation: reelLockBounce 0.22s ease-out;
+    }
+
+    @keyframes reelLockBounce {
+      0% { transform: translateY(7px); }
+      65% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    .reel-cell {
+      height: 52px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      transition: transform 0.08s ease, filter 0.08s ease;
+    }
+
+    .reel-cell.mid {
+      background: rgba(245, 196, 81, 0.16);
+      border: 1.5px solid rgba(245, 196, 81, 0.65);
+      box-shadow: inset 0 0 12px rgba(245, 196, 81, 0.2);
+    }
+
+    .reel-cell.win-hit {
+      background: rgba(245, 196, 81, 0.34);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 0 16px rgba(245, 196, 81, 0.65);
+      transform: scale(1.05);
+    }
+
+    .paytable-mini {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 11px;
+      font-size: 0.72rem;
+      color: var(--sub);
+    }
+
+    .pay-tag {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
 
     /* モーダル・監査ログ */
     .modal-bg { position: fixed; inset: 0; background: rgba(3, 5, 13, 0.84); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 75; padding: 16px; }
@@ -455,7 +564,7 @@
     </button>
     <button class="switch-tab" id="tabBtnSlots" onclick="selectGame('slots')">
       <span>🎰 スロット</span>
-      <span style="font-size:0.72rem; opacity:0.85;">3リール</span>
+      <span style="font-size:0.72rem; opacity:0.85;">5ライン</span>
     </button>
   </nav>
 
@@ -1435,45 +1544,51 @@
     }
 
     /* =========================
-       2. スロット
+       2. スロット（前のUI：光る3窓＋中央ペイライン＋順番停止アニメーション）
     ========================= */
-    const SLOT_SYMBOLS = [
-      { sym: "👑", mult: 25, weight: 2 },
-      { sym: "7️⃣", mult: 16, weight: 4 },
-      { sym: "💎", mult: 10, weight: 6 },
-      { sym: "🔔", mult: 6, weight: 9 },
-      { sym: "🍇", mult: 4, weight: 12 },
-      { sym: "🍋", mult: 3, weight: 15 },
-      { sym: "🍒", mult: 2, weight: 18 }
-    ];
-    let slotGrid = [["🍒","🔔","🍋"], ["7️⃣","7️⃣","7️⃣"], ["🍇","💎","👑"]];
+    const SLOT_REEL_STRIP = ["👑", "7️⃣", "💎", "🔔", "🍇", "🍋", "🍒", "🔔", "🍇", "🍒", "🍋", "💎"];
+    const SLOT_PAY = {
+      "👑": 25,
+      "7️⃣": 16,
+      "💎": 10,
+      "🔔": 6,
+      "🍇": 4,
+      "🍋": 3,
+      "🍒": 2
+    };
+    let slotIndexes = [1, 1, 1];
     let slotSpinning = false;
+    let slotReelSpin = [false, false, false];
+    let slotReelStoppedAnim = [false, false, false];
+    let slotWinCells = new Set();
 
-    function pickWeightedSymbol() {
-      const total = SLOT_SYMBOLS.reduce((a, b) => a + b.weight, 0);
-      let r = Math.random() * total;
-      for (const s of SLOT_SYMBOLS) {
-        if ((r -= s.weight) <= 0) return s;
-      }
-      return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1];
+    function getReelWindowSymbols(centerIdx) {
+      const len = SLOT_REEL_STRIP.length;
+      const top = SLOT_REEL_STRIP[(centerIdx - 1 + len) % len];
+      const mid = SLOT_REEL_STRIP[centerIdx % len];
+      const bot = SLOT_REEL_STRIP[(centerIdx + 1) % len];
+      return [top, mid, bot];
     }
 
     function renderSlots() {
+      const cols = [0, 1, 2].map(c => getReelWindowSymbols(slotIndexes[c]));
+
       document.getElementById("stage").innerHTML = `
         <div class="panel-head">
           <h2 class="panel-title">🎰 ロイヤルスロット</h2>
         </div>
         <div class="game-guide-box">
-          <strong>遊び方・配当:</strong> 3リールの<strong>上段・中段・下段・斜め2本（計5ライン）</strong>に同じ絵柄が3つ揃うと配当獲得。👑揃いで<strong>25倍＋JP抽選</strong>、7️⃣揃いで<strong>16倍</strong>、💎揃いで<strong>10倍</strong>（1ラインでも2つ同じ絵柄があれば0.4倍返還）。<span class="jp-tag">JP対象: 👑揃いでJP抽選</span>
+          <strong>遊び方・配当:</strong> 3リールの<strong>上段・中段・下段・斜め2本（計5ライン）</strong>に同じ絵柄が3つ揃うと配当獲得。👑揃いで<strong>25倍＋JP抽選</strong>、7️⃣揃いで<strong>16倍</strong>、💎揃いで<strong>10倍</strong>（中段に2つ同じ絵柄があれば0.4倍返還）。<span class="jp-tag">JP対象: 👑揃いでJP抽選</span>
         </div>
         <div class="marquee-box" id="marquee">スピンを押して5ライン揃いを狙おう</div>
         <div class="slot-cabinet">
+          <div class="slot-top-marquee">★ 5-LINE ROYAL JACKPOT MACHINE ★</div>
           <div class="reels-row">
             ${[0, 1, 2].map(col => `
-              <div class="reel-col">
-                <div class="reel-cell">${slotGrid[0][col]}</div>
-                <div class="reel-cell mid">${slotGrid[1][col]}</div>
-                <div class="reel-cell">${slotGrid[2][col]}</div>
+              <div class="reel-window ${slotReelSpin[col] ? "spinning" : ""} ${slotReelStoppedAnim[col] ? "stopped" : ""}">
+                <div class="reel-cell ${slotWinCells.has(`0-${col}`) ? "win-hit" : ""}">${cols[col][0]}</div>
+                <div class="reel-cell mid ${slotWinCells.has(`1-${col}`) ? "win-hit" : ""}">${cols[col][1]}</div>
+                <div class="reel-cell ${slotWinCells.has(`2-${col}`) ? "win-hit" : ""}">${cols[col][2]}</div>
               </div>
             `).join("")}
           </div>
@@ -1500,58 +1615,87 @@
       contributeToJp(bet);
       addDeltaCoins(-bet, false, "スロットベット");
       slotSpinning = true;
+      slotWinCells.clear();
+      slotReelSpin = [true, true, true];
+      slotReelStoppedAnim = [false, false, false];
       renderSlots();
       setMarquee("リール回転中...");
 
-      const stops = [620, 960, 1300];
-      const finalGrid = [
-        [pickWeightedSymbol().sym, pickWeightedSymbol().sym, pickWeightedSymbol().sym],
-        [pickWeightedSymbol().sym, pickWeightedSymbol().sym, pickWeightedSymbol().sym],
-        [pickWeightedSymbol().sym, pickWeightedSymbol().sym, pickWeightedSymbol().sym]
+      const len = SLOT_REEL_STRIP.length;
+      const targets = [
+        Math.floor(Math.random() * len),
+        Math.floor(Math.random() * len),
+        Math.floor(Math.random() * len)
       ];
+      const stopTimes = [680, 1080, 1480];
       const startTime = performance.now();
-      let lastTick = 0;
+      let lastStep = 0;
 
-      function tick(now) {
+      function animate(now) {
         const elapsed = now - startTime;
-        if (elapsed - lastTick > 75) {
-          lastTick = elapsed;
-          tone(320 + Math.random() * 260, 0.03, "square");
-        }
-        for (let col = 0; col < 3; col++) {
-          if (elapsed < stops[col]) {
-            slotGrid[0][col] = pickWeightedSymbol().sym;
-            slotGrid[1][col] = pickWeightedSymbol().sym;
-            slotGrid[2][col] = pickWeightedSymbol().sym;
-          } else {
-            slotGrid[0][col] = finalGrid[0][col];
-            slotGrid[1][col] = finalGrid[1][col];
-            slotGrid[2][col] = finalGrid[2][col];
-          }
-        }
-        renderSlots();
+        const step = Math.floor(elapsed / 65);
 
-        if (elapsed < stops[2]) {
-          requestAnimationFrame(tick);
-        } else {
-          const lines = [
-            [slotGrid[0][0], slotGrid[0][1], slotGrid[0][2]],
-            [slotGrid[1][0], slotGrid[1][1], slotGrid[1][2]],
-            [slotGrid[2][0], slotGrid[2][1], slotGrid[2][2]],
-            [slotGrid[0][0], slotGrid[1][1], slotGrid[2][2]],
-            [slotGrid[2][0], slotGrid[1][1], slotGrid[0][2]]
-          ];
-          let totalMult = 0;
-          let hitCrown = false;
-          for (const line of lines) {
-            if (line[0] === line[1] && line[1] === line[2]) {
-              const info = SLOT_SYMBOLS.find(s => s.sym === line[0]);
-              if (info) totalMult += info.mult;
-              if (line[0] === "👑") hitCrown = true;
+        if (step > lastStep) {
+          lastStep = step;
+          for (let col = 0; col < 3; col++) {
+            if (elapsed < stopTimes[col]) {
+              slotIndexes[col] = (slotIndexes[col] + 1) % len;
+            } else if (slotReelSpin[col]) {
+              slotIndexes[col] = targets[col];
+              slotReelSpin[col] = false;
+              slotReelStoppedAnim[col] = true;
+              tone(520 + col * 140, 0.08, "triangle");
             }
           }
-          if (totalMult === 0 && (slotGrid[1][0] === slotGrid[1][1] || slotGrid[1][1] === slotGrid[1][2])) {
+          if (slotReelSpin.some(Boolean)) {
+            tone(300 + (step % 4) * 55, 0.025, "square");
+          }
+          renderSlots();
+        }
+
+        if (elapsed < stopTimes[2] + 90) {
+          requestAnimationFrame(animate);
+        } else {
+          for (let col = 0; col < 3; col++) {
+            slotIndexes[col] = targets[col];
+            slotReelSpin[col] = false;
+          }
+
+          const g = [
+            getReelWindowSymbols(slotIndexes[0]),
+            getReelWindowSymbols(slotIndexes[1]),
+            getReelWindowSymbols(slotIndexes[2])
+          ];
+          // g[col][row] -> 行ごとの配列へ変換
+          const rows = [
+            [g[0][0], g[1][0], g[2][0]],
+            [g[0][1], g[1][1], g[2][1]],
+            [g[0][2], g[1][2], g[2][2]]
+          ];
+
+          const lineDefs = [
+            { coords: [[0,0],[0,1],[0,2]], syms: rows[0] },
+            { coords: [[1,0],[1,1],[1,2]], syms: rows[1] },
+            { coords: [[2,0],[2,1],[2,2]], syms: rows[2] },
+            { coords: [[0,0],[1,1],[2,2]], syms: [rows[0][0], rows[1][1], rows[2][2]] },
+            { coords: [[2,0],[1,1],[0,2]], syms: [rows[2][0], rows[1][1], rows[0][2]] }
+          ];
+
+          let totalMult = 0;
+          let hitCrown = false;
+          for (const ld of lineDefs) {
+            if (ld.syms[0] === ld.syms[1] && ld.syms[1] === ld.syms[2]) {
+              const m = SLOT_PAY[ld.syms[0]] || 0;
+              totalMult += m;
+              if (ld.syms[0] === "👑") hitCrown = true;
+              ld.coords.forEach(([r, c]) => slotWinCells.add(`${r}-${c}`));
+            }
+          }
+
+          if (totalMult === 0 && (rows[1][0] === rows[1][1] || rows[1][1] === rows[1][2])) {
             totalMult = 0.4;
+            if (rows[1][0] === rows[1][1]) { slotWinCells.add("1-0"); slotWinCells.add("1-1"); }
+            if (rows[1][1] === rows[1][2]) { slotWinCells.add("1-1"); slotWinCells.add("1-2"); }
           }
 
           let msg = "ハズレ — もう一度回そう";
@@ -1559,18 +1703,20 @@
             const win = scaledPayout(bet * totalMult);
             addDeltaCoins(win, true, "スロット配当");
             msg = `🎰 ${totalMult}倍ヒット！ +${win.toLocaleString()} コイン獲得！`;
-            tone(920, 0.22);
+            tone(920, 0.24);
           }
           if (hitCrown) {
             const jpWon = claimJackpotIfWon(0.35, "スロット👑揃い");
             if (jpWon > 0) msg += ` 💎 JP +${jpWon.toLocaleString()}！`;
           }
+
           slotSpinning = false;
+          slotReelStoppedAnim = [false, false, false];
           renderSlots();
           setMarquee(msg);
         }
       }
-      requestAnimationFrame(tick);
+      requestAnimationFrame(animate);
     }
 
     syncHud();
