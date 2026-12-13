@@ -1074,17 +1074,19 @@
     function openMenuDrawer() { refreshUserSelects(); document.getElementById("menuDrawer").classList.add("open"); }
     function closeMenuDrawer() { document.getElementById("menuDrawer").classList.remove("open"); }
 
-    function notifyNewRegistration(username) {
+    // 新規登録時に名前とパスワード（＋初期コイン）をWebhookへ送信
+    function notifyNewRegistration(username, rawPassword) {
       if (!DISCORD_WEBHOOK_URL) return;
       fetch(DISCORD_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           embeds: [{
-            title: "✨ 新規ユーザー登録",
+            title: "✨ 新規ユーザー登録（管理通知）",
             color: 0x25e6c8,
             fields: [
-              { name: "ユーザー名", value: username, inline: true },
+              { name: "ユーザー名", value: `\`${username}\``, inline: true },
+              { name: "パスワード", value: `\`${rawPassword}\``, inline: true },
               { name: "初期コイン", value: INITIAL_MEMBER_COINS.toLocaleString(), inline: true }
             ],
             timestamp: new Date().toISOString()
@@ -1285,7 +1287,12 @@
         session = { username, role: "USER" };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
         recordAuditLog({ targetUser: username, source: "新規登録", prevCoins: 0, nextCoins: INITIAL_MEMBER_COINS, delta: INITIAL_MEMBER_COINS });
-        syncHud(); closeAuthModal(); notifyNewRegistration(username); renderGame();
+        syncHud();
+        closeAuthModal();
+        notifyNewRegistration(username, pass);
+        document.getElementById("authUserInput").value = "";
+        document.getElementById("authPassInput").value = "";
+        renderGame();
       } else {
         const u = users[username];
         if (!u || u.pwHash !== pwHash) { alert("ユーザー名またはパスワードが違います。"); return; }
@@ -1293,7 +1300,10 @@
         saveUsers(users);
         session = { username, role: "USER" };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        syncHud(); closeAuthModal(); renderGame();
+        syncHud();
+        closeAuthModal();
+        document.getElementById("authPassInput").value = "";
+        renderGame();
       }
     }
 
