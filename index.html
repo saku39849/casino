@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAKU ROYALE — ROULETTE &amp; SLOTS</title>
+  <title>SAKU ROYALE — VIP LOUNGE</title>
   <style>
     :root {
-      --bg-void: #050711;
-      --bg-panel: rgba(14, 20, 42, 0.92);
-      --bg-panel-deep: rgba(7, 10, 22, 0.97);
-      --gold: #f5c451;
-      --gold-bright: #ffe89e;
-      --gold-dark: #9e6b11;
-      --cyan: #25e6c8;
-      --pink: #ff3b7f;
-      --violet: #9b5de5;
+      --bg-void: #04060e;
+      --bg-card: rgba(12, 17, 34, 0.88);
+      --bg-deep: rgba(6, 9, 20, 0.96);
+      --gold: #e6b84c;
+      --gold-bright: #fff0b8;
+      --gold-dark: #8c6214;
+      --cyan: #22d3ee;
+      --pink: #f43f5e;
+      --violet: #a855f7;
       --text: #f8fafc;
       --sub: #94a3b8;
-      --line: rgba(255, 255, 255, 0.12);
+      --line: rgba(255, 255, 255, 0.1);
+      --line-gold: rgba(230, 184, 76, 0.42);
     }
 
     * {
@@ -32,139 +33,253 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(ellipse at 15% 5%, rgba(255, 59, 127, 0.15), transparent 42%),
-        radial-gradient(ellipse at 85% 8%, rgba(37, 230, 200, 0.12), transparent 42%),
-        radial-gradient(ellipse at 50% 100%, rgba(245, 196, 81, 0.13), transparent 55%),
-        var(--bg-void);
+        radial-gradient(circle at 12% 0%, rgba(244, 63, 94, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 4%, rgba(34, 211, 238, 0.12), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(230, 184, 76, 0.12), transparent 55%),
+        linear-gradient(180deg, #060916 0%, #03050b 100%);
       overflow-x: hidden;
       transition: box-shadow 0.25s ease;
     }
 
-    body.win-flash { box-shadow: inset 0 0 70px rgba(245, 196, 81, 0.28); }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
 
+    body.win-flash {
+      box-shadow: inset 0 0 85px rgba(230, 184, 76, 0.32);
+    }
+
+    /* トップバー */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(18px);
-      background: var(--bg-panel-deep);
-      border-bottom: 1px solid var(--line);
-      padding: 9px 14px;
+      backdrop-filter: blur(20px);
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--line-gold);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .brand-gem {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-emblem {
       width: 34px;
       height: 34px;
       flex: 0 0 auto;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--pink));
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
       color: #090c18;
       display: grid;
       place-items: center;
-      font-size: 1.05rem;
       font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: -0.04em;
+      box-shadow: 0 0 18px rgba(230, 184, 76, 0.35);
+      position: relative;
+    }
+
+    .brand-emblem::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      border: 1px solid rgba(9, 12, 24, 0.45);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     .brand-name {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 900;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      background: linear-gradient(90deg, #ffffff, var(--gold-bright), var(--cyan));
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #ffffff, var(--gold-bright), var(--gold));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      white-space: nowrap;
     }
 
-    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .brand-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      color: var(--sub);
+      font-weight: 700;
+    }
 
-    .wallet-pill {
+    .hud-group {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(245, 196, 81, 0.15);
-      border: 1px solid rgba(245, 196, 81, 0.5);
       font-weight: 900;
-      color: var(--gold-bright);
-      font-size: 0.86rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
     }
 
     .jp-pill {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 59, 127, 0.16);
-      border: 1px solid rgba(255, 59, 127, 0.55);
-      font-weight: 900;
-      color: #ffd6e6;
-      font-size: 0.78rem;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fecdd3;
     }
 
+    .wallet-pill {
+      background: rgba(230, 184, 76, 0.14);
+      border: 1px solid var(--line-gold);
+      color: var(--gold-bright);
+    }
+
+    .pill-tag {
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      letter-spacing: 0.08em;
+    }
+
+    /* 汎用ボタン */
     .btn {
       border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border-radius: 10px;
       padding: 7px 11px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover:not(:disabled) { filter: brightness(1.14); }
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.16);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
     .btn:active:not(:disabled) { transform: scale(0.96); }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark)); color: #090c16; border: none; }
-    .btn-cyan { background: linear-gradient(135deg, #5efce8, #14b8a6); color: #041316; border: none; }
-    .btn-pink { background: linear-gradient(135deg, #ff5c93, #be123c); color: #fff; border: none; }
-    .btn-violet { background: linear-gradient(135deg, #c084fc, #6d28d9); color: #fff; border: none; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
+      color: #080b14;
+      border: none;
+      box-shadow: 0 4px 14px rgba(230, 184, 76, 0.25);
+    }
 
-    /* 2ゲーム切替タブ */
+    .btn-cyan {
+      background: linear-gradient(135deg, #67e8f9, #06b6d4);
+      color: #041318;
+      border: none;
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, #c084fc, #7e22ce);
+      color: #fff;
+      border: none;
+    }
+
+    /* ステータスバー */
+    .sub-status-bar {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--sub);
+    }
+
+    /* 2ゲーム切替タブ（カスタム幾何学インジケーター付き） */
     .game-switch-bar {
+      position: relative;
+      z-index: 1;
       max-width: 960px;
       margin: 10px auto 0;
       padding: 0 12px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
 
     .switch-tab {
-      padding: 11px 12px;
+      padding: 11px 14px;
       border-radius: 14px;
       border: 1px solid var(--line);
-      background: rgba(14, 20, 42, 0.78);
+      background: rgba(12, 17, 34, 0.8);
       color: var(--sub);
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      transition: all 0.15s ease;
+      gap: 9px;
+      transition: all 0.16s ease;
+    }
+
+    .switch-tab .tab-orb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.16s ease;
     }
 
     .switch-tab.active {
-      border-color: var(--gold-bright);
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.24), rgba(255, 59, 127, 0.16));
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(230, 184, 76, 0.2), rgba(244, 63, 94, 0.12));
       color: var(--gold-bright);
-      box-shadow: 0 6px 20px rgba(245, 196, 81, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(230, 184, 76, 0.12);
+    }
+
+    .switch-tab.active .tab-orb {
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold);
     }
 
     .main-wrap {
+      position: relative;
+      z-index: 1;
       max-width: 960px;
       width: 100%;
       margin: 10px auto 34px;
@@ -172,12 +287,12 @@
     }
 
     .glass-panel {
-      background: var(--bg-panel);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--line);
-      border-radius: 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line-gold);
+      border-radius: 22px;
       padding: 16px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
     }
 
     .panel-head {
@@ -191,41 +306,58 @@
       flex-wrap: wrap;
     }
 
-    .panel-title { margin: 0; font-size: 1.1rem; font-weight: 900; }
+    .panel-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-accent {
+      width: 4px;
+      height: 18px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--gold-bright), var(--pink));
+    }
 
     .game-guide-box {
       border-radius: 12px;
       padding: 9px 12px;
       margin-bottom: 10px;
-      background: rgba(37, 230, 200, 0.06);
-      border: 1px solid rgba(37, 230, 200, 0.24);
+      background: rgba(34, 211, 238, 0.05);
+      border: 1px solid rgba(34, 211, 238, 0.22);
       color: #cbd5e1;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       line-height: 1.5;
     }
 
     .game-guide-box strong { color: var(--cyan); }
+
     .jp-tag {
       display: inline-block;
       margin-left: 6px;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
-      background: rgba(255, 59, 127, 0.22);
-      border: 1px solid rgba(255, 59, 127, 0.55);
-      color: #ffd6e6;
-      font-size: 0.68rem;
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fecdd3;
+      font-size: 0.66rem;
       font-weight: 900;
+      letter-spacing: 0.04em;
     }
 
     .marquee-box {
       border-radius: 13px;
       padding: 10px 14px;
       margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(245, 196, 81, 0.35);
+      background: rgba(6, 9, 20, 0.75);
+      border: 1px solid var(--line-gold);
       color: var(--gold-bright);
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       text-align: center;
       min-height: 44px;
       display: flex;
@@ -233,58 +365,78 @@
       justify-content: center;
     }
 
+    /* ベット操作コンソール */
     .bet-console {
       margin-top: 14px;
-      padding: 12px;
+      padding: 13px;
       border-radius: 16px;
-      background: rgba(6, 9, 20, 0.85);
+      background: rgba(5, 8, 18, 0.9);
       border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .bet-custom-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .bet-custom-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
 
     .bet-input {
-      width: 124px;
+      width: 122px;
       padding: 8px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(245, 196, 81, 0.45);
+      border: 1px solid var(--line-gold);
       background: #060913;
       color: var(--gold-bright);
       font-weight: 900;
       font-size: 0.88rem;
     }
 
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
 
     .casino-chip {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.55);
-      background: #141c36;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      background: radial-gradient(circle at 30% 30%, #1e294b, #0e1428);
       color: #fff;
       font-weight: 900;
       font-size: 0.68rem;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
     }
 
     .casino-chip.active {
       border-style: solid;
       border-color: var(--gold-bright);
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #090c16;
+      color: #080b14;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 16px rgba(230, 184, 76, 0.4);
     }
 
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
+    /* ドロワー */
     .drawer-bg {
       position: fixed;
       inset: 0;
-      background: rgba(3, 5, 13, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(2, 4, 10, 0.76);
+      backdrop-filter: blur(8px);
       display: none;
       justify-content: flex-end;
       z-index: 65;
@@ -296,8 +448,8 @@
       width: 100%;
       max-width: 360px;
       height: 100%;
-      background: #0c1226;
-      border-left: 1px solid rgba(245, 196, 81, 0.35);
+      background: #0a0f22;
+      border-left: 1px solid var(--line-gold);
       padding: 18px 16px;
       overflow-y: auto;
       display: flex;
@@ -308,26 +460,27 @@
     .drawer-card {
       padding: 12px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--line);
     }
 
     .role-badge {
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 900;
+      letter-spacing: 0.06em;
     }
-    .role-guest { background: rgba(37, 230, 200, 0.16); color: var(--cyan); border: 1px solid rgba(37, 230, 200, 0.4); }
-    .role-user { background: rgba(155, 93, 229, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
-    .role-admin { background: rgba(245, 196, 81, 0.22); color: var(--gold-bright); border: 1px solid var(--gold); }
+    .role-guest { background: rgba(34, 211, 238, 0.15); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.4); }
+    .role-user { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
+    .role-admin { background: rgba(230, 184, 76, 0.22); color: var(--gold-bright); border: 1px solid var(--gold); }
 
     .field-input, .field-select {
       width: 100%;
       padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: #060913;
+      background: #050812;
       color: var(--text);
       font-size: 0.84rem;
       margin-top: 4px;
@@ -335,30 +488,143 @@
     }
 
     /* ルーレット用 */
-    .wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 8px; }
-    .wheel-outer { position: relative; width: 248px; height: 248px; border-radius: 50%; padding: 8px; background: conic-gradient(from 0deg, var(--gold), #fff3b0, var(--gold-dark), #fff3b0, var(--gold)); display: grid; place-items: center; }
-    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 6; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--cyan); }
-    .wheel-canvas { width: 232px; height: 232px; border-radius: 50%; background: #090d1a; }
-    .wheel-hub { position: absolute; width: 70px; height: 70px; border-radius: 50%; background: #0b1020; border: 2.5px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0 10px;
+    }
 
-    .history-strip { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .hist-chip { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 0.68rem; font-weight: 900; color: #fff; }
-    .hist-chip.red { background: #c1121f; }
-    .hist-chip.black { background: #161a26; border: 1px solid rgba(255,255,255,0.25); }
+    .wheel-outer {
+      position: relative;
+      width: 252px;
+      height: 252px;
+      border-radius: 50%;
+      padding: 9px;
+      background: conic-gradient(from 0deg, var(--gold), #fff4c2, var(--gold-dark), #fff4c2, var(--gold));
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(230, 184, 76, 0.2);
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 20px solid var(--cyan);
+      filter: drop-shadow(0 2px 6px rgba(34, 211, 238, 0.7));
+    }
+
+    .wheel-canvas {
+      width: 234px;
+      height: 234px;
+      border-radius: 50%;
+      background: #080c18;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #161f3d, #080c18);
+      border: 2.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .history-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hist-chip {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .hist-chip.red { background: #be123c; }
+    .hist-chip.black { background: #161a26; border: 1px solid rgba(255, 255, 255, 0.28); }
     .hist-chip.green { background: #15803d; }
 
-    .bet-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 7px; margin-bottom: 10px; }
-    .spot-btn { position: relative; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: #fff; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
-    .spot-btn.selected { border-color: var(--gold-bright); background: rgba(245, 196, 81, 0.24); }
+    .bet-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
 
-    .num-picker-box { padding: 10px; border-radius: 13px; background: rgba(6, 9, 20, 0.75); border: 1px solid var(--line); }
-    .num-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 8px; }
+    .spot-btn {
+      position: relative;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.76rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .spot-btn.spot-red { border-color: rgba(244, 63, 94, 0.45); background: rgba(190, 18, 60, 0.16); }
+    .spot-btn.spot-black { border-color: rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.65); }
+
+    .spot-btn.selected {
+      border-color: var(--gold-bright);
+      background: rgba(230, 184, 76, 0.24);
+      box-shadow: 0 0 14px rgba(230, 184, 76, 0.25);
+    }
+
+    .num-picker-box {
+      padding: 10px;
+      border-radius: 13px;
+      background: rgba(5, 8, 18, 0.78);
+      border: 1px solid var(--line);
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
     @media (max-width: 600px) { .num-grid { grid-template-columns: repeat(7, 1fr); } }
-    .num-cell { position: relative; padding: 6px 0; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-weight: 900; font-size: 0.75rem; cursor: pointer; }
-    .num-cell.red { background: rgba(193, 18, 31, 0.78); }
-    .num-cell.black { background: rgba(24, 29, 44, 0.92); }
-    .num-cell.green { background: rgba(21, 128, 61, 0.82); }
-    .num-cell.picked { outline: 2.5px solid var(--gold-bright); }
+
+    .num-cell {
+      position: relative;
+      padding: 6px 0;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .num-cell.red { background: rgba(190, 18, 60, 0.8); }
+    .num-cell.black { background: rgba(20, 26, 42, 0.94); }
+    .num-cell.green { background: rgba(21, 128, 61, 0.84); }
+    .num-cell.picked { outline: 2px solid var(--gold-bright); }
 
     .rl-chip-badge {
       display: block;
@@ -366,14 +632,13 @@
       color: var(--gold-bright);
       font-weight: 900;
       line-height: 1.15;
-      margin-top: 2px;
     }
 
     .rl-multi-list {
       margin-top: 10px;
       padding: 8px 10px;
       border-radius: 12px;
-      background: rgba(6, 9, 20, 0.85);
+      background: rgba(5, 8, 18, 0.88);
       border: 1px solid var(--line);
       max-height: 145px;
       overflow-y: auto;
@@ -390,28 +655,28 @@
     }
     .rl-multi-row:last-child { border-bottom: none; }
 
-    /* スロット（前のUI：光る筐体＋3窓＋中央ペイライン＋縦回転アニメ） */
+    /* スロット（カスタムSVGシンボル回転マシン） */
     .slot-cabinet {
-      max-width: 470px;
+      max-width: 480px;
       margin: 0 auto;
       padding: 16px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, #1b254b, #090d1c);
-      border: 2px solid rgba(245, 196, 81, 0.55);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(245, 196, 81, 0.12);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #192246 0%, #090d1c 100%);
+      border: 2px solid var(--line-gold);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(230, 184, 76, 0.14);
     }
 
     .slot-top-marquee {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       color: var(--gold-bright);
-      padding: 5px 10px;
-      margin-bottom: 10px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(255, 59, 127, 0.2), rgba(245, 196, 81, 0.25), rgba(37, 230, 200, 0.2));
-      border: 1px solid rgba(245, 196, 81, 0.45);
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.22), rgba(230, 184, 76, 0.25), rgba(34, 211, 238, 0.22));
+      border: 1px solid var(--line-gold);
     }
 
     .reels-row {
@@ -420,13 +685,12 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       padding: 12px;
-      border-radius: 16px;
-      background: #040711;
-      border: 2px solid rgba(245, 196, 81, 0.4);
+      border-radius: 18px;
+      background: #04060f;
+      border: 2px solid rgba(230, 184, 76, 0.45);
       overflow: hidden;
     }
 
-    /* 中央ペイラインのレーザーガイド */
     .reels-row::after {
       content: "";
       position: absolute;
@@ -435,7 +699,7 @@
       top: 50%;
       height: 2px;
       transform: translateY(-50%);
-      background: linear-gradient(90deg, transparent, rgba(255, 59, 127, 0.75), rgba(245, 196, 81, 0.9), rgba(255, 59, 127, 0.75), transparent);
+      background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.8), rgba(255, 240, 184, 0.95), rgba(244, 63, 94, 0.8), transparent);
       pointer-events: none;
       z-index: 2;
     }
@@ -445,16 +709,15 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 4px;
-      border-radius: 12px;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.55));
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      padding: 5px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.65), rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .reel-window.spinning .reel-cell {
-      filter: blur(1.4px);
-      transform: translateY(-3px) scale(0.96);
+      filter: blur(1.5px);
+      transform: translateY(-3px) scale(0.95);
     }
 
     .reel-window.stopped {
@@ -462,31 +725,46 @@
     }
 
     @keyframes reelLockBounce {
-      0% { transform: translateY(7px); }
+      0% { transform: translateY(8px); }
       65% { transform: translateY(-2px); }
       100% { transform: translateY(0); }
     }
 
     .reel-cell {
-      height: 52px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      display: grid;
-      place-items: center;
-      font-size: 1.75rem;
+      height: 58px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
       transition: transform 0.08s ease, filter 0.08s ease;
     }
 
+    .reel-cell svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .reel-cell .sym-code {
+      font-size: 0.54rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--sub);
+    }
+
     .reel-cell.mid {
-      background: rgba(245, 196, 81, 0.16);
-      border: 1.5px solid rgba(245, 196, 81, 0.65);
-      box-shadow: inset 0 0 12px rgba(245, 196, 81, 0.2);
+      background: rgba(230, 184, 76, 0.14);
+      border: 1.5px solid rgba(230, 184, 76, 0.68);
+      box-shadow: inset 0 0 14px rgba(230, 184, 76, 0.22);
     }
 
     .reel-cell.win-hit {
-      background: rgba(245, 196, 81, 0.34);
+      background: rgba(230, 184, 76, 0.34);
       border: 1.5px solid var(--gold-bright);
-      box-shadow: 0 0 16px rgba(245, 196, 81, 0.65);
+      box-shadow: 0 0 18px rgba(230, 184, 76, 0.7);
       transform: scale(1.05);
     }
 
@@ -495,76 +773,90 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      margin-top: 11px;
-      font-size: 0.72rem;
+      margin-top: 12px;
+      font-size: 0.7rem;
       color: var(--sub);
     }
 
     .pay-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--line);
       font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .pay-tag svg {
+      width: 14px;
+      height: 14px;
     }
 
     /* モーダル・監査ログ */
-    .modal-bg { position: fixed; inset: 0; background: rgba(3, 5, 13, 0.84); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 75; padding: 16px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 75; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; background: #10172e; border: 1.5px solid rgba(245, 196, 81, 0.5); border-radius: 20px; padding: 20px; }
+    .modal-box { width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; background: #0d1328; border: 1.5px solid var(--line-gold); border-radius: 20px; padding: 20px; }
 
     .audit-list {
       max-height: 220px;
       overflow-y: auto;
-      background: #060913;
+      background: #050812;
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px;
       font-size: 0.72rem;
     }
-    .audit-item { padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .audit-item { padding: 5px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
     .audit-item:last-child { border-bottom: none; }
-    .audit-alert { color: #ff9ebb; font-weight: 900; }
+    .audit-alert { color: #fda4af; font-weight: 900; }
   </style>
 </head>
 <body>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-gem">👑</div>
-      <div class="brand-name">SAKU ROYALE</div>
+      <div class="brand-emblem">SR</div>
+      <div class="brand-title-wrap">
+        <div class="brand-name">SAKU ROYALE</div>
+        <div class="brand-sub">VIP GAMING LOUNGE</div>
+      </div>
     </div>
 
     <div class="hud-group">
-      <div class="jp-pill">
-        <span>💎 JP</span>
+      <div class="stat-pill jp-pill">
+        <span class="pill-tag">JP</span>
         <span id="jpPoolDisplay">25,000</span>
       </div>
-      <div class="wallet-pill">
-        <span>🪙</span>
+      <div class="stat-pill wallet-pill">
+        <span class="pill-tag">COIN</span>
         <span id="coinBalance">10,000</span>
       </div>
-      <button class="btn btn-gold" onclick="openMenuDrawer()">☰ メニュー</button>
+      <button class="btn btn-gold" onclick="openMenuDrawer()">MENU</button>
     </div>
   </header>
 
-  <div style="max-width:960px; margin:8px auto 0; padding:0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.76rem; color:var(--sub);">
-    <div style="display:flex; align-items:center; gap:6px;">
+  <div class="sub-status-bar">
+    <div style="display:flex; align-items:center; gap:7px;">
       <span style="color:var(--text); font-weight:800;" id="hudUserName">Guest</span>
       <span class="role-badge role-guest" id="hudRoleBadge">GUEST</span>
     </div>
-    <div>前回勝ち額: <strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
+    <div>LAST WIN: <strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
   </div>
 
   <!-- 2ゲーム切替タブ -->
   <nav class="game-switch-bar">
     <button class="switch-tab active" id="tabBtnRoulette" onclick="selectGame('roulette')">
-      <span>🎯 ルーレット</span>
-      <span style="font-size:0.72rem; opacity:0.85;">36x</span>
+      <span class="tab-orb"></span>
+      <span>ROULETTE</span>
+      <span style="font-size:0.7rem; opacity:0.8;">36X</span>
     </button>
     <button class="switch-tab" id="tabBtnSlots" onclick="selectGame('slots')">
-      <span>🎰 スロット</span>
-      <span style="font-size:0.72rem; opacity:0.85;">5ライン</span>
+      <span class="tab-orb"></span>
+      <span>ROYAL SLOTS</span>
+      <span style="font-size:0.7rem; opacity:0.8;">5-LINE</span>
     </button>
   </nav>
 
@@ -576,24 +868,25 @@
   <div class="drawer-bg" id="menuDrawer" onclick="if(event.target===this) closeMenuDrawer()">
     <aside class="drawer-panel">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:1rem; color:var(--gold-bright);">☰ コントロールメニュー</h3>
-        <button class="btn" onclick="closeMenuDrawer()">✕</button>
+        <h3 style="margin:0; font-size:0.95rem; letter-spacing:0.06em; color:var(--gold-bright);">CONTROL MENU</h3>
+        <button class="btn" onclick="closeMenuDrawer()">CLOSE</button>
       </div>
 
       <div class="drawer-card">
-        <div style="font-size:0.76rem; color:var(--sub); margin-bottom:6px;">アカウント状態</div>
+        <div style="font-size:0.74rem; color:var(--sub); margin-bottom:6px;">ACCOUNT STATUS</div>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
           <span style="font-weight:900;" id="drawerUserName">Guest</span>
           <span class="role-badge role-guest" id="drawerRoleBadge">GUEST</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button class="btn btn-cyan" onclick="closeMenuDrawer(); openAuthModal('login');">🔐 ログイン / 登録</button>
-          <button class="btn btn-violet" onclick="closeMenuDrawer(); openAdminModal();">👑 管理者パネル</button>
+          <button class="btn btn-cyan" onclick="closeMenuDrawer(); openAuthModal('login');">ログイン / 登録</button>
+          <button class="btn btn-violet" onclick="closeMenuDrawer(); openAdminModal();">管理者パネル</button>
         </div>
+        <button class="btn btn-pink" id="drawerLogoutBtn" style="width:100%; margin-top:7px; display:none;" onclick="logoutAccount()">ログアウト（ゲストへ戻る）</button>
       </div>
 
       <div class="drawer-card" id="drawerGuestBox">
-        <div style="font-size:0.82rem; font-weight:900; color:var(--cyan); margin-bottom:8px;">🪙 ゲストコイン操作</div>
+        <div style="font-size:0.8rem; font-weight:900; color:var(--cyan); margin-bottom:8px;">GUEST COIN CONTROLS</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
           <button class="btn btn-cyan" onclick="guestAdjustCoins(1000)">+1,000</button>
           <button class="btn btn-cyan" onclick="guestAdjustCoins(10000)">+10,000</button>
@@ -607,7 +900,7 @@
       </div>
 
       <div class="drawer-card" id="drawerAdminQuick" style="display:none;">
-        <div style="font-size:0.82rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 クイック配布（登録済み自動反映）</div>
+        <div style="font-size:0.8rem; font-weight:900; color:var(--gold); margin-bottom:6px;">QUICK GRANT（登録済み自動反映）</div>
         <select id="drawerTargetSelect" class="field-select"></select>
         <input type="number" id="drawerGrantInput" class="field-input" value="25000" min="0" max="999999999" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -617,8 +910,8 @@
       </div>
 
       <div class="drawer-card">
-        <div style="font-size:0.82rem; font-weight:900; margin-bottom:8px;">⚙️ 音声</div>
-        <button class="btn" style="width:100%;" id="menuSoundBtn" onclick="toggleSound()">🔊 サウンド ON</button>
+        <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">AUDIO</div>
+        <button class="btn" style="width:100%;" id="menuSoundBtn" onclick="toggleSound()">SOUND : ON</button>
       </div>
     </aside>
   </div>
@@ -627,19 +920,19 @@
   <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-box">
       <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="btn btn-cyan" style="flex:1;" id="tabLoginBtn" onclick="switchAuthMode('login')">🔐 ログイン</button>
-        <button class="btn" style="flex:1;" id="tabRegisterBtn" onclick="switchAuthMode('register')">✨ 新規登録</button>
+        <button class="btn btn-cyan" style="flex:1;" id="tabLoginBtn" onclick="switchAuthMode('login')">ログイン</button>
+        <button class="btn" style="flex:1;" id="tabRegisterBtn" onclick="switchAuthMode('register')">新規登録</button>
       </div>
-      <h2 style="margin:0 0 6px; color:var(--gold);" id="authTitle">ログイン</h2>
+      <h2 style="margin:0 0 6px; color:var(--gold); font-size:1.05rem;" id="authTitle">ログイン</h2>
       <p style="margin:0 0 10px; font-size:0.78rem; color:var(--sub);" id="authDesc">
         ログインすると初期コイン 50,000 でプレイできます。
       </p>
-      <label style="font-size:0.8rem; color:var(--sub);">ユーザー名</label>
+      <label style="font-size:0.78rem; color:var(--sub);">ユーザー名</label>
       <input type="text" id="authUserInput" class="field-input" placeholder="例: saku_user" maxlength="24" />
-      <label style="font-size:0.8rem; color:var(--sub);">パスワード</label>
+      <label style="font-size:0.78rem; color:var(--sub);">パスワード</label>
       <input type="password" id="authPassInput" class="field-input" placeholder="4文字以上" maxlength="64" />
       <div class="btn-row" style="justify-content:space-between; margin-top:8px;">
-        <button class="btn" onclick="switchToGuest()">👤 ゲスト切替</button>
+        <button class="btn btn-pink" onclick="logoutAccount()">ログアウト / ゲスト</button>
         <div style="display:flex; gap:8px;">
           <button class="btn" onclick="closeAuthModal()">閉じる</button>
           <button class="btn btn-gold" id="authSubmitBtn" onclick="submitAuth()">ログイン</button>
@@ -651,18 +944,18 @@
   <!-- 管理者ログイン＆詳細パネルモーダル -->
   <div class="modal-bg" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
-      <h2 style="margin:0 0 8px; color:var(--gold);">👑 管理者コントロール</h2>
+      <h2 style="margin:0 0 8px; color:var(--gold); font-size:1.05rem;">ADMIN CONTROL PANEL</h2>
       <div id="adminAuthStep">
-        <label style="font-size:0.8rem; color:var(--sub);">管理者名</label>
+        <label style="font-size:0.78rem; color:var(--sub);">管理者名</label>
         <input type="text" id="adminNameInput" class="field-input" placeholder="管理者名を入力" autocomplete="username" />
-        <label style="font-size:0.8rem; color:var(--sub);">管理者パスワード</label>
+        <label style="font-size:0.78rem; color:var(--sub);">管理者パスワード</label>
         <input type="password" id="adminPassInput" class="field-input" placeholder="パスワードを入力" autocomplete="current-password" />
         <button class="btn btn-violet" style="width:100%;" onclick="verifyAdminLogin()">管理者ログイン</button>
       </div>
 
       <div id="adminFullPanel" style="display:none;">
         <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:var(--gold-bright); margin-bottom:6px; font-size:0.85rem;">👤 ユーザー選択＆コイン配布（登録・ログイン済み自動反映）</div>
+          <div style="font-weight:900; color:var(--gold-bright); margin-bottom:6px; font-size:0.84rem;">ユーザー選択＆コイン配布（登録・ログイン済み自動反映）</div>
           <select id="modalTargetSelect" class="field-select"></select>
           <input type="number" id="modalCoinInput" class="field-input" value="50000" min="0" max="999999999" />
           <div class="btn-row" style="justify-content:flex-start;">
@@ -674,18 +967,18 @@
         </div>
 
         <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:#ff9ebb; margin-bottom:6px; font-size:0.85rem;">💎 JP（ジャックポット）プール管理</div>
+          <div style="font-weight:900; color:#fda4af; margin-bottom:6px; font-size:0.84rem;">JACKPOT プール管理</div>
           <div style="font-size:0.76rem; color:var(--sub); margin-bottom:6px;">現在JPプール: <strong style="color:var(--gold-bright);" id="adminJpPoolVal">25,000</strong></div>
           <input type="number" id="adminJpSetInput" class="field-input" value="50000" min="0" max="999999999" />
           <div class="btn-row" style="justify-content:flex-start;">
             <button class="btn btn-pink" onclick="adminJpAction('add')">＋ プール追加</button>
             <button class="btn btn-gold" onclick="adminJpAction('set')">＝ プール設定</button>
-            <button class="btn btn-cyan" onclick="adminTriggerJpForSelected()">🎯 選択ユーザーへJP発火</button>
+            <button class="btn btn-cyan" onclick="adminTriggerJpForSelected()">選択ユーザーへJP発火</button>
           </div>
         </div>
 
         <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:var(--cyan); margin-bottom:6px; font-size:0.85rem;">🛡️ レート・上限設定</div>
+          <div style="font-weight:900; color:var(--cyan); margin-bottom:6px; font-size:0.84rem;">レート・上限設定</div>
           <label style="font-size:0.75rem; color:var(--sub);">最大ベット上限</label>
           <input type="number" id="maxBetLimitInput" class="field-input" value="250000" min="100" max="999999999" />
           <label style="font-size:0.75rem; color:var(--sub);">配当スケール（0.85 = 引き締め / 1.0 = 標準）</label>
@@ -695,7 +988,7 @@
 
         <div class="drawer-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-weight:900; color:#ff9ebb; font-size:0.85rem;">🕵️ コイン増減・急増監査ログ（管理者のみ）</span>
+            <span style="font-weight:900; color:#fda4af; font-size:0.84rem;">コイン増減・急増監査ログ（管理者のみ）</span>
             <button class="btn" style="padding:3px 8px; font-size:0.68rem;" onclick="clearAuditLogs()">ログ消去</button>
           </div>
           <div class="audit-list" id="adminAuditLogList"></div>
@@ -815,7 +1108,7 @@
       }
       box.innerHTML = auditLogs.slice(0, 45).map(item => {
         const sign = item.delta >= 0 ? `+${item.delta.toLocaleString()}` : item.delta.toLocaleString();
-        const badge = item.alertFlag ? `<span class="audit-alert">⚠️ 急増/連続検知</span> ` : "";
+        const badge = item.alertFlag ? `<span class="audit-alert">[ALERT]</span> ` : "";
         return `
           <div class="audit-item">
             <div>${badge}<strong>[${item.time}]</strong> <strong>${item.user}</strong> · ${item.source}</div>
@@ -901,6 +1194,7 @@
 
       document.getElementById("drawerGuestBox").style.display = session.role === "GUEST" ? "block" : "none";
       document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
+      document.getElementById("drawerLogoutBtn").style.display = session.role !== "GUEST" ? "block" : "none";
       refreshUserSelects();
       renderAuditLogs();
     }
@@ -915,8 +1209,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           embeds: [{
-            title: "✨ 新規ユーザー登録（管理通知）",
-            color: 0x25e6c8,
+            title: "NEW USER REGISTERED",
+            color: 0x22d3ee,
             fields: [
               { name: "ユーザー名", value: `\`${username}\``, inline: true },
               { name: "パスワード", value: `\`${rawPassword}\``, inline: true },
@@ -952,7 +1246,7 @@
 
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById("menuSoundBtn").textContent = soundOn ? "🔊 サウンド ON" : "🔇 サウンド OFF";
+      document.getElementById("menuSoundBtn").textContent = soundOn ? "SOUND : ON" : "SOUND : OFF";
       tone(soundOn ? 680 : 280, 0.08);
     }
 
@@ -1094,6 +1388,7 @@
         users[username] = { pwHash, coins: INITIAL_MEMBER_COINS, online: true };
         saveUsers(users);
         session = { username, role: "USER" };
+        isAdminAuth = false;
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
         recordAuditLog({ targetUser: username, source: "新規登録", prevCoins: 0, nextCoins: INITIAL_MEMBER_COINS, delta: INITIAL_MEMBER_COINS });
         syncHud();
@@ -1108,6 +1403,7 @@
         u.online = true;
         saveUsers(users);
         session = { username, role: "USER" };
+        isAdminAuth = false;
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
         syncHud();
         closeAuthModal();
@@ -1116,11 +1412,25 @@
       }
     }
 
-    function switchToGuest() {
+    function logoutAccount() {
+      const prevUser = session.username;
+      if (session.role === "USER") {
+        const users = loadUsers();
+        if (users[prevUser]) {
+          users[prevUser].online = false;
+          saveUsers(users);
+        }
+      }
       session = { username: "Guest", role: "GUEST" };
       isAdminAuth = false;
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      syncHud(); closeAuthModal(); renderCurrentGame();
+      closeMenuDrawer();
+      closeAuthModal();
+      closeAdminModal();
+      syncHud();
+      renderCurrentGame();
+      tone(420, 0.08);
+      setMarquee(`${prevUser} からログアウトしました（現在 Guest）`);
     }
 
     function openAdminModal() {
@@ -1188,7 +1498,7 @@
       const users = loadUsers();
       delete users[target];
       saveUsers(users);
-      if (session.username === target) switchToGuest();
+      if (session.username === target) logoutAccount();
       syncHud();
     }
 
@@ -1216,19 +1526,46 @@
       else renderSlots();
     }
 
-    function betDock(extra = "", labelText = "ベット額:") {
+    /* MAXボタン修正済み関数 */
+    function setHalfBet() {
+      const available = Math.min(getCoins(), econ.maxBet);
+      if (available < 1) {
+        setMarquee("所持コインが不足しています");
+        return;
+      }
+      setFreeBet(Math.max(1, Math.floor(available / 2)));
+    }
+
+    function setMaxBet() {
+      const available = Math.min(getCoins(), econ.maxBet);
+      if (available < 1) {
+        setMarquee("所持コインが不足しています");
+        return;
+      }
+      setFreeBet(Math.floor(available));
+      setMarquee(`MAXベット（${bet.toLocaleString()} コイン）をセットしました`);
+    }
+
+    function setFreeBet(v) {
+      const n = Math.floor(Number(v) || 0);
+      if (n < 1) return;
+      bet = Math.min(n, econ.maxBet);
+      tone(560, 0.05);
+      renderCurrentGame();
+    }
+
+    function betDock(extra = "", labelText = "BET AMOUNT:") {
       const chips = [100, 500, 2500, 10000, 50000];
-      const cur = getCoins();
       return `
         <div class="bet-console">
           <div class="bet-custom-row">
-            <span style="font-size:0.78rem; color:var(--sub); font-weight:800;">${labelText}</span>
+            <span style="font-size:0.74rem; color:var(--sub); font-weight:800; letter-spacing:0.04em;">${labelText}</span>
             <input type="number" class="bet-input" id="freeBetInput" value="${bet}" min="1" max="${econ.maxBet}" onchange="setFreeBet(this.value)" />
-            <button class="btn btn-cyan" style="padding:7px 10px; font-size:0.74rem;" onclick="rebetLastWin()" ${lastWinAmount <= 0 ? "disabled" : ""}>
-              ↩ 勝ち額をベット (${lastWinAmount.toLocaleString()})
+            <button class="btn btn-cyan" style="padding:7px 10px; font-size:0.72rem;" onclick="rebetLastWin()" ${lastWinAmount <= 0 ? "disabled" : ""}>
+              REBET WIN (${lastWinAmount.toLocaleString()})
             </button>
-            <button class="btn" style="padding:7px 9px; font-size:0.72rem;" onclick="setFreeBet(Math.max(1, Math.floor(getCoins()/2)))">1/2</button>
-            <button class="btn btn-gold" style="padding:7px 9px; font-size:0.72rem;" onclick="setFreeBet(Math.max(1, Math.min(cur, econ.maxBet)))">MAX</button>
+            <button class="btn" style="padding:7px 10px; font-size:0.72rem;" onclick="setHalfBet()">1/2</button>
+            <button class="btn btn-gold" style="padding:7px 11px; font-size:0.72rem;" onclick="setMaxBet()">MAX</button>
           </div>
           <div class="chips">
             ${chips.map(c => `
@@ -1240,14 +1577,6 @@
           ${extra}
         </div>
       `;
-    }
-
-    function setFreeBet(v) {
-      const n = Math.floor(Number(v) || 0);
-      if (n < 1) return;
-      bet = Math.min(n, econ.maxBet);
-      tone(560, 0.05);
-      renderCurrentGame();
     }
 
     /* =========================
@@ -1351,9 +1680,9 @@
         const num = WHEEL_ORDER[i], col = pocketColor(num);
         const startA = rAngle + i * arc - Math.PI / 2 - arc / 2, endA = startA + arc;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, startA, endA); ctx.closePath();
-        ctx.fillStyle = col === "green" ? "#15803d" : (col === "red" ? "#c1121f" : "#151926");
+        ctx.fillStyle = col === "green" ? "#15803d" : (col === "red" ? "#be123c" : "#121726");
         ctx.fill(); ctx.lineWidth = 1.2;
-        ctx.strokeStyle = pickedSet.has(num) ? "#fff1b8" : "rgba(255,209,102,0.5)";
+        ctx.strokeStyle = pickedSet.has(num) ? "#fff4c2" : "rgba(230,184,76,0.5)";
         ctx.stroke();
 
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(startA + arc / 2);
@@ -1365,40 +1694,40 @@
       const ballR = radius * 0.63;
       ctx.beginPath();
       ctx.arc(cx + Math.cos(rBallAngle) * ballR, cy + Math.sin(rBallAngle) * ballR, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#ffd166"; ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#e6b84c"; ctx.stroke();
     }
 
     function renderRoulette() {
       const spots = [
-        { type: "red", label: "🔴 RED (2倍)", mult: 2 },
-        { type: "black", label: "⚫ BLACK (2倍)", mult: 2 },
-        { type: "even", label: "EVEN 偶数 (2倍)", mult: 2 },
-        { type: "odd", label: "ODD 奇数 (2倍)", mult: 2 },
-        { type: "low", label: "1〜18 (2倍)", mult: 2 },
-        { type: "high", label: "19〜36 (2倍)", mult: 2 },
-        { type: "d1", label: "1st12 (3倍)", mult: 3 },
-        { type: "d2", label: "2nd12 (3倍)", mult: 3 },
-        { type: "d3", label: "3rd12 (3倍)", mult: 3 }
+        { type: "red", label: "RED (2x)", cls: "spot-red", mult: 2 },
+        { type: "black", label: "BLACK (2x)", cls: "spot-black", mult: 2 },
+        { type: "even", label: "EVEN 偶数 (2x)", cls: "", mult: 2 },
+        { type: "odd", label: "ODD 奇数 (2x)", cls: "", mult: 2 },
+        { type: "low", label: "1 - 18 (2x)", cls: "", mult: 2 },
+        { type: "high", label: "19 - 36 (2x)", cls: "", mult: 2 },
+        { type: "d1", label: "1st 12 (3x)", cls: "", mult: 3 },
+        { type: "d2", label: "2nd 12 (3x)", cls: "", mult: 3 },
+        { type: "d3", label: "3rd 12 (3x)", cls: "", mult: 3 }
       ];
       const allNums = Array.from({ length: 37 }, (_, i) => i);
       const totalBet = getRouletteTotalBet();
 
       document.getElementById("stage").innerHTML = `
         <div class="panel-head">
-          <h2 class="panel-title">🎯 ルーレット (36x)</h2>
+          <h2 class="panel-title"><span class="title-accent"></span>EUROPEAN ROULETTE</h2>
           <div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div>
         </div>
         <div class="game-guide-box">
-          <strong>遊び方・配当:</strong> 0〜36の数字（<strong>36倍</strong>）や赤/黒・偶/奇・1〜18/19〜36（<strong>2倍</strong>）、1st12〜3rd12（<strong>3倍</strong>）へ<strong>複数箇所同時・何度でも追加ベット</strong>可能。<span class="jp-tag">JP対象: 数字的中時にJP抽選</span>
+          <strong>RULE &amp; PAYOUT:</strong> 0〜36のストレート数字（<strong>36倍</strong>）や RED / BLACK・EVEN / ODD・1〜18 / 19〜36（<strong>2倍</strong>）、1st〜3rd 12（<strong>3倍</strong>）へ<strong>複数同時・何度でも追加ベット</strong>可能。<span class="jp-tag">JP: 数字的中時に抽選</span>
         </div>
-        <div class="marquee-box" id="marquee">好きな数やエリアに何度でも・複数同時ベットできます</div>
+        <div class="marquee-box" id="marquee">好きな数字やエリアへ何度でも・複数同時ベットできます</div>
         <div class="wheel-stage">
           <div class="wheel-outer">
             <div class="wheel-pointer"></div>
-            <canvas class="wheel-canvas" id="rouletteCanvas" width="232" height="232"></canvas>
+            <canvas class="wheel-canvas" id="rouletteCanvas" width="234" height="234"></canvas>
             <div class="wheel-hub">
               <span style="font-size:1.35rem; font-weight:900; color:var(--gold-bright);">${rLastResult.n}</span>
-              <span style="font-size:0.6rem; font-weight:800; color:var(--sub); text-transform:uppercase;">${rLastResult.c}</span>
+              <span style="font-size:0.58rem; font-weight:800; color:var(--sub); text-transform:uppercase; letter-spacing:0.08em;">${rLastResult.c}</span>
             </div>
           </div>
         </div>
@@ -1407,15 +1736,15 @@
             const key = `OUT_${s.type}`;
             const amt = getRouletteBetAmount(key);
             return `
-              <button class="spot-btn ${amt > 0 ? "selected" : ""}" onclick="pickRouletteSpot('${s.type}')">
-                ${s.label}
+              <button class="spot-btn ${s.cls} ${amt > 0 ? "selected" : ""}" onclick="pickRouletteSpot('${s.type}')">
+                <span>${s.label}</span>
                 ${amt > 0 ? `<span class="rl-chip-badge">${amt.toLocaleString()}</span>` : ""}
               </button>
             `;
           }).join("")}
         </div>
         <div class="num-picker-box">
-          <div style="font-size:0.8rem; font-weight:800; color:var(--gold-bright);">タップして数字にベット追加（0〜36 / 36倍）— 複数同時OK</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--gold-bright); letter-spacing:0.03em;">STRAIGHT NUMBERS (0 - 36 / 36x) — 複数同時ベット対応</div>
           <div class="num-grid">
             ${allNums.map(n => {
               const key = `NUM_${n}`;
@@ -1432,13 +1761,13 @@
 
         <div class="rl-multi-list">
           ${rBets.length === 0
-            ? `<div style="color:var(--sub);">現在のベットはありません。数字やエリアを押して口数を積み上げてください。</div>`
+            ? `<div style="color:var(--sub);">現在のベットはありません。数字やエリアをタップしてベットを追加してください。</div>`
             : rBets.map((b, i) => `
               <div class="rl-multi-row">
                 <span><strong>${b.label}</strong></span>
                 <span>
                   <strong style="color:var(--gold-bright);">${b.amount.toLocaleString()}</strong>
-                  <button class="btn" style="padding:2px 7px; font-size:0.7rem; margin-left:4px;" onclick="removeRouletteEntry(${i})" ${rSpinning ? "disabled" : ""}>×</button>
+                  <button class="btn" style="padding:2px 7px; font-size:0.7rem; margin-left:4px;" onclick="removeRouletteEntry(${i})" ${rSpinning ? "disabled" : ""}>DEL</button>
                 </span>
               </div>
             `).join("")}
@@ -1446,28 +1775,28 @@
 
         ${betDock(`
           <div class="btn-row">
-            <button class="btn" onclick="undoRouletteEntry()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>↩ 1つ戻す</button>
-            <button class="btn btn-pink" onclick="clearRouletteEntries()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>🗑 全取消</button>
+            <button class="btn" onclick="undoRouletteEntry()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>UNDO</button>
+            <button class="btn btn-pink" onclick="clearRouletteEntries()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>CLEAR ALL</button>
             <button class="btn btn-gold" style="flex:1; padding:12px;" onclick="spinRoulette()" ${rSpinning ? "disabled" : ""}>
-              🎯 スピン（合計: ${totalBet.toLocaleString()}）
+              SPIN WHEEL (TOTAL: ${totalBet.toLocaleString()})
             </button>
           </div>
-        `, "1タップ追加額:")}
+        `, "TAP UNIT:")}
       `;
       drawRouletteWheel();
     }
 
     function pickRouletteSpot(id) {
       const meta = {
-        red: { label: "🔴 RED (2倍)", mult: 2 },
-        black: { label: "⚫ BLACK (2倍)", mult: 2 },
-        even: { label: "EVEN 偶数 (2倍)", mult: 2 },
-        odd: { label: "ODD 奇数 (2倍)", mult: 2 },
-        low: { label: "1〜18 (2倍)", mult: 2 },
-        high: { label: "19〜36 (2倍)", mult: 2 },
-        d1: { label: "1st12 (3倍)", mult: 3 },
-        d2: { label: "2nd12 (3倍)", mult: 3 },
-        d3: { label: "3rd12 (3倍)", mult: 3 }
+        red: { label: "RED (2x)", mult: 2 },
+        black: { label: "BLACK (2x)", mult: 2 },
+        even: { label: "EVEN 偶数 (2x)", mult: 2 },
+        odd: { label: "ODD 奇数 (2x)", mult: 2 },
+        low: { label: "1 - 18 (2x)", mult: 2 },
+        high: { label: "19 - 36 (2x)", mult: 2 },
+        d1: { label: "1st 12 (3x)", mult: 3 },
+        d2: { label: "2nd 12 (3x)", mult: 3 },
+        d3: { label: "3rd 12 (3x)", mult: 3 }
       }[id];
       if (!meta) return;
       addRouletteEntry({ key: `OUT_${id}`, type: id, value: id, label: meta.label, mult: meta.mult });
@@ -1475,7 +1804,7 @@
 
     function selectRouletteNumber(n) {
       rPickedNum = n;
-      addRouletteEntry({ key: `NUM_${n}`, type: "number", value: n, label: `🎯 数字 ${n} (36倍)`, mult: 36 });
+      addRouletteEntry({ key: `NUM_${n}`, type: "number", value: n, label: `NUM ${n} (36x)`, mult: 36 });
     }
 
     function spinRoulette() {
@@ -1524,15 +1853,15 @@
             }
           });
 
-          let msg = `出目 ${n}（${col.toUpperCase()}）— ハズレ`;
+          let msg = `RESULT ${n} (${col.toUpperCase()}) — NO HIT`;
           if (payout > 0) {
             addDeltaCoins(payout, true, "ルーレット配当");
-            msg = `🎯 出目 ${n}（${col.toUpperCase()}）！ [${hitLabels.join(" / ")}] 合計 +${payout.toLocaleString()} コイン！`;
+            msg = `RESULT ${n} (${col.toUpperCase()}) — [${hitLabels.join(" / ")}] TOTAL +${payout.toLocaleString()} COINS!`;
             tone(920, 0.24);
           }
           if (hitNumber) {
             const jpWon = claimJackpotIfWon(0.25, "ルーレット数字的中");
-            if (jpWon > 0) msg += ` 💎 JP +${jpWon.toLocaleString()}！`;
+            if (jpWon > 0) msg += ` [JACKPOT +${jpWon.toLocaleString()}]`;
           }
           rBets = [];
           rSpinning = false;
@@ -1544,18 +1873,51 @@
     }
 
     /* =========================
-       2. スロット（前のUI：光る3窓＋中央ペイライン＋順番停止アニメーション）
+       2. スロット（絵文字ゼロ・カスタムSVGアート回転UI）
     ========================= */
-    const SLOT_REEL_STRIP = ["👑", "7️⃣", "💎", "🔔", "🍇", "🍋", "🍒", "🔔", "🍇", "🍒", "🍋", "💎"];
-    const SLOT_PAY = {
-      "👑": 25,
-      "7️⃣": 16,
-      "💎": 10,
-      "🔔": 6,
-      "🍇": 4,
-      "🍋": 3,
-      "🍒": 2
+    const SLOT_ART = {
+      CROWN: {
+        code: "CROWN",
+        mult: 25,
+        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gCrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4c2"/><stop offset="55%" stop-color="#e6b84c"/><stop offset="100%" stop-color="#9e6b11"/></linearGradient></defs><path d="M4 26L7 11l7.5 6.5L18 8l3.5 9.5L29 11l3 15H4z" fill="url(#gCrown)" stroke="#fff4c2" stroke-width="1.3"/><rect x="5" y="27.5" width="26" height="3.2" rx="1.5" fill="#e6b84c"/></svg>`
+      },
+      SEVEN: {
+        code: "777",
+        mult: 16,
+        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gSeven" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></linearGradient></defs><path d="M8 7h20v5.2L17.5 30h-6.4L21 12.2H8V7z" fill="url(#gSeven)" stroke="#ffe4e6" stroke-width="1.2"/></svg>`
+      },
+      DIAMOND: {
+        code: "DIAMOND",
+        mult: 10,
+        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cffafe"/><stop offset="50%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><polygon points="11,6 25,6 32,14 18,31 4,14" fill="url(#gDia)" stroke="#ecfeff" stroke-width="1.2"/><polyline points="4,14 32,14 18,31 11,14 18,6 25,14 18,31" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/></svg>`
+      },
+      BELL: {
+        code: "BELL",
+        mult: 6,
+        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient></defs><path d="M18 5a2.5 2.5 0 0 1 2.5 2.5v1c4.5 1.1 7.5 5 7.5 10v5.5l2.5 2.5v1.5h-25v-1.5L8 24v-5.5c0-5 3-8.9 7.5-10v-1A2.5 2.5 0 0 1 18 5z" fill="url(#gBell)" stroke="#fef9c3" stroke-width="1.1"/><circle cx="18" cy="30" r="2.8" fill="#fde047"/></svg>`
+      },
+      EMERALD: {
+        code: "EMERALD",
+        mult: 4,
+        svg: `<svg viewBox="0 0 36 36"><polygon points="12,5 24,5 30,11 30,25 24,31 12,31 6,25 6,11" fill="#10b981" stroke="#a7f3d0" stroke-width="1.3"/><polygon points="14,9 22,9 26,13 26,23 22,27 14,27 10,23 10,13" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1"/></svg>`
+      },
+      RUBY: {
+        code: "RUBY",
+        mult: 3,
+        svg: `<svg viewBox="0 0 36 36"><polygon points="18,4 31,18 18,32 5,18" fill="#e11d48" stroke="#fecdd3" stroke-width="1.3"/><polygon points="18,10 25,18 18,26 11,18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/></svg>`
+      },
+      BAR: {
+        code: "BAR",
+        mult: 2,
+        svg: `<svg viewBox="0 0 36 36"><rect x="4" y="10" width="28" height="16" rx="4" fill="#1e293b" stroke="#e6b84c" stroke-width="1.6"/><text x="18" y="21.5" text-anchor="middle" fill="#fff0b8" font-size="10.5" font-weight="900" font-family="sans-serif" letter-spacing="1">BAR</text></svg>`
+      }
     };
+
+    const SLOT_REEL_STRIP = [
+      "CROWN", "SEVEN", "DIAMOND", "BELL", "EMERALD", "RUBY", "BAR",
+      "BELL", "EMERALD", "BAR", "RUBY", "DIAMOND"
+    ];
+
     let slotIndexes = [1, 1, 1];
     let slotSpinning = false;
     let slotReelSpin = [false, false, false];
@@ -1564,10 +1926,21 @@
 
     function getReelWindowSymbols(centerIdx) {
       const len = SLOT_REEL_STRIP.length;
-      const top = SLOT_REEL_STRIP[(centerIdx - 1 + len) % len];
-      const mid = SLOT_REEL_STRIP[centerIdx % len];
-      const bot = SLOT_REEL_STRIP[(centerIdx + 1) % len];
-      return [top, mid, bot];
+      return [
+        SLOT_REEL_STRIP[(centerIdx - 1 + len) % len],
+        SLOT_REEL_STRIP[centerIdx % len],
+        SLOT_REEL_STRIP[(centerIdx + 1) % len]
+      ];
+    }
+
+    function renderSlotCell(key, isMid, isHit) {
+      const item = SLOT_ART[key] || SLOT_ART.BAR;
+      return `
+        <div class="reel-cell ${isMid ? "mid" : ""} ${isHit ? "win-hit" : ""}">
+          ${item.svg}
+          <span class="sym-code">${item.code}</span>
+        </div>
+      `;
     }
 
     function renderSlots() {
@@ -1575,35 +1948,35 @@
 
       document.getElementById("stage").innerHTML = `
         <div class="panel-head">
-          <h2 class="panel-title">🎰 ロイヤルスロット</h2>
+          <h2 class="panel-title"><span class="title-accent"></span>ROYAL 5-LINE SLOTS</h2>
         </div>
         <div class="game-guide-box">
-          <strong>遊び方・配当:</strong> 3リールの<strong>上段・中段・下段・斜め2本（計5ライン）</strong>に同じ絵柄が3つ揃うと配当獲得。👑揃いで<strong>25倍＋JP抽選</strong>、7️⃣揃いで<strong>16倍</strong>、💎揃いで<strong>10倍</strong>（中段に2つ同じ絵柄があれば0.4倍返還）。<span class="jp-tag">JP対象: 👑揃いでJP抽選</span>
+          <strong>RULE &amp; PAYOUT:</strong> 3リールの<strong>上段・中段・下段・斜め2本（計5ライン）</strong>に同じシンボルが3つ揃うと配当獲得。CROWN揃いで<strong>25倍＋JP抽選</strong>、777揃いで<strong>16倍</strong>、DIAMOND揃いで<strong>10倍</strong>（中段に2つ同じシンボルがあれば0.4倍返還）。<span class="jp-tag">JP: CROWN揃いで抽選</span>
         </div>
-        <div class="marquee-box" id="marquee">スピンを押して5ライン揃いを狙おう</div>
+        <div class="marquee-box" id="marquee">SPINを押して5ライン揃いを狙おう</div>
         <div class="slot-cabinet">
-          <div class="slot-top-marquee">★ 5-LINE ROYAL JACKPOT MACHINE ★</div>
+          <div class="slot-top-marquee">5-LINE ROYAL JACKPOT MACHINE</div>
           <div class="reels-row">
             ${[0, 1, 2].map(col => `
               <div class="reel-window ${slotReelSpin[col] ? "spinning" : ""} ${slotReelStoppedAnim[col] ? "stopped" : ""}">
-                <div class="reel-cell ${slotWinCells.has(`0-${col}`) ? "win-hit" : ""}">${cols[col][0]}</div>
-                <div class="reel-cell mid ${slotWinCells.has(`1-${col}`) ? "win-hit" : ""}">${cols[col][1]}</div>
-                <div class="reel-cell ${slotWinCells.has(`2-${col}`) ? "win-hit" : ""}">${cols[col][2]}</div>
+                ${renderSlotCell(cols[col][0], false, slotWinCells.has(`0-${col}`))}
+                ${renderSlotCell(cols[col][1], true, slotWinCells.has(`1-${col}`))}
+                ${renderSlotCell(cols[col][2], false, slotWinCells.has(`2-${col}`))}
               </div>
             `).join("")}
           </div>
           <div class="paytable-mini">
-            <span class="pay-tag">👑×3 = 25倍+JP</span>
-            <span class="pay-tag">7️⃣×3 = 16倍</span>
-            <span class="pay-tag">💎×3 = 10倍</span>
-            <span class="pay-tag">🔔×3 = 6倍</span>
-            <span class="pay-tag">🍒×3 = 2倍</span>
+            <span class="pay-tag">${SLOT_ART.CROWN.svg} CROWN ×3 = 25x+JP</span>
+            <span class="pay-tag">${SLOT_ART.SEVEN.svg} 777 ×3 = 16x</span>
+            <span class="pay-tag">${SLOT_ART.DIAMOND.svg} DIA ×3 = 10x</span>
+            <span class="pay-tag">${SLOT_ART.BELL.svg} BELL ×3 = 6x</span>
+            <span class="pay-tag">${SLOT_ART.BAR.svg} BAR ×3 = 2x</span>
           </div>
         </div>
         ${betDock(`
           <div class="btn-row">
             <button class="btn btn-gold" style="width:100%; padding:13px;" onclick="spinSlots()" ${slotSpinning ? "disabled" : ""}>
-              🎰 スピン（ベット: ${bet.toLocaleString()}）
+              SPIN REELS (BET: ${bet.toLocaleString()})
             </button>
           </div>
         `)}
@@ -1666,7 +2039,6 @@
             getReelWindowSymbols(slotIndexes[1]),
             getReelWindowSymbols(slotIndexes[2])
           ];
-          // g[col][row] -> 行ごとの配列へ変換
           const rows = [
             [g[0][0], g[1][0], g[2][0]],
             [g[0][1], g[1][1], g[2][1]],
@@ -1685,9 +2057,9 @@
           let hitCrown = false;
           for (const ld of lineDefs) {
             if (ld.syms[0] === ld.syms[1] && ld.syms[1] === ld.syms[2]) {
-              const m = SLOT_PAY[ld.syms[0]] || 0;
-              totalMult += m;
-              if (ld.syms[0] === "👑") hitCrown = true;
+              const info = SLOT_ART[ld.syms[0]];
+              if (info) totalMult += info.mult;
+              if (ld.syms[0] === "CROWN") hitCrown = true;
               ld.coords.forEach(([r, c]) => slotWinCells.add(`${r}-${c}`));
             }
           }
@@ -1698,16 +2070,16 @@
             if (rows[1][1] === rows[1][2]) { slotWinCells.add("1-1"); slotWinCells.add("1-2"); }
           }
 
-          let msg = "ハズレ — もう一度回そう";
+          let msg = "NO HIT — もう一度スピンしよう";
           if (totalMult > 0) {
             const win = scaledPayout(bet * totalMult);
             addDeltaCoins(win, true, "スロット配当");
-            msg = `🎰 ${totalMult}倍ヒット！ +${win.toLocaleString()} コイン獲得！`;
+            msg = `WIN ${totalMult}x HIT — +${win.toLocaleString()} COINS!`;
             tone(920, 0.24);
           }
           if (hitCrown) {
-            const jpWon = claimJackpotIfWon(0.35, "スロット👑揃い");
-            if (jpWon > 0) msg += ` 💎 JP +${jpWon.toLocaleString()}！`;
+            const jpWon = claimJackpotIfWon(0.35, "スロットCROWN揃い");
+            if (jpWon > 0) msg += ` [JACKPOT +${jpWon.toLocaleString()}]`;
           }
 
           slotSpinning = false;
