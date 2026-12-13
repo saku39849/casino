@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAKU ROYALE — VIP LOUNGE</title>
+  <title>GOLD RUSH VAULT — SAKU COIN MINI GAME</title>
   <style>
     :root {
-      --bg-void: #04060e;
-      --bg-card: rgba(12, 17, 34, 0.88);
-      --bg-deep: rgba(6, 9, 20, 0.96);
-      --gold: #e6b84c;
-      --gold-bright: #fff0b8;
-      --gold-dark: #8c6214;
+      --bg-0: #04060d;
+      --bg-1: #0b1022;
+      --bg-2: rgba(13, 19, 38, 0.9);
+      --gold: #eab844;
+      --gold-hi: #fff1b8;
+      --gold-lo: #7c5310;
       --cyan: #22d3ee;
-      --pink: #f43f5e;
-      --violet: #a855f7;
+      --emerald: #10b981;
+      --rose: #f43f5e;
       --text: #f8fafc;
       --sub: #94a3b8;
-      --line: rgba(255, 255, 255, 0.1);
-      --line-gold: rgba(230, 184, 76, 0.42);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-gold: rgba(234, 184, 68, 0.45);
     }
 
     * {
@@ -33,12 +33,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 0%, rgba(244, 63, 94, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 4%, rgba(34, 211, 238, 0.12), transparent 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(230, 184, 76, 0.12), transparent 55%),
-        linear-gradient(180deg, #060916 0%, #03050b 100%);
+        radial-gradient(circle at 15% 5%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 12%, rgba(234, 184, 68, 0.16), transparent 40%),
+        radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.11), transparent 55%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
       overflow-x: hidden;
-      transition: box-shadow 0.25s ease;
     }
 
     body::before {
@@ -46,24 +45,19 @@
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 32px 32px;
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 28px 28px;
       pointer-events: none;
       z-index: 0;
     }
 
-    body.win-flash {
-      box-shadow: inset 0 0 85px rgba(230, 184, 76, 0.32);
-    }
-
-    /* トップバー */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      backdrop-filter: blur(20px);
-      background: var(--bg-deep);
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 8, 18, 0.92);
       border-bottom: 1px solid var(--line-gold);
       padding: 10px 14px;
       display: flex;
@@ -76,88 +70,58 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
-    .brand-emblem {
+    .brand-mark {
       width: 34px;
       height: 34px;
-      flex: 0 0 auto;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-      color: #090c18;
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo));
+      color: #070a12;
+      font-weight: 900;
+      font-size: 0.86rem;
       display: grid;
       place-items: center;
+      box-shadow: 0 0 18px rgba(234, 184, 68, 0.35);
+    }
+
+    .brand-title {
       font-weight: 900;
-      font-size: 0.9rem;
-      letter-spacing: -0.04em;
-      box-shadow: 0 0 18px rgba(230, 184, 76, 0.35);
-      position: relative;
-    }
-
-    .brand-emblem::after {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border-radius: 8px;
-      border: 1px solid rgba(9, 12, 24, 0.45);
-    }
-
-    .brand-title-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brand-name {
-      font-size: 0.94rem;
-      font-weight: 900;
+      font-size: 0.92rem;
       letter-spacing: 0.08em;
-      background: linear-gradient(90deg, #ffffff, var(--gold-bright), var(--gold));
+      background: linear-gradient(90deg, #fff, var(--gold-hi), var(--gold));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 0.6rem;
-      letter-spacing: 0.16em;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
       color: var(--sub);
       font-weight: 700;
     }
 
-    .hud-group {
+    .hud-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-      justify-content: flex-end;
     }
 
-    .stat-pill {
+    .hud-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(234, 184, 68, 0.14);
+      border: 1px solid var(--line-gold);
+      color: var(--gold-hi);
+      font-weight: 900;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 900;
-      font-size: 0.8rem;
-      letter-spacing: 0.03em;
     }
 
-    .jp-pill {
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      color: #fecdd3;
-    }
-
-    .wallet-pill {
-      background: rgba(230, 184, 76, 0.14);
-      border: 1px solid var(--line-gold);
-      color: var(--gold-bright);
-    }
-
-    .pill-tag {
+    .hud-chip-tag {
       font-size: 0.62rem;
       padding: 1px 5px;
       border-radius: 4px;
@@ -165,33 +129,264 @@
       letter-spacing: 0.08em;
     }
 
-    /* 汎用ボタン */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 14px auto 32px;
+      padding: 0 12px;
+    }
+
+    .vault-card {
+      background: var(--bg-2);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid var(--line-gold);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
+    }
+
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--sub);
+      margin-bottom: 10px;
+    }
+
+    .user-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-box {
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: rgba(4, 7, 16, 0.85);
+      border: 1px solid var(--line);
+    }
+
+    .metric-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--sub);
+      font-weight: 800;
+    }
+
+    .metric-val {
+      margin-top: 2px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--gold-hi);
+    }
+
+    .metric-val.cyan { color: var(--cyan); }
+    .metric-val.emerald { color: #6ee7b7; }
+    .metric-val.rose { color: #fda4af; }
+
+    .timer-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--gold));
+      transition: width 0.1s linear;
+    }
+
+    .status-banner {
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: rgba(5, 9, 20, 0.85);
+      border: 1px solid var(--line-gold);
+      color: var(--gold-hi);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* プレイフィールド */
+    .arena {
+      position: relative;
+      height: 310px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(234, 184, 68, 0.08), transparent 65%),
+        #040712;
+      border: 1.5px solid rgba(234, 184, 68, 0.35);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .arena-idle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(4, 7, 16, 0.72);
+    }
+
+    .node-btn {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 22, 46, 0.92);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transform: translate(-50%, -50%) scale(0.92);
+      animation: nodePop 0.14s ease-out forwards;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes nodePop {
+      to { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .node-btn:active {
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    .node-btn svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .node-btn .node-lbl {
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .node-gold {
+      border-color: var(--gold-hi);
+      box-shadow: 0 0 18px rgba(234, 184, 68, 0.42);
+    }
+
+    .node-cyan {
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+    }
+
+    .node-crown {
+      width: 76px;
+      height: 76px;
+      border-color: #fff0b8;
+      background: linear-gradient(145deg, rgba(234, 184, 68, 0.28), rgba(16, 23, 46, 0.96));
+      box-shadow: 0 0 24px rgba(234, 184, 68, 0.62);
+    }
+
+    .node-trap {
+      border-color: var(--rose);
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.24), rgba(20, 10, 20, 0.95));
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+    }
+
+    .float-gain {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-weight: 900;
+      font-size: 0.86rem;
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%); }
+      100% { opacity: 0; transform: translate(-50%, -115%); }
+    }
+
+    /* コントロール */
+    .controls-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(5, 8, 18, 0.9);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-input {
+      width: 130px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-gold);
+      background: #040711;
+      color: var(--gold-hi);
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
     .btn {
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.76rem;
+      padding: 8px 12px;
+      font-size: 0.78rem;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.16);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
+    .btn:hover:not(:disabled) { filter: brightness(1.15); }
     .btn:active:not(:disabled) { transform: scale(0.96); }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .btn-gold {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-      color: #080b14;
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo));
+      color: #070a12;
       border: none;
-      box-shadow: 0 4px 14px rgba(230, 184, 76, 0.25);
     }
 
     .btn-cyan {
@@ -200,819 +395,143 @@
       border: none;
     }
 
-    .btn-pink {
-      background: linear-gradient(135deg, #fb7185, #e11d48);
-      color: #fff;
+    .btn-emerald {
+      background: linear-gradient(135deg, #6ee7b7, #059669);
+      color: #041610;
       border: none;
     }
 
-    .btn-violet {
-      background: linear-gradient(135deg, #c084fc, #7e22ce);
-      color: #fff;
-      border: none;
-    }
-
-    /* ステータスバー */
-    .sub-status-bar {
-      position: relative;
-      z-index: 1;
-      max-width: 960px;
-      margin: 8px auto 0;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.74rem;
-      color: var(--sub);
-    }
-
-    /* 2ゲーム切替タブ（カスタム幾何学インジケーター付き） */
-    .game-switch-bar {
-      position: relative;
-      z-index: 1;
-      max-width: 960px;
-      margin: 10px auto 0;
-      padding: 0 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .switch-tab {
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: rgba(12, 17, 34, 0.8);
-      color: var(--sub);
-      font-weight: 900;
-      font-size: 0.86rem;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      transition: all 0.16s ease;
-    }
-
-    .switch-tab .tab-orb {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      transition: all 0.16s ease;
-    }
-
-    .switch-tab.active {
-      border-color: var(--gold);
-      background: linear-gradient(135deg, rgba(230, 184, 76, 0.2), rgba(244, 63, 94, 0.12));
-      color: var(--gold-bright);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(230, 184, 76, 0.12);
-    }
-
-    .switch-tab.active .tab-orb {
-      background: var(--gold-bright);
-      box-shadow: 0 0 10px var(--gold);
-    }
-
-    .main-wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 960px;
-      width: 100%;
-      margin: 10px auto 34px;
-      padding: 0 12px;
-    }
-
-    .glass-panel {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--line-gold);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .title-accent {
-      width: 4px;
-      height: 18px;
-      border-radius: 99px;
-      background: linear-gradient(180deg, var(--gold-bright), var(--pink));
-    }
-
-    .game-guide-box {
-      border-radius: 12px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      background: rgba(34, 211, 238, 0.05);
-      border: 1px solid rgba(34, 211, 238, 0.22);
-      color: #cbd5e1;
-      font-size: 0.76rem;
-      line-height: 1.5;
-    }
-
-    .game-guide-box strong { color: var(--cyan); }
-
-    .jp-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: rgba(244, 63, 94, 0.2);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      color: #fecdd3;
-      font-size: 0.66rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-
-    .marquee-box {
-      border-radius: 13px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      background: rgba(6, 9, 20, 0.75);
-      border: 1px solid var(--line-gold);
-      color: var(--gold-bright);
-      font-weight: 800;
-      font-size: 0.84rem;
-      text-align: center;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* ベット操作コンソール */
-    .bet-console {
-      margin-top: 14px;
-      padding: 13px;
-      border-radius: 16px;
-      background: rgba(5, 8, 18, 0.9);
-      border: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .bet-custom-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .bet-input {
-      width: 122px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--line-gold);
-      background: #060913;
-      color: var(--gold-bright);
-      font-weight: 900;
-      font-size: 0.88rem;
-    }
-
-    .chips {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .casino-chip {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.45);
-      background: radial-gradient(circle at 30% 30%, #1e294b, #0e1428);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.68rem;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease;
-    }
-
-    .casino-chip.active {
-      border-style: solid;
-      border-color: var(--gold-bright);
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #080b14;
-      transform: translateY(-2px);
-      box-shadow: 0 5px 16px rgba(230, 184, 76, 0.4);
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* ドロワー */
-    .drawer-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 4, 10, 0.76);
-      backdrop-filter: blur(8px);
-      display: none;
-      justify-content: flex-end;
-      z-index: 65;
-    }
-
-    .drawer-bg.open { display: flex; }
-
-    .drawer-panel {
-      width: 100%;
-      max-width: 360px;
-      height: 100%;
-      background: #0a0f22;
-      border-left: 1px solid var(--line-gold);
-      padding: 18px 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .drawer-card {
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--line);
-    }
-
-    .role-badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.64rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-    }
-    .role-guest { background: rgba(34, 211, 238, 0.15); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.4); }
-    .role-user { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
-    .role-admin { background: rgba(230, 184, 76, 0.22); color: var(--gold-bright); border: 1px solid var(--gold); }
-
-    .field-input, .field-select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #050812;
-      color: var(--text);
-      font-size: 0.84rem;
-      margin-top: 4px;
-      margin-bottom: 8px;
-    }
-
-    /* ルーレット用 */
-    .wheel-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0 10px;
-    }
-
-    .wheel-outer {
-      position: relative;
-      width: 252px;
-      height: 252px;
-      border-radius: 50%;
-      padding: 9px;
-      background: conic-gradient(from 0deg, var(--gold), #fff4c2, var(--gold-dark), #fff4c2, var(--gold));
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(230, 184, 76, 0.2);
-      display: grid;
-      place-items: center;
-    }
-
-    .wheel-pointer {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-top: 20px solid var(--cyan);
-      filter: drop-shadow(0 2px 6px rgba(34, 211, 238, 0.7));
-    }
-
-    .wheel-canvas {
-      width: 234px;
-      height: 234px;
-      border-radius: 50%;
-      background: #080c18;
-    }
-
-    .wheel-hub {
-      position: absolute;
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #161f3d, #080c18);
-      border: 2.5px solid var(--gold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-    }
-
-    .history-strip {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .hist-chip {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: #fff;
-    }
-    .hist-chip.red { background: #be123c; }
-    .hist-chip.black { background: #161a26; border: 1px solid rgba(255, 255, 255, 0.28); }
-    .hist-chip.green { background: #15803d; }
-
-    .bet-board {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
-    .spot-btn {
-      position: relative;
-      padding: 10px 8px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.045);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.76rem;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .spot-btn.spot-red { border-color: rgba(244, 63, 94, 0.45); background: rgba(190, 18, 60, 0.16); }
-    .spot-btn.spot-black { border-color: rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.65); }
-
-    .spot-btn.selected {
-      border-color: var(--gold-bright);
-      background: rgba(230, 184, 76, 0.24);
-      box-shadow: 0 0 14px rgba(230, 184, 76, 0.25);
-    }
-
-    .num-picker-box {
-      padding: 10px;
-      border-radius: 13px;
-      background: rgba(5, 8, 18, 0.78);
-      border: 1px solid var(--line);
-    }
-
-    .num-grid {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 5px;
-      margin-top: 8px;
-    }
-    @media (max-width: 600px) { .num-grid { grid-template-columns: repeat(7, 1fr); } }
-
-    .num-cell {
-      position: relative;
-      padding: 6px 0;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .num-cell.red { background: rgba(190, 18, 60, 0.8); }
-    .num-cell.black { background: rgba(20, 26, 42, 0.94); }
-    .num-cell.green { background: rgba(21, 128, 61, 0.84); }
-    .num-cell.picked { outline: 2px solid var(--gold-bright); }
-
-    .rl-chip-badge {
-      display: block;
-      font-size: 0.62rem;
-      color: var(--gold-bright);
-      font-weight: 900;
-      line-height: 1.15;
-    }
-
-    .rl-multi-list {
+    .legend-bar {
       margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(5, 8, 18, 0.88);
-      border: 1px solid var(--line);
-      max-height: 145px;
-      overflow-y: auto;
-      font-size: 0.76rem;
-    }
-
-    .rl-multi-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      gap: 6px;
-    }
-    .rl-multi-row:last-child { border-bottom: none; }
-
-    /* スロット（カスタムSVGシンボル回転マシン） */
-    .slot-cabinet {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px;
-      border-radius: 24px;
-      background: linear-gradient(180deg, #192246 0%, #090d1c 100%);
-      border: 2px solid var(--line-gold);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(230, 184, 76, 0.14);
-    }
-
-    .slot-top-marquee {
-      text-align: center;
-      font-size: 0.74rem;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      color: var(--gold-bright);
-      padding: 6px 10px;
-      margin-bottom: 12px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(244, 63, 94, 0.22), rgba(230, 184, 76, 0.25), rgba(34, 211, 238, 0.22));
-      border: 1px solid var(--line-gold);
-    }
-
-    .reels-row {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 12px;
-      border-radius: 18px;
-      background: #04060f;
-      border: 2px solid rgba(230, 184, 76, 0.45);
-      overflow: hidden;
-    }
-
-    .reels-row::after {
-      content: "";
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      top: 50%;
-      height: 2px;
-      transform: translateY(-50%);
-      background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.8), rgba(255, 240, 184, 0.95), rgba(244, 63, 94, 0.8), transparent);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .reel-window {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 13px;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.65), rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.65));
-      border: 1px solid rgba(255, 255, 255, 0.09);
-    }
-
-    .reel-window.spinning .reel-cell {
-      filter: blur(1.5px);
-      transform: translateY(-3px) scale(0.95);
-    }
-
-    .reel-window.stopped {
-      animation: reelLockBounce 0.22s ease-out;
-    }
-
-    @keyframes reelLockBounce {
-      0% { transform: translateY(8px); }
-      65% { transform: translateY(-2px); }
-      100% { transform: translateY(0); }
-    }
-
-    .reel-cell {
-      height: 58px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.035);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transition: transform 0.08s ease, filter 0.08s ease;
-    }
-
-    .reel-cell svg {
-      width: 30px;
-      height: 30px;
-      display: block;
-    }
-
-    .reel-cell .sym-code {
-      font-size: 0.54rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: var(--sub);
-    }
-
-    .reel-cell.mid {
-      background: rgba(230, 184, 76, 0.14);
-      border: 1.5px solid rgba(230, 184, 76, 0.68);
-      box-shadow: inset 0 0 14px rgba(230, 184, 76, 0.22);
-    }
-
-    .reel-cell.win-hit {
-      background: rgba(230, 184, 76, 0.34);
-      border: 1.5px solid var(--gold-bright);
-      box-shadow: 0 0 18px rgba(230, 184, 76, 0.7);
-      transform: scale(1.05);
-    }
-
-    .paytable-mini {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
+      gap: 7px;
       font-size: 0.7rem;
       color: var(--sub);
     }
 
-    .pay-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
+    .legend-item {
+      padding: 4px 9px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.045);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--line);
-      font-weight: 800;
-      color: #e2e8f0;
+      font-weight: 700;
     }
-
-    .pay-tag svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* モーダル・監査ログ */
-    .modal-bg { position: fixed; inset: 0; background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 75; padding: 16px; }
-    .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; background: #0d1328; border: 1.5px solid var(--line-gold); border-radius: 20px; padding: 20px; }
-
-    .audit-list {
-      max-height: 220px;
-      overflow-y: auto;
-      background: #050812;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 0.72rem;
-    }
-    .audit-item { padding: 5px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-    .audit-item:last-child { border-bottom: none; }
-    .audit-alert { color: #fda4af; font-weight: 900; }
   </style>
 </head>
 <body>
-
   <header class="topbar">
     <div class="brand">
-      <div class="brand-emblem">SR</div>
-      <div class="brand-title-wrap">
-        <div class="brand-name">SAKU ROYALE</div>
-        <div class="brand-sub">VIP GAMING LOUNGE</div>
+      <div class="brand-mark">GR</div>
+      <div>
+        <div class="brand-title">GOLD RUSH VAULT</div>
+        <div class="brand-sub">SAKU COIN GENERATOR MINI GAME</div>
       </div>
     </div>
-
-    <div class="hud-group">
-      <div class="stat-pill jp-pill">
-        <span class="pill-tag">JP</span>
-        <span id="jpPoolDisplay">25,000</span>
+    <div class="hud-right">
+      <div class="hud-chip">
+        <span class="hud-chip-tag">COIN</span>
+        <span id="coinDisp">0</span>
       </div>
-      <div class="stat-pill wallet-pill">
-        <span class="pill-tag">COIN</span>
-        <span id="coinBalance">10,000</span>
-      </div>
-      <button class="btn btn-gold" onclick="openMenuDrawer()">MENU</button>
+      <button class="btn btn-cyan" onclick="quickBoostCoins()">+10,000 TEST</button>
     </div>
   </header>
 
-  <div class="sub-status-bar">
-    <div style="display:flex; align-items:center; gap:7px;">
-      <span style="color:var(--text); font-weight:800;" id="hudUserName">Guest</span>
-      <span class="role-badge role-guest" id="hudRoleBadge">GUEST</span>
-    </div>
-    <div>LAST WIN: <strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
-  </div>
+  <main class="wrap">
+    <section class="vault-card">
+      <div class="meta-strip">
+        <div>PLAYER: <span class="user-pill" id="playerDisp">Guest</span></div>
+        <div>MAX ENTRY: <strong id="maxBetDisp" style="color:var(--gold-hi);">250,000</strong></div>
+      </div>
 
-  <!-- 2ゲーム切替タブ -->
-  <nav class="game-switch-bar">
-    <button class="switch-tab active" id="tabBtnRoulette" onclick="selectGame('roulette')">
-      <span class="tab-orb"></span>
-      <span>ROULETTE</span>
-      <span style="font-size:0.7rem; opacity:0.8;">36X</span>
-    </button>
-    <button class="switch-tab" id="tabBtnSlots" onclick="selectGame('slots')">
-      <span class="tab-orb"></span>
-      <span>ROYAL SLOTS</span>
-      <span style="font-size:0.7rem; opacity:0.8;">5-LINE</span>
-    </button>
-  </nav>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">TIME LEFT</div>
+          <div class="metric-val cyan" id="timeDisp">18.0s</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">COMBO MULT</div>
+          <div class="metric-val emerald" id="multDisp">1.0x</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">RUN EARNED</div>
+          <div class="metric-val" id="earnedDisp">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">EST. PAYOUT</div>
+          <div class="metric-val" id="estDisp">0</div>
+        </div>
+      </div>
 
-  <main class="main-wrap">
-    <section class="glass-panel" id="stage"></section>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerBar"></div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        エントリー額を決めて START VAULT を押し、光るコアを連続タップしてコインを増やそう
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="arena-idle" id="arenaOverlay">
+          <div style="font-weight:900; font-size:0.95rem; letter-spacing:0.06em; color:var(--gold-hi);">
+            VAULT READY
+          </div>
+          <div style="font-size:0.78rem; color:var(--sub); max-width:420px; line-height:1.55;">
+            GOLD / CRYSTAL / CROWN を素早くタップするとコンボ倍率が上昇します。
+            TRAP に触れるとコンボがリセットされるので注意。いつでも <strong>CASH OUT</strong> で精算できます。
+          </div>
+          <button class="btn btn-gold" style="padding:11px 22px; font-size:0.86rem;" onclick="startVaultRun()">
+            START VAULT
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-box">
+        <div class="row-flex">
+          <span style="font-size:0.75rem; font-weight:800; color:var(--sub);">ENTRY COIN:</span>
+          <input type="number" id="entryInput" class="entry-input" value="1000" min="100" step="100" onchange="setEntryAmount(this.value)" />
+          <button class="btn" onclick="setEntryAmount(500)">500</button>
+          <button class="btn" onclick="setEntryAmount(1000)">1,000</button>
+          <button class="btn" onclick="setEntryAmount(5000)">5,000</button>
+          <button class="btn" onclick="setEntryAmount(25000)">25,000</button>
+          <button class="btn btn-cyan" onclick="setMaxEntry()">MAX</button>
+        </div>
+
+        <div class="row-flex">
+          <button class="btn btn-gold" style="flex:1; padding:12px;" id="startBtn" onclick="startVaultRun()">
+            START VAULT
+          </button>
+          <button class="btn btn-emerald" style="flex:1; padding:12px;" id="cashoutBtn" onclick="cashOutVault(false)" disabled>
+            CASH OUT NOW
+          </button>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item">GOLD: ベース +18% × コンボ</span>
+        <span class="legend-item">CRYSTAL: ベース +28% × コンボ</span>
+        <span class="legend-item">CROWN: ベース +55% × コンボ</span>
+        <span class="legend-item">TRAP: コンボリセット / -15%</span>
+      </div>
+    </section>
   </main>
 
-  <!-- メニュードロワー -->
-  <div class="drawer-bg" id="menuDrawer" onclick="if(event.target===this) closeMenuDrawer()">
-    <aside class="drawer-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:0.95rem; letter-spacing:0.06em; color:var(--gold-bright);">CONTROL MENU</h3>
-        <button class="btn" onclick="closeMenuDrawer()">CLOSE</button>
-      </div>
-
-      <div class="drawer-card">
-        <div style="font-size:0.74rem; color:var(--sub); margin-bottom:6px;">ACCOUNT STATUS</div>
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <span style="font-weight:900;" id="drawerUserName">Guest</span>
-          <span class="role-badge role-guest" id="drawerRoleBadge">GUEST</span>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button class="btn btn-cyan" onclick="closeMenuDrawer(); openAuthModal('login');">ログイン / 登録</button>
-          <button class="btn btn-violet" onclick="closeMenuDrawer(); openAdminModal();">管理者パネル</button>
-        </div>
-        <button class="btn btn-pink" id="drawerLogoutBtn" style="width:100%; margin-top:7px; display:none;" onclick="logoutAccount()">ログアウト（ゲストへ戻る）</button>
-      </div>
-
-      <div class="drawer-card" id="drawerGuestBox">
-        <div style="font-size:0.8rem; font-weight:900; color:var(--cyan); margin-bottom:8px;">GUEST COIN CONTROLS</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-          <button class="btn btn-cyan" onclick="guestAdjustCoins(1000)">+1,000</button>
-          <button class="btn btn-cyan" onclick="guestAdjustCoins(10000)">+10,000</button>
-          <button class="btn btn-gold" onclick="guestAdjustCoins(100000)">+100,000</button>
-          <button class="btn" onclick="guestSetCoins(10000)">10,000設定</button>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <input type="number" id="drawerGuestInput" class="bet-input" style="flex:1; width:auto; margin:0;" value="50000" min="0" max="999999999" />
-          <button class="btn btn-gold" onclick="guestSetCoins(Number(document.getElementById('drawerGuestInput').value))">反映</button>
-        </div>
-      </div>
-
-      <div class="drawer-card" id="drawerAdminQuick" style="display:none;">
-        <div style="font-size:0.8rem; font-weight:900; color:var(--gold); margin-bottom:6px;">QUICK GRANT（登録済み自動反映）</div>
-        <select id="drawerTargetSelect" class="field-select"></select>
-        <input type="number" id="drawerGrantInput" class="field-input" value="25000" min="0" max="999999999" />
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button class="btn btn-gold" onclick="drawerGrant('add')">＋ 付与</button>
-          <button class="btn btn-cyan" onclick="drawerGrant('set')">＝ 設定</button>
-        </div>
-      </div>
-
-      <div class="drawer-card">
-        <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">AUDIO</div>
-        <button class="btn" style="width:100%;" id="menuSoundBtn" onclick="toggleSound()">SOUND : ON</button>
-      </div>
-    </aside>
-  </div>
-
-  <!-- ログイン / 新規登録モーダル -->
-  <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
-    <div class="modal-box">
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="btn btn-cyan" style="flex:1;" id="tabLoginBtn" onclick="switchAuthMode('login')">ログイン</button>
-        <button class="btn" style="flex:1;" id="tabRegisterBtn" onclick="switchAuthMode('register')">新規登録</button>
-      </div>
-      <h2 style="margin:0 0 6px; color:var(--gold); font-size:1.05rem;" id="authTitle">ログイン</h2>
-      <p style="margin:0 0 10px; font-size:0.78rem; color:var(--sub);" id="authDesc">
-        ログインすると初期コイン 50,000 でプレイできます。
-      </p>
-      <label style="font-size:0.78rem; color:var(--sub);">ユーザー名</label>
-      <input type="text" id="authUserInput" class="field-input" placeholder="例: saku_user" maxlength="24" />
-      <label style="font-size:0.78rem; color:var(--sub);">パスワード</label>
-      <input type="password" id="authPassInput" class="field-input" placeholder="4文字以上" maxlength="64" />
-      <div class="btn-row" style="justify-content:space-between; margin-top:8px;">
-        <button class="btn btn-pink" onclick="logoutAccount()">ログアウト / ゲスト</button>
-        <div style="display:flex; gap:8px;">
-          <button class="btn" onclick="closeAuthModal()">閉じる</button>
-          <button class="btn btn-gold" id="authSubmitBtn" onclick="submitAuth()">ログイン</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 管理者ログイン＆詳細パネルモーダル -->
-  <div class="modal-bg" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
-    <div class="modal-box">
-      <h2 style="margin:0 0 8px; color:var(--gold); font-size:1.05rem;">ADMIN CONTROL PANEL</h2>
-      <div id="adminAuthStep">
-        <label style="font-size:0.78rem; color:var(--sub);">管理者名</label>
-        <input type="text" id="adminNameInput" class="field-input" placeholder="管理者名を入力" autocomplete="username" />
-        <label style="font-size:0.78rem; color:var(--sub);">管理者パスワード</label>
-        <input type="password" id="adminPassInput" class="field-input" placeholder="パスワードを入力" autocomplete="current-password" />
-        <button class="btn btn-violet" style="width:100%;" onclick="verifyAdminLogin()">管理者ログイン</button>
-      </div>
-
-      <div id="adminFullPanel" style="display:none;">
-        <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:var(--gold-bright); margin-bottom:6px; font-size:0.84rem;">ユーザー選択＆コイン配布（登録・ログイン済み自動反映）</div>
-          <select id="modalTargetSelect" class="field-select"></select>
-          <input type="number" id="modalCoinInput" class="field-input" value="50000" min="0" max="999999999" />
-          <div class="btn-row" style="justify-content:flex-start;">
-            <button class="btn btn-gold" onclick="modalCoinAction('add')">＋ 付与</button>
-            <button class="btn btn-cyan" onclick="modalCoinAction('set')">＝ 設定</button>
-            <button class="btn" onclick="modalCoinAction('init50k')">50,000に戻す</button>
-            <button class="btn btn-pink" onclick="modalDeleteUser()">削除</button>
-          </div>
-        </div>
-
-        <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:#fda4af; margin-bottom:6px; font-size:0.84rem;">JACKPOT プール管理</div>
-          <div style="font-size:0.76rem; color:var(--sub); margin-bottom:6px;">現在JPプール: <strong style="color:var(--gold-bright);" id="adminJpPoolVal">25,000</strong></div>
-          <input type="number" id="adminJpSetInput" class="field-input" value="50000" min="0" max="999999999" />
-          <div class="btn-row" style="justify-content:flex-start;">
-            <button class="btn btn-pink" onclick="adminJpAction('add')">＋ プール追加</button>
-            <button class="btn btn-gold" onclick="adminJpAction('set')">＝ プール設定</button>
-            <button class="btn btn-cyan" onclick="adminTriggerJpForSelected()">選択ユーザーへJP発火</button>
-          </div>
-        </div>
-
-        <div class="drawer-card" style="margin-bottom:10px;">
-          <div style="font-weight:900; color:var(--cyan); margin-bottom:6px; font-size:0.84rem;">レート・上限設定</div>
-          <label style="font-size:0.75rem; color:var(--sub);">最大ベット上限</label>
-          <input type="number" id="maxBetLimitInput" class="field-input" value="250000" min="100" max="999999999" />
-          <label style="font-size:0.75rem; color:var(--sub);">配当スケール（0.85 = 引き締め / 1.0 = 標準）</label>
-          <input type="number" id="payoutScaleInput" class="field-input" value="0.85" step="0.05" min="0.2" max="2.5" />
-          <button class="btn btn-violet" style="width:100%;" onclick="saveEconomyConfig()">設定を適用</button>
-        </div>
-
-        <div class="drawer-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-weight:900; color:#fda4af; font-size:0.84rem;">コイン増減・急増監査ログ（管理者のみ）</span>
-            <button class="btn" style="padding:3px 8px; font-size:0.68rem;" onclick="clearAuditLogs()">ログ消去</button>
-          </div>
-          <div class="audit-list" id="adminAuditLogList"></div>
-        </div>
-      </div>
-
-      <div class="btn-row" style="justify-content:flex-end; margin-top:10px;">
-        <button class="btn" onclick="closeAdminModal()">閉じる</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1581477662919106652/KNMOaZk6SWDaiWXJbibfs80RGAo5LRNwDl6-fFTnLHcwJtQX0aUAlhK-nBslHjvbJVz0";
     const ADMIN_NAME = "saku";
-    const ADMIN_PASS = "0309saku";
     const INITIAL_MEMBER_COINS = 50000;
-
     const USERS_KEY = "saku_royale_users_v1";
     const SESSION_KEY = "saku_royale_session_v1";
     const GUEST_COINS_KEY = "saku_royale_guest_coins_v1";
     const ECON_KEY = "saku_royale_econ_v2";
     const JP_POOL_KEY = "saku_royale_jp_pool_v1";
     const AUDIT_LOG_KEY = "saku_royale_audit_logs_v1";
+
+    const SVG_ICONS = {
+      GOLD: `<svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="14" rx="4" fill="#eab844" stroke="#fff1b8" stroke-width="1.6"/><line x1="9" y1="16" x2="23" y2="16" stroke="#7c5310" stroke-width="2"/></svg>`,
+      CRYSTAL: `<svg viewBox="0 0 32 32"><polygon points="16,3 27,16 16,29 5,16" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.5"/></svg>`,
+      CROWN: `<svg viewBox="0 0 32 32"><path d="M4 23L7 10l6.5 5.5L16 7l2.5 8.5L25 10l3 13H4z" fill="#fff1b8" stroke="#eab844" stroke-width="1.5"/></svg>`,
+      TRAP: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#e11d48" stroke="#fecdd3" stroke-width="1.5"/><line x1="11" y1="11" x2="21" y2="21" stroke="#fff" stroke-width="2.4"/><line x1="21" y1="11" x2="11" y2="21" stroke="#fff" stroke-width="2.4"/></svg>`
+    };
 
     function loadUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
@@ -1021,1078 +540,310 @@
 
     function saveUsers(u) {
       localStorage.setItem(USERS_KEY, JSON.stringify(u));
-      refreshUserSelects();
     }
 
-    let guestCoins = Number(localStorage.getItem(GUEST_COINS_KEY));
-    if (!Number.isFinite(guestCoins) || guestCoins < 0) guestCoins = 10000;
-
-    let jpPool = Number(localStorage.getItem(JP_POOL_KEY));
-    if (!Number.isFinite(jpPool) || jpPool < 0) jpPool = 25000;
-
-    let auditLogs = [];
-    try {
-      const parsedLogs = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || "[]");
-      if (Array.isArray(parsedLogs)) auditLogs = parsedLogs;
-    } catch (_) {}
-
-    let econ = { maxBet: 250000, payoutScale: 0.85 };
-    try {
-      const savedEcon = JSON.parse(localStorage.getItem(ECON_KEY) || "null");
-      if (savedEcon && Number(savedEcon.maxBet) > 0 && Number(savedEcon.payoutScale) > 0) {
-        econ = { maxBet: Number(savedEcon.maxBet), payoutScale: Number(savedEcon.payoutScale) };
-      }
-    } catch (_) {}
-
-    let session = { username: "Guest", role: "GUEST" };
-    try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      if (s && s.username) session = s;
-    } catch (_) {}
-
-    let isAdminAuth = (session.role === "ADMIN" && session.username === ADMIN_NAME);
-    let authMode = "login";
-    let currentGame = "roulette";
-    let bet = 500;
-    let lastWinAmount = 0;
-    let soundOn = true;
-
-    function isAdmin() {
-      return isAdminAuth || (session.role === "ADMIN" && session.username === ADMIN_NAME);
+    function getSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (s && s.username) return s;
+      } catch (_) {}
+      return { username: "Guest", role: "GUEST" };
     }
 
-    function saveJpPool(val) {
-      jpPool = Math.max(0, Math.min(999999999, Math.floor(Number(val) || 0)));
-      localStorage.setItem(JP_POOL_KEY, String(jpPool));
-      const d = document.getElementById("jpPoolDisplay");
-      if (d) d.textContent = jpPool.toLocaleString();
-      const ad = document.getElementById("adminJpPoolVal");
-      if (ad) ad.textContent = jpPool.toLocaleString();
-    }
-
-    function contributeToJp(amount) {
-      const addJp = Math.max(1, Math.floor(Number(amount || 0) * 0.05));
-      saveJpPool(jpPool + addJp);
-    }
-
-    function recordAuditLog({ targetUser, source, prevCoins, nextCoins, delta, note = "" }) {
-      const now = new Date();
-      const timeStr = `${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}:${now.getSeconds().toString().padStart(2,"0")}`;
-      const spikeThreshold = Math.max(25000, prevCoins * 0.8);
-      const isSpike = delta > 0 && (delta >= spikeThreshold || delta >= 100000);
-      const isRapid = auditLogs.length > 0 && auditLogs[0].user === targetUser && (Date.now() - auditLogs[0].ts) < 2500 && delta > 5000;
-      const alertFlag = isSpike || isRapid;
-
-      auditLogs.unshift({
-        ts: Date.now(),
-        time: timeStr,
-        user: targetUser,
-        source,
-        prevCoins,
-        nextCoins,
-        delta,
-        alertFlag,
-        note
-      });
-      if (auditLogs.length > 120) auditLogs.length = 120;
-      localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(auditLogs));
-      renderAuditLogs();
-    }
-
-    function renderAuditLogs() {
-      const box = document.getElementById("adminAuditLogList");
-      if (!box || !isAdmin()) return;
-      if (auditLogs.length === 0) {
-        box.innerHTML = `<div style="color:var(--sub);">記録されたコイン変動ログはありません。</div>`;
-        return;
-      }
-      box.innerHTML = auditLogs.slice(0, 45).map(item => {
-        const sign = item.delta >= 0 ? `+${item.delta.toLocaleString()}` : item.delta.toLocaleString();
-        const badge = item.alertFlag ? `<span class="audit-alert">[ALERT]</span> ` : "";
-        return `
-          <div class="audit-item">
-            <div>${badge}<strong>[${item.time}]</strong> <strong>${item.user}</strong> · ${item.source}</div>
-            <div>変動: <strong>${sign}</strong>（${item.prevCoins.toLocaleString()} → ${item.nextCoins.toLocaleString()}）${item.note ? ` / ${item.note}` : ""}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function clearAuditLogs() {
-      if (!isAdmin()) return;
-      auditLogs = [];
-      localStorage.setItem(AUDIT_LOG_KEY, "[]");
-      renderAuditLogs();
+    function getEcon() {
+      try {
+        const e = JSON.parse(localStorage.getItem(ECON_KEY) || "null");
+        if (e && Number(e.maxBet) > 0 && Number(e.payoutScale) > 0) {
+          return { maxBet: Number(e.maxBet), payoutScale: Number(e.payoutScale) };
+        }
+      } catch (_) {}
+      return { maxBet: 250000, payoutScale: 0.85 };
     }
 
     function getCoins() {
-      if (session.role === "GUEST") return guestCoins;
+      const session = getSession();
+      if (session.role === "GUEST") {
+        const g = Number(localStorage.getItem(GUEST_COINS_KEY));
+        return Number.isFinite(g) && g >= 0 ? g : 10000;
+      }
       const users = loadUsers();
-      if (!users[session.username]) return INITIAL_MEMBER_COINS;
-      return users[session.username].coins;
+      return users[session.username] ? Number(users[session.username].coins || 0) : INITIAL_MEMBER_COINS;
     }
 
-    function setCoins(val, source = "システム設定", trackAudit = true) {
+    function pushAuditLog(targetUser, source, prevCoins, nextCoins, delta, note = "") {
+      try {
+        const logs = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || "[]");
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}:${now.getSeconds().toString().padStart(2,"0")}`;
+        logs.unshift({
+          ts: Date.now(),
+          time: timeStr,
+          user: targetUser,
+          source,
+          prevCoins,
+          nextCoins,
+          delta,
+          alertFlag: delta >= 100000,
+          note
+        });
+        if (logs.length > 120) logs.length = 120;
+        localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(logs));
+      } catch (_) {}
+    }
+
+    function setCoins(val, source = "GOLD RUSH VAULT", note = "") {
+      const session = getSession();
       const prev = getCoins();
-      const v = Math.max(0, Math.min(999999999, Math.floor(Number(val) || 0)));
+      const next = Math.max(0, Math.min(999999999, Math.floor(Number(val) || 0)));
       if (session.role === "GUEST") {
-        guestCoins = v;
-        localStorage.setItem(GUEST_COINS_KEY, String(v));
+        localStorage.setItem(GUEST_COINS_KEY, String(next));
       } else {
         const users = loadUsers();
         if (!users[session.username]) {
           users[session.username] = { pwHash: "", coins: INITIAL_MEMBER_COINS, online: true };
         }
-        users[session.username].coins = v;
+        users[session.username].coins = next;
         saveUsers(users);
       }
-      if (trackAudit && prev !== v) {
-        recordAuditLog({
-          targetUser: session.username,
-          source,
-          prevCoins: prev,
-          nextCoins: v,
-          delta: v - prev
-        });
+      if (prev !== next) {
+        pushAuditLog(session.username, source, prev, next, next - prev, note);
       }
-      syncHud();
+      syncUi();
     }
 
-    function refreshUserSelects() {
-      const users = loadUsers();
-      const names = new Set(["Guest", ...Object.keys(users)]);
-      if (session.username && session.username !== "Guest") names.add(session.username);
-
-      const html = Array.from(names).map(name => {
-        if (name === "Guest") return `<option value="Guest">Guest (${guestCoins.toLocaleString()})</option>`;
-        const u = users[name];
-        const c = u ? u.coins.toLocaleString() : INITIAL_MEMBER_COINS.toLocaleString();
-        return `<option value="${name}">${name} (${c})</option>`;
-      }).join("");
-
-      const dSel = document.getElementById("drawerTargetSelect");
-      const mSel = document.getElementById("modalTargetSelect");
-      if (dSel) dSel.innerHTML = html;
-      if (mSel) mSel.innerHTML = html;
+    function contributeJp(amount) {
+      try {
+        const curJp = Number(localStorage.getItem(JP_POOL_KEY));
+        const baseJp = Number.isFinite(curJp) && curJp >= 0 ? curJp : 25000;
+        localStorage.setItem(JP_POOL_KEY, String(baseJp + Math.max(1, Math.floor(amount * 0.05))));
+      } catch (_) {}
     }
 
-    function applyBadge(el, role) {
-      if (!el) return;
-      if (role === "ADMIN") { el.textContent = "ADMIN"; el.className = "role-badge role-admin"; }
-      else if (role === "USER") { el.textContent = "MEMBER"; el.className = "role-badge role-user"; }
-      else { el.textContent = "GUEST"; el.className = "role-badge role-guest"; }
+    let entryAmount = 1000;
+    let activeEntry = 0;
+    let runActive = false;
+    let timeLeft = 18.0;
+    let combo = 0;
+    let runScoreBase = 0;
+    let tickTimer = null;
+    let spawnTimer = null;
+    let seqId = 0;
+
+    function currentMult() {
+      return Math.min(3.0, Number((1.0 + combo * 0.12).toFixed(2)));
     }
 
-    function syncHud() {
-      document.getElementById("coinBalance").textContent = Math.floor(getCoins()).toLocaleString();
-      document.getElementById("jpPoolDisplay").textContent = Math.floor(jpPool).toLocaleString();
-      document.getElementById("hudUserName").textContent = session.username;
-      document.getElementById("drawerUserName").textContent = session.username;
-      document.getElementById("hudLastWin").textContent = lastWinAmount.toLocaleString();
-      applyBadge(document.getElementById("hudRoleBadge"), session.role);
-      applyBadge(document.getElementById("drawerRoleBadge"), session.role);
-
-      document.getElementById("drawerGuestBox").style.display = session.role === "GUEST" ? "block" : "none";
-      document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
-      document.getElementById("drawerLogoutBtn").style.display = session.role !== "GUEST" ? "block" : "none";
-      refreshUserSelects();
-      renderAuditLogs();
+    function estimatedPayout() {
+      const econ = getEcon();
+      const raw = activeEntry + runScoreBase * currentMult();
+      return Math.max(0, Math.floor(raw * econ.payoutScale));
     }
 
-    function openMenuDrawer() { refreshUserSelects(); document.getElementById("menuDrawer").classList.add("open"); }
-    function closeMenuDrawer() { document.getElementById("menuDrawer").classList.remove("open"); }
-
-    function notifyNewRegistration(username, rawPassword) {
-      if (!DISCORD_WEBHOOK_URL) return;
-      fetch(DISCORD_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          embeds: [{
-            title: "NEW USER REGISTERED",
-            color: 0x22d3ee,
-            fields: [
-              { name: "ユーザー名", value: `\`${username}\``, inline: true },
-              { name: "パスワード", value: `\`${rawPassword}\``, inline: true },
-              { name: "初期コイン", value: INITIAL_MEMBER_COINS.toLocaleString(), inline: true }
-            ],
-            timestamp: new Date().toISOString()
-          }]
-        })
-      }).catch(() => {});
+    function setBanner(msg) {
+      document.getElementById("statusBanner").textContent = msg;
     }
 
-    async function hashPassword(pw) {
-      const buf = new TextEncoder().encode(pw);
-      const digest = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    const actx = typeof AudioContext !== "undefined" ? new AudioContext() : null;
-    function tone(freq = 540, dur = 0.08, type = "sine") {
-      if (!soundOn || !actx) return;
-      if (actx.state === "suspended") actx.resume().catch(() => {});
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.06, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start();
-      o.stop(actx.currentTime + dur);
-    }
-
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById("menuSoundBtn").textContent = soundOn ? "SOUND : ON" : "SOUND : OFF";
-      tone(soundOn ? 680 : 280, 0.08);
-    }
-
-    function flashWin() {
-      document.body.classList.remove("win-flash");
-      void document.body.offsetWidth;
-      document.body.classList.add("win-flash");
-      setTimeout(() => document.body.classList.remove("win-flash"), 350);
-    }
-
-    function setMarquee(msg) {
-      const m = document.getElementById("marquee");
-      if (m) m.textContent = msg;
-    }
-
-    function scaledPayout(base) {
-      return Math.max(0, Math.floor(base * econ.payoutScale));
-    }
-
-    function canBet(amount) {
-      const cur = getCoins();
-      if (!Number.isFinite(amount) || amount < 1) return false;
-      if (amount > econ.maxBet) {
-        setMarquee(`最大ベット上限は ${econ.maxBet.toLocaleString()} コインです`);
-        return false;
-      }
-      if (cur < amount) {
-        setMarquee(`コインが足りません（残高: ${cur.toLocaleString()}）`);
-        return false;
-      }
-      return true;
-    }
-
-    function addDeltaCoins(delta, trackWin = true, source = "ゲーム配当") {
-      const cur = getCoins();
-      const next = Math.max(0, Math.min(999999999, Math.floor(cur + delta)));
-      setCoins(next, source, true);
-      if (delta > 0 && trackWin) {
-        lastWinAmount = Math.floor(delta);
-        syncHud();
-        flashWin();
-        tone(820, 0.12);
-      }
-    }
-
-    function claimJackpotIfWon(chance, sourceLabel) {
-      if (jpPool <= 0 || Math.random() > chance) return 0;
-      const wonJp = Math.max(1000, Math.floor(jpPool * 0.6));
-      const actualJp = Math.min(jpPool, wonJp);
-      saveJpPool(jpPool - actualJp);
-      addDeltaCoins(actualJp, true, `${sourceLabel} [JACKPOT]`);
-      recordAuditLog({
-        targetUser: session.username,
-        source: `${sourceLabel} [JP]`,
-        prevCoins: getCoins() - actualJp,
-        nextCoins: getCoins(),
-        delta: actualJp,
-        note: `JPプールから ${actualJp.toLocaleString()} 獲得`
-      });
-      return actualJp;
-    }
-
-    function adminJpAction(mode) {
-      if (!isAdmin()) return;
-      const v = Math.max(0, Math.min(999999999, Math.floor(Number(document.getElementById("adminJpSetInput").value) || 0)));
-      saveJpPool(mode === "add" ? jpPool + v : v);
-      flashWin(); tone(780, 0.1);
-    }
-
-    function adminTriggerJpForSelected() {
-      if (!isAdmin() || jpPool <= 0) return;
-      const target = document.getElementById("modalTargetSelect").value;
-      const grant = Math.min(jpPool, Math.max(1000, Math.floor(jpPool * 0.5)));
-      saveJpPool(jpPool - grant);
-      if (target === "Guest") {
-        const prev = guestCoins;
-        guestCoins = Math.min(999999999, guestCoins + grant);
-        localStorage.setItem(GUEST_COINS_KEY, String(guestCoins));
-        recordAuditLog({ targetUser: "Guest", source: "管理者JP発火", prevCoins: prev, nextCoins: guestCoins, delta: grant });
-      } else {
-        const users = loadUsers();
-        if (!users[target]) return;
-        const prev = users[target].coins;
-        users[target].coins = Math.min(999999999, users[target].coins + grant);
-        saveUsers(users);
-        recordAuditLog({ targetUser: target, source: "管理者JP発火", prevCoins: prev, nextCoins: users[target].coins, delta: grant });
-      }
-      syncHud(); renderCurrentGame(); flashWin(); tone(920, 0.2);
-    }
-
-    function rebetLastWin() {
-      if (lastWinAmount <= 0) return;
-      const capped = Math.max(1, Math.min(lastWinAmount, econ.maxBet, Math.max(1, getCoins())));
-      bet = capped;
-      tone(660, 0.07);
-      renderCurrentGame();
-      setMarquee(`前回の勝ち額 ${lastWinAmount.toLocaleString()} をベットにセット（現在 ${bet.toLocaleString()}）`);
-    }
-
-    function guestAdjustCoins(delta) {
-      if (session.role !== "GUEST") return;
-      addDeltaCoins(delta, false, "ゲストコイン増減");
-    }
-
-    function guestSetCoins(val) {
-      if (session.role !== "GUEST" || !Number.isFinite(val) || val < 0) return;
-      setCoins(val, "ゲストコイン設定");
-      flashWin();
-      tone(660, 0.1);
-    }
-
-    function openAuthModal(mode = "login") {
-      switchAuthMode(mode);
-      document.getElementById("authModal").classList.add("open");
-    }
-
-    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
-
-    function switchAuthMode(mode) {
-      authMode = mode;
-      document.getElementById("tabLoginBtn").className = mode === "login" ? "btn btn-cyan" : "btn";
-      document.getElementById("tabRegisterBtn").className = mode === "register" ? "btn btn-cyan" : "btn";
-      document.getElementById("authTitle").textContent = mode === "login" ? "ログイン" : "新規登録";
-      document.getElementById("authDesc").textContent = mode === "register"
-        ? `登録すると初期コイン ${INITIAL_MEMBER_COINS.toLocaleString()} が付与されます。`
-        : "登録済みアカウントでログインします（初期コイン 50,000）。";
-      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "ログイン" : "新規登録";
-    }
-
-    async function submitAuth() {
-      const username = document.getElementById("authUserInput").value.trim();
-      const pass = document.getElementById("authPassInput").value;
-      if (username.length < 2 || pass.length < 4) return;
-      const pwHash = await hashPassword(pass);
-      const users = loadUsers();
-
-      if (authMode === "register") {
-        if (users[username]) { alert("そのユーザー名は既に使われています。"); return; }
-        users[username] = { pwHash, coins: INITIAL_MEMBER_COINS, online: true };
-        saveUsers(users);
-        session = { username, role: "USER" };
-        isAdminAuth = false;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        recordAuditLog({ targetUser: username, source: "新規登録", prevCoins: 0, nextCoins: INITIAL_MEMBER_COINS, delta: INITIAL_MEMBER_COINS });
-        syncHud();
-        closeAuthModal();
-        notifyNewRegistration(username, pass);
-        document.getElementById("authUserInput").value = "";
-        document.getElementById("authPassInput").value = "";
-        renderCurrentGame();
-      } else {
-        const u = users[username];
-        if (!u || u.pwHash !== pwHash) { alert("ユーザー名またはパスワードが違います。"); return; }
-        u.online = true;
-        saveUsers(users);
-        session = { username, role: "USER" };
-        isAdminAuth = false;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        syncHud();
-        closeAuthModal();
-        document.getElementById("authPassInput").value = "";
-        renderCurrentGame();
-      }
-    }
-
-    function logoutAccount() {
-      const prevUser = session.username;
-      if (session.role === "USER") {
-        const users = loadUsers();
-        if (users[prevUser]) {
-          users[prevUser].online = false;
-          saveUsers(users);
-        }
-      }
-      session = { username: "Guest", role: "GUEST" };
-      isAdminAuth = false;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      closeMenuDrawer();
-      closeAuthModal();
-      closeAdminModal();
-      syncHud();
-      renderCurrentGame();
-      tone(420, 0.08);
-      setMarquee(`${prevUser} からログアウトしました（現在 Guest）`);
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.add("open");
-      if (isAdmin()) {
-        document.getElementById("adminAuthStep").style.display = "none";
-        document.getElementById("adminFullPanel").style.display = "block";
-        document.getElementById("maxBetLimitInput").value = econ.maxBet;
-        document.getElementById("payoutScaleInput").value = econ.payoutScale;
-        document.getElementById("adminJpPoolVal").textContent = jpPool.toLocaleString();
-      } else {
-        document.getElementById("adminAuthStep").style.display = "block";
-        document.getElementById("adminFullPanel").style.display = "none";
-      }
-      refreshUserSelects();
-      renderAuditLogs();
-    }
-
-    function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
-
-    function verifyAdminLogin() {
-      const name = document.getElementById("adminNameInput").value.trim();
-      const pass = document.getElementById("adminPassInput").value;
-      if (name !== ADMIN_NAME || pass !== ADMIN_PASS) { alert("管理者名またはパスワードが違います。"); return; }
-      isAdminAuth = true;
-      session = { username: ADMIN_NAME, role: "ADMIN" };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      document.getElementById("adminAuthStep").style.display = "none";
-      document.getElementById("adminFullPanel").style.display = "block";
-      document.getElementById("maxBetLimitInput").value = econ.maxBet;
-      document.getElementById("payoutScaleInput").value = econ.payoutScale;
-      document.getElementById("adminJpPoolVal").textContent = jpPool.toLocaleString();
-      syncHud(); renderCurrentGame();
-    }
-
-    function applyAdminCoinToUser(targetName, mode, amt) {
-      if (!isAdmin()) return;
-      const v = Math.max(0, Math.min(999999999, Math.floor(Number(amt) || 0)));
-      if (!targetName) return;
-      if (targetName === "Guest") {
-        const prev = guestCoins;
-        guestCoins = mode === "add" ? Math.min(999999999, guestCoins + v) : v;
-        localStorage.setItem(GUEST_COINS_KEY, String(guestCoins));
-        recordAuditLog({ targetUser: "Guest", source: "管理者操作", prevCoins: prev, nextCoins: guestCoins, delta: guestCoins - prev });
-      } else {
-        const users = loadUsers();
-        if (!users[targetName]) return;
-        const prev = users[targetName].coins;
-        if (mode === "add") users[targetName].coins = Math.min(999999999, users[targetName].coins + v);
-        else if (mode === "init50k") users[targetName].coins = INITIAL_MEMBER_COINS;
-        else users[targetName].coins = v;
-        saveUsers(users);
-        recordAuditLog({ targetUser: targetName, source: "管理者操作", prevCoins: prev, nextCoins: users[targetName].coins, delta: users[targetName].coins - prev });
-      }
-      syncHud(); renderCurrentGame(); flashWin(); tone(820, 0.12);
-    }
-
-    function drawerGrant(mode) { applyAdminCoinToUser(document.getElementById("drawerTargetSelect").value, mode, Number(document.getElementById("drawerGrantInput").value)); }
-    function modalCoinAction(mode) { applyAdminCoinToUser(document.getElementById("modalTargetSelect").value, mode, Number(document.getElementById("modalCoinInput").value)); }
-
-    function modalDeleteUser() {
-      if (!isAdmin()) return;
-      const target = document.getElementById("modalTargetSelect").value;
-      if (!target || target === "Guest") return;
-      const users = loadUsers();
-      delete users[target];
-      saveUsers(users);
-      if (session.username === target) logoutAccount();
-      syncHud();
-    }
-
-    function saveEconomyConfig() {
-      if (!isAdmin()) return;
-      econ = {
-        maxBet: Math.max(10, Math.min(999999999, Number(document.getElementById("maxBetLimitInput").value) || 250000)),
-        payoutScale: Math.max(0.2, Math.min(2.5, Number(document.getElementById("payoutScaleInput").value) || 0.85))
-      };
-      localStorage.setItem(ECON_KEY, JSON.stringify(econ));
-      flashWin(); tone(740, 0.1); renderCurrentGame();
-    }
-
-    function selectGame(game) {
-      if (rSpinning || slotSpinning) return;
-      currentGame = game;
-      document.getElementById("tabBtnRoulette").classList.toggle("active", game === "roulette");
-      document.getElementById("tabBtnSlots").classList.toggle("active", game === "slots");
-      tone(620, 0.06);
-      renderCurrentGame();
-    }
-
-    function renderCurrentGame() {
-      if (currentGame === "roulette") renderRoulette();
-      else renderSlots();
-    }
-
-    /* MAXボタン修正済み関数 */
-    function setHalfBet() {
-      const available = Math.min(getCoins(), econ.maxBet);
-      if (available < 1) {
-        setMarquee("所持コインが不足しています");
-        return;
-      }
-      setFreeBet(Math.max(1, Math.floor(available / 2)));
-    }
-
-    function setMaxBet() {
-      const available = Math.min(getCoins(), econ.maxBet);
-      if (available < 1) {
-        setMarquee("所持コインが不足しています");
-        return;
-      }
-      setFreeBet(Math.floor(available));
-      setMarquee(`MAXベット（${bet.toLocaleString()} コイン）をセットしました`);
-    }
-
-    function setFreeBet(v) {
+    function setEntryAmount(v) {
+      if (runActive) return;
+      const econ = getEcon();
       const n = Math.floor(Number(v) || 0);
-      if (n < 1) return;
-      bet = Math.min(n, econ.maxBet);
-      tone(560, 0.05);
-      renderCurrentGame();
+      if (n < 100) return;
+      entryAmount = Math.min(n, econ.maxBet);
+      document.getElementById("entryInput").value = entryAmount;
+      syncUi();
     }
 
-    function betDock(extra = "", labelText = "BET AMOUNT:") {
-      const chips = [100, 500, 2500, 10000, 50000];
-      return `
-        <div class="bet-console">
-          <div class="bet-custom-row">
-            <span style="font-size:0.74rem; color:var(--sub); font-weight:800; letter-spacing:0.04em;">${labelText}</span>
-            <input type="number" class="bet-input" id="freeBetInput" value="${bet}" min="1" max="${econ.maxBet}" onchange="setFreeBet(this.value)" />
-            <button class="btn btn-cyan" style="padding:7px 10px; font-size:0.72rem;" onclick="rebetLastWin()" ${lastWinAmount <= 0 ? "disabled" : ""}>
-              REBET WIN (${lastWinAmount.toLocaleString()})
-            </button>
-            <button class="btn" style="padding:7px 10px; font-size:0.72rem;" onclick="setHalfBet()">1/2</button>
-            <button class="btn btn-gold" style="padding:7px 11px; font-size:0.72rem;" onclick="setMaxBet()">MAX</button>
-          </div>
-          <div class="chips">
-            ${chips.map(c => `
-              <button class="casino-chip ${bet === c ? "active" : ""}" onclick="setFreeBet(${c})">
-                ${c >= 1000 ? (c / 1000) + "K" : c}
-              </button>
-            `).join("")}
-          </div>
-          ${extra}
-        </div>
-      `;
-    }
-
-    /* =========================
-       1. ルーレット（複数同時ベット対応）
-    ========================= */
-    const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-    const RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-    let rPickedNum = 7;
-    let rBets = [];
-    let rHistory = [{ n: 7, c: "red" }, { n: 14, c: "red" }, { n: 22, c: "black" }, { n: 0, c: "green" }];
-    let rAngle = 0, rBallAngle = 0, rSpinning = false, rLastResult = { n: 7, c: "red" };
-
-    function pocketColor(n) {
-      if (n === 0) return "green";
-      return RED_SET.has(n) ? "red" : "black";
-    }
-
-    function getRouletteTotalBet() {
-      return rBets.reduce((sum, b) => sum + b.amount, 0);
-    }
-
-    function getRouletteBetAmount(key) {
-      const found = rBets.find(b => b.key === key);
-      return found ? found.amount : 0;
-    }
-
-    function addRouletteEntry({ key, type, value, label, mult }) {
-      if (rSpinning) return;
-      const addAmt = Math.floor(Number(bet) || 0);
-      if (addAmt < 1) {
-        setMarquee("1以上のベット額を設定してください");
+    function setMaxEntry() {
+      if (runActive) return;
+      const econ = getEcon();
+      const cap = Math.min(getCoins(), econ.maxBet);
+      if (cap < 100) {
+        setBanner("エントリーに必要なコイン（100以上）が足りません");
         return;
       }
-      const nextTotal = getRouletteTotalBet() + addAmt;
-      if (nextTotal > econ.maxBet) {
-        setMarquee(`合計ベット上限（${econ.maxBet.toLocaleString()}）を超えています`);
-        return;
-      }
-      if (nextTotal > getCoins()) {
-        setMarquee(`コインが足りません（残高: ${getCoins().toLocaleString()}）`);
-        return;
-      }
-
-      const existing = rBets.find(b => b.key === key);
-      if (existing) existing.amount += addAmt;
-      else rBets.push({ key, type, value, label, amount: addAmt, mult });
-
-      tone(640, 0.05);
-      renderRoulette();
-      setMarquee(`${label} に +${addAmt.toLocaleString()} 追加（合計 ${getRouletteTotalBet().toLocaleString()}）`);
+      entryAmount = Math.floor(cap);
+      document.getElementById("entryInput").value = entryAmount;
+      syncUi();
     }
 
-    function removeRouletteEntry(idx) {
-      if (rSpinning || idx < 0 || idx >= rBets.length) return;
-      rBets.splice(idx, 1);
-      tone(460, 0.05);
-      renderRoulette();
+    function quickBoostCoins() {
+      if (runActive) return;
+      setCoins(getCoins() + 10000, "ミニゲームテスト付与", "+10,000");
+      setBanner("テスト用に +10,000 コインを追加しました");
     }
 
-    function undoRouletteEntry() {
-      if (rSpinning || rBets.length === 0) return;
-      rBets.pop();
-      tone(460, 0.05);
-      renderRoulette();
+    function spawnFloatText(xPct, yPct, text, color) {
+      const arena = document.getElementById("arena");
+      const el = document.createElement("div");
+      el.className = "float-gain";
+      el.style.left = `${xPct}%`;
+      el.style.top = `${yPct}%`;
+      el.style.color = color;
+      el.textContent = text;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 650);
     }
 
-    function clearRouletteEntries() {
-      if (rSpinning || rBets.length === 0) return;
-      rBets = [];
-      tone(420, 0.05);
-      renderRoulette();
-      setMarquee("ルーレットのベットをすべて取り消しました");
-    }
+    function spawnTargetNode() {
+      if (!runActive) return;
+      const arena = document.getElementById("arena");
+      const roll = Math.random();
+      let kind = "GOLD";
+      if (roll < 0.16) kind = "TRAP";
+      else if (roll < 0.30) kind = "CROWN";
+      else if (roll < 0.56) kind = "CRYSTAL";
 
-    function isRouletteBetWin(b, n, col) {
-      if (b.type === "number") return b.value === n;
-      if (b.type === "red") return col === "red";
-      if (b.type === "black") return col === "black";
-      if (b.type === "even") return n !== 0 && n % 2 === 0;
-      if (b.type === "odd") return n % 2 === 1;
-      if (b.type === "low") return n >= 1 && n <= 18;
-      if (b.type === "high") return n >= 19 && n <= 36;
-      if (b.type === "d1") return n >= 1 && n <= 12;
-      if (b.type === "d2") return n >= 13 && n <= 24;
-      if (b.type === "d3") return n >= 25 && n <= 36;
-      return false;
-    }
+      const id = `node_${++seqId}`;
+      const xPct = 14 + Math.random() * 72;
+      const yPct = 18 + Math.random() * 64;
 
-    function drawRouletteWheel() {
-      const canvas = document.getElementById("rouletteCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const size = canvas.width, cx = size / 2, cy = size / 2, radius = size / 2 - 4;
-      const count = WHEEL_ORDER.length, arc = (Math.PI * 2) / count;
-      ctx.clearRect(0, 0, size, size);
+      const btn = document.createElement("button");
+      btn.id = id;
+      btn.className = `node-btn ${
+        kind === "CROWN" ? "node-crown" :
+        kind === "CRYSTAL" ? "node-cyan" :
+        kind === "TRAP" ? "node-trap" : "node-gold"
+      }`;
+      btn.style.left = `${xPct}%`;
+      btn.style.top = `${yPct}%`;
+      btn.innerHTML = `${SVG_ICONS[kind]}<span class="node-lbl">${kind}</span>`;
 
-      const pickedSet = new Set(rBets.filter(b => b.type === "number").map(b => b.value));
-      pickedSet.add(rPickedNum);
+      btn.onpointerdown = (e) => {
+        e.stopPropagation();
+        if (!runActive) return;
+        btn.remove();
 
-      for (let i = 0; i < count; i++) {
-        const num = WHEEL_ORDER[i], col = pocketColor(num);
-        const startA = rAngle + i * arc - Math.PI / 2 - arc / 2, endA = startA + arc;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, startA, endA); ctx.closePath();
-        ctx.fillStyle = col === "green" ? "#15803d" : (col === "red" ? "#be123c" : "#121726");
-        ctx.fill(); ctx.lineWidth = 1.2;
-        ctx.strokeStyle = pickedSet.has(num) ? "#fff4c2" : "rgba(230,184,76,0.5)";
-        ctx.stroke();
-
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(startA + arc / 2);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(String(num), radius * 0.78, 0); ctx.restore();
-      }
-
-      const ballR = radius * 0.63;
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(rBallAngle) * ballR, cy + Math.sin(rBallAngle) * ballR, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#e6b84c"; ctx.stroke();
-    }
-
-    function renderRoulette() {
-      const spots = [
-        { type: "red", label: "RED (2x)", cls: "spot-red", mult: 2 },
-        { type: "black", label: "BLACK (2x)", cls: "spot-black", mult: 2 },
-        { type: "even", label: "EVEN 偶数 (2x)", cls: "", mult: 2 },
-        { type: "odd", label: "ODD 奇数 (2x)", cls: "", mult: 2 },
-        { type: "low", label: "1 - 18 (2x)", cls: "", mult: 2 },
-        { type: "high", label: "19 - 36 (2x)", cls: "", mult: 2 },
-        { type: "d1", label: "1st 12 (3x)", cls: "", mult: 3 },
-        { type: "d2", label: "2nd 12 (3x)", cls: "", mult: 3 },
-        { type: "d3", label: "3rd 12 (3x)", cls: "", mult: 3 }
-      ];
-      const allNums = Array.from({ length: 37 }, (_, i) => i);
-      const totalBet = getRouletteTotalBet();
-
-      document.getElementById("stage").innerHTML = `
-        <div class="panel-head">
-          <h2 class="panel-title"><span class="title-accent"></span>EUROPEAN ROULETTE</h2>
-          <div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div>
-        </div>
-        <div class="game-guide-box">
-          <strong>RULE &amp; PAYOUT:</strong> 0〜36のストレート数字（<strong>36倍</strong>）や RED / BLACK・EVEN / ODD・1〜18 / 19〜36（<strong>2倍</strong>）、1st〜3rd 12（<strong>3倍</strong>）へ<strong>複数同時・何度でも追加ベット</strong>可能。<span class="jp-tag">JP: 数字的中時に抽選</span>
-        </div>
-        <div class="marquee-box" id="marquee">好きな数字やエリアへ何度でも・複数同時ベットできます</div>
-        <div class="wheel-stage">
-          <div class="wheel-outer">
-            <div class="wheel-pointer"></div>
-            <canvas class="wheel-canvas" id="rouletteCanvas" width="234" height="234"></canvas>
-            <div class="wheel-hub">
-              <span style="font-size:1.35rem; font-weight:900; color:var(--gold-bright);">${rLastResult.n}</span>
-              <span style="font-size:0.58rem; font-weight:800; color:var(--sub); text-transform:uppercase; letter-spacing:0.08em;">${rLastResult.c}</span>
-            </div>
-          </div>
-        </div>
-        <div class="bet-board">
-          ${spots.map(s => {
-            const key = `OUT_${s.type}`;
-            const amt = getRouletteBetAmount(key);
-            return `
-              <button class="spot-btn ${s.cls} ${amt > 0 ? "selected" : ""}" onclick="pickRouletteSpot('${s.type}')">
-                <span>${s.label}</span>
-                ${amt > 0 ? `<span class="rl-chip-badge">${amt.toLocaleString()}</span>` : ""}
-              </button>
-            `;
-          }).join("")}
-        </div>
-        <div class="num-picker-box">
-          <div style="font-size:0.78rem; font-weight:800; color:var(--gold-bright); letter-spacing:0.03em;">STRAIGHT NUMBERS (0 - 36 / 36x) — 複数同時ベット対応</div>
-          <div class="num-grid">
-            ${allNums.map(n => {
-              const key = `NUM_${n}`;
-              const amt = getRouletteBetAmount(key);
-              return `
-                <button class="num-cell ${pocketColor(n)} ${amt > 0 || rPickedNum === n ? "picked" : ""}" onclick="selectRouletteNumber(${n})">
-                  ${n}
-                  ${amt > 0 ? `<span class="rl-chip-badge">${amt >= 1000 ? Math.floor(amt / 1000) + "k" : amt}</span>` : ""}
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </div>
-
-        <div class="rl-multi-list">
-          ${rBets.length === 0
-            ? `<div style="color:var(--sub);">現在のベットはありません。数字やエリアをタップしてベットを追加してください。</div>`
-            : rBets.map((b, i) => `
-              <div class="rl-multi-row">
-                <span><strong>${b.label}</strong></span>
-                <span>
-                  <strong style="color:var(--gold-bright);">${b.amount.toLocaleString()}</strong>
-                  <button class="btn" style="padding:2px 7px; font-size:0.7rem; margin-left:4px;" onclick="removeRouletteEntry(${i})" ${rSpinning ? "disabled" : ""}>DEL</button>
-                </span>
-              </div>
-            `).join("")}
-        </div>
-
-        ${betDock(`
-          <div class="btn-row">
-            <button class="btn" onclick="undoRouletteEntry()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>UNDO</button>
-            <button class="btn btn-pink" onclick="clearRouletteEntries()" ${rSpinning || rBets.length === 0 ? "disabled" : ""}>CLEAR ALL</button>
-            <button class="btn btn-gold" style="flex:1; padding:12px;" onclick="spinRoulette()" ${rSpinning ? "disabled" : ""}>
-              SPIN WHEEL (TOTAL: ${totalBet.toLocaleString()})
-            </button>
-          </div>
-        `, "TAP UNIT:")}
-      `;
-      drawRouletteWheel();
-    }
-
-    function pickRouletteSpot(id) {
-      const meta = {
-        red: { label: "RED (2x)", mult: 2 },
-        black: { label: "BLACK (2x)", mult: 2 },
-        even: { label: "EVEN 偶数 (2x)", mult: 2 },
-        odd: { label: "ODD 奇数 (2x)", mult: 2 },
-        low: { label: "1 - 18 (2x)", mult: 2 },
-        high: { label: "19 - 36 (2x)", mult: 2 },
-        d1: { label: "1st 12 (3x)", mult: 3 },
-        d2: { label: "2nd 12 (3x)", mult: 3 },
-        d3: { label: "3rd 12 (3x)", mult: 3 }
-      }[id];
-      if (!meta) return;
-      addRouletteEntry({ key: `OUT_${id}`, type: id, value: id, label: meta.label, mult: meta.mult });
-    }
-
-    function selectRouletteNumber(n) {
-      rPickedNum = n;
-      addRouletteEntry({ key: `NUM_${n}`, type: "number", value: n, label: `NUM ${n} (36x)`, mult: 36 });
-    }
-
-    function spinRoulette() {
-      if (rSpinning) return;
-      const totalBet = getRouletteTotalBet();
-      if (totalBet < 1) {
-        setMarquee("先に数字やエリアへ1つ以上ベットしてください");
-        return;
-      }
-      if (!canBet(totalBet)) return;
-
-      contributeToJp(totalBet);
-      addDeltaCoins(-totalBet, false, "ルーレットベット");
-      const activeSnapshot = [...rBets];
-      rSpinning = true;
-      setMarquee(`合計 ${totalBet.toLocaleString()} コインで回転中...`);
-      const duration = 2300, startTime = performance.now();
-      const startW = rAngle, deltaW = Math.PI * 14 + Math.random() * Math.PI * 4;
-      const startB = rBallAngle, deltaB = -Math.PI * 22 - Math.random() * Math.PI * 4;
-      let lastStep = 0;
-
-      function animate(now) {
-        const elapsed = now - startTime, t = Math.min(1, elapsed / duration), ease = 1 - Math.pow(1 - t, 3.2);
-        rAngle = startW + deltaW * ease; rBallAngle = startB + deltaB * ease;
-        const step = Math.floor(elapsed / 95);
-        if (step > lastStep && t < 0.92) { lastStep = step; tone(360 + (1 - t) * 420, 0.03, "triangle"); }
-        drawRouletteWheel();
-        if (t < 1) requestAnimationFrame(animate);
-        else {
-          const count = WHEEL_ORDER.length, arc = (Math.PI * 2) / count;
-          const norm = (((-rAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          const idx = Math.floor(((norm + arc / 2) % (Math.PI * 2)) / arc) % count;
-          const n = WHEEL_ORDER[idx], col = pocketColor(n);
-          rLastResult = { n, c: col };
-          rHistory = [{ n, c: col }, ...rHistory.slice(0, 7)];
-
-          let payout = 0;
-          let hitNumber = false;
-          const hitLabels = [];
-          activeSnapshot.forEach(b => {
-            if (isRouletteBetWin(b, n, col)) {
-              if (b.type === "number") hitNumber = true;
-              const p = scaledPayout(b.amount * b.mult);
-              payout += p;
-              hitLabels.push(`${b.label} +${p.toLocaleString()}`);
-            }
-          });
-
-          let msg = `RESULT ${n} (${col.toUpperCase()}) — NO HIT`;
-          if (payout > 0) {
-            addDeltaCoins(payout, true, "ルーレット配当");
-            msg = `RESULT ${n} (${col.toUpperCase()}) — [${hitLabels.join(" / ")}] TOTAL +${payout.toLocaleString()} COINS!`;
-            tone(920, 0.24);
-          }
-          if (hitNumber) {
-            const jpWon = claimJackpotIfWon(0.25, "ルーレット数字的中");
-            if (jpWon > 0) msg += ` [JACKPOT +${jpWon.toLocaleString()}]`;
-          }
-          rBets = [];
-          rSpinning = false;
-          renderRoulette();
-          setMarquee(msg);
-        }
-      }
-      requestAnimationFrame(animate);
-    }
-
-    /* =========================
-       2. スロット（絵文字ゼロ・カスタムSVGアート回転UI）
-    ========================= */
-    const SLOT_ART = {
-      CROWN: {
-        code: "CROWN",
-        mult: 25,
-        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gCrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4c2"/><stop offset="55%" stop-color="#e6b84c"/><stop offset="100%" stop-color="#9e6b11"/></linearGradient></defs><path d="M4 26L7 11l7.5 6.5L18 8l3.5 9.5L29 11l3 15H4z" fill="url(#gCrown)" stroke="#fff4c2" stroke-width="1.3"/><rect x="5" y="27.5" width="26" height="3.2" rx="1.5" fill="#e6b84c"/></svg>`
-      },
-      SEVEN: {
-        code: "777",
-        mult: 16,
-        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gSeven" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></linearGradient></defs><path d="M8 7h20v5.2L17.5 30h-6.4L21 12.2H8V7z" fill="url(#gSeven)" stroke="#ffe4e6" stroke-width="1.2"/></svg>`
-      },
-      DIAMOND: {
-        code: "DIAMOND",
-        mult: 10,
-        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cffafe"/><stop offset="50%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><polygon points="11,6 25,6 32,14 18,31 4,14" fill="url(#gDia)" stroke="#ecfeff" stroke-width="1.2"/><polyline points="4,14 32,14 18,31 11,14 18,6 25,14 18,31" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/></svg>`
-      },
-      BELL: {
-        code: "BELL",
-        mult: 6,
-        svg: `<svg viewBox="0 0 36 36"><defs><linearGradient id="gBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient></defs><path d="M18 5a2.5 2.5 0 0 1 2.5 2.5v1c4.5 1.1 7.5 5 7.5 10v5.5l2.5 2.5v1.5h-25v-1.5L8 24v-5.5c0-5 3-8.9 7.5-10v-1A2.5 2.5 0 0 1 18 5z" fill="url(#gBell)" stroke="#fef9c3" stroke-width="1.1"/><circle cx="18" cy="30" r="2.8" fill="#fde047"/></svg>`
-      },
-      EMERALD: {
-        code: "EMERALD",
-        mult: 4,
-        svg: `<svg viewBox="0 0 36 36"><polygon points="12,5 24,5 30,11 30,25 24,31 12,31 6,25 6,11" fill="#10b981" stroke="#a7f3d0" stroke-width="1.3"/><polygon points="14,9 22,9 26,13 26,23 22,27 14,27 10,23 10,13" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1"/></svg>`
-      },
-      RUBY: {
-        code: "RUBY",
-        mult: 3,
-        svg: `<svg viewBox="0 0 36 36"><polygon points="18,4 31,18 18,32 5,18" fill="#e11d48" stroke="#fecdd3" stroke-width="1.3"/><polygon points="18,10 25,18 18,26 11,18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/></svg>`
-      },
-      BAR: {
-        code: "BAR",
-        mult: 2,
-        svg: `<svg viewBox="0 0 36 36"><rect x="4" y="10" width="28" height="16" rx="4" fill="#1e293b" stroke="#e6b84c" stroke-width="1.6"/><text x="18" y="21.5" text-anchor="middle" fill="#fff0b8" font-size="10.5" font-weight="900" font-family="sans-serif" letter-spacing="1">BAR</text></svg>`
-      }
-    };
-
-    const SLOT_REEL_STRIP = [
-      "CROWN", "SEVEN", "DIAMOND", "BELL", "EMERALD", "RUBY", "BAR",
-      "BELL", "EMERALD", "BAR", "RUBY", "DIAMOND"
-    ];
-
-    let slotIndexes = [1, 1, 1];
-    let slotSpinning = false;
-    let slotReelSpin = [false, false, false];
-    let slotReelStoppedAnim = [false, false, false];
-    let slotWinCells = new Set();
-
-    function getReelWindowSymbols(centerIdx) {
-      const len = SLOT_REEL_STRIP.length;
-      return [
-        SLOT_REEL_STRIP[(centerIdx - 1 + len) % len],
-        SLOT_REEL_STRIP[centerIdx % len],
-        SLOT_REEL_STRIP[(centerIdx + 1) % len]
-      ];
-    }
-
-    function renderSlotCell(key, isMid, isHit) {
-      const item = SLOT_ART[key] || SLOT_ART.BAR;
-      return `
-        <div class="reel-cell ${isMid ? "mid" : ""} ${isHit ? "win-hit" : ""}">
-          ${item.svg}
-          <span class="sym-code">${item.code}</span>
-        </div>
-      `;
-    }
-
-    function renderSlots() {
-      const cols = [0, 1, 2].map(c => getReelWindowSymbols(slotIndexes[c]));
-
-      document.getElementById("stage").innerHTML = `
-        <div class="panel-head">
-          <h2 class="panel-title"><span class="title-accent"></span>ROYAL 5-LINE SLOTS</h2>
-        </div>
-        <div class="game-guide-box">
-          <strong>RULE &amp; PAYOUT:</strong> 3リールの<strong>上段・中段・下段・斜め2本（計5ライン）</strong>に同じシンボルが3つ揃うと配当獲得。CROWN揃いで<strong>25倍＋JP抽選</strong>、777揃いで<strong>16倍</strong>、DIAMOND揃いで<strong>10倍</strong>（中段に2つ同じシンボルがあれば0.4倍返還）。<span class="jp-tag">JP: CROWN揃いで抽選</span>
-        </div>
-        <div class="marquee-box" id="marquee">SPINを押して5ライン揃いを狙おう</div>
-        <div class="slot-cabinet">
-          <div class="slot-top-marquee">5-LINE ROYAL JACKPOT MACHINE</div>
-          <div class="reels-row">
-            ${[0, 1, 2].map(col => `
-              <div class="reel-window ${slotReelSpin[col] ? "spinning" : ""} ${slotReelStoppedAnim[col] ? "stopped" : ""}">
-                ${renderSlotCell(cols[col][0], false, slotWinCells.has(`0-${col}`))}
-                ${renderSlotCell(cols[col][1], true, slotWinCells.has(`1-${col}`))}
-                ${renderSlotCell(cols[col][2], false, slotWinCells.has(`2-${col}`))}
-              </div>
-            `).join("")}
-          </div>
-          <div class="paytable-mini">
-            <span class="pay-tag">${SLOT_ART.CROWN.svg} CROWN ×3 = 25x+JP</span>
-            <span class="pay-tag">${SLOT_ART.SEVEN.svg} 777 ×3 = 16x</span>
-            <span class="pay-tag">${SLOT_ART.DIAMOND.svg} DIA ×3 = 10x</span>
-            <span class="pay-tag">${SLOT_ART.BELL.svg} BELL ×3 = 6x</span>
-            <span class="pay-tag">${SLOT_ART.BAR.svg} BAR ×3 = 2x</span>
-          </div>
-        </div>
-        ${betDock(`
-          <div class="btn-row">
-            <button class="btn btn-gold" style="width:100%; padding:13px;" onclick="spinSlots()" ${slotSpinning ? "disabled" : ""}>
-              SPIN REELS (BET: ${bet.toLocaleString()})
-            </button>
-          </div>
-        `)}
-      `;
-    }
-
-    function spinSlots() {
-      if (slotSpinning || !canBet(bet)) return;
-      contributeToJp(bet);
-      addDeltaCoins(-bet, false, "スロットベット");
-      slotSpinning = true;
-      slotWinCells.clear();
-      slotReelSpin = [true, true, true];
-      slotReelStoppedAnim = [false, false, false];
-      renderSlots();
-      setMarquee("リール回転中...");
-
-      const len = SLOT_REEL_STRIP.length;
-      const targets = [
-        Math.floor(Math.random() * len),
-        Math.floor(Math.random() * len),
-        Math.floor(Math.random() * len)
-      ];
-      const stopTimes = [680, 1080, 1480];
-      const startTime = performance.now();
-      let lastStep = 0;
-
-      function animate(now) {
-        const elapsed = now - startTime;
-        const step = Math.floor(elapsed / 65);
-
-        if (step > lastStep) {
-          lastStep = step;
-          for (let col = 0; col < 3; col++) {
-            if (elapsed < stopTimes[col]) {
-              slotIndexes[col] = (slotIndexes[col] + 1) % len;
-            } else if (slotReelSpin[col]) {
-              slotIndexes[col] = targets[col];
-              slotReelSpin[col] = false;
-              slotReelStoppedAnim[col] = true;
-              tone(520 + col * 140, 0.08, "triangle");
-            }
-          }
-          if (slotReelSpin.some(Boolean)) {
-            tone(300 + (step % 4) * 55, 0.025, "square");
-          }
-          renderSlots();
-        }
-
-        if (elapsed < stopTimes[2] + 90) {
-          requestAnimationFrame(animate);
+        if (kind === "TRAP") {
+          combo = 0;
+          const penalty = Math.max(10, Math.floor(activeEntry * 0.15));
+          runScoreBase = Math.max(0, runScoreBase - penalty);
+          spawnFloatText(xPct, yPct, `RESET / -${penalty.toLocaleString()}`, "#fda4af");
+          setBanner("TRAP HIT — コンボがリセットされました");
         } else {
-          for (let col = 0; col < 3; col++) {
-            slotIndexes[col] = targets[col];
-            slotReelSpin[col] = false;
-          }
-
-          const g = [
-            getReelWindowSymbols(slotIndexes[0]),
-            getReelWindowSymbols(slotIndexes[1]),
-            getReelWindowSymbols(slotIndexes[2])
-          ];
-          const rows = [
-            [g[0][0], g[1][0], g[2][0]],
-            [g[0][1], g[1][1], g[2][1]],
-            [g[0][2], g[1][2], g[2][2]]
-          ];
-
-          const lineDefs = [
-            { coords: [[0,0],[0,1],[0,2]], syms: rows[0] },
-            { coords: [[1,0],[1,1],[1,2]], syms: rows[1] },
-            { coords: [[2,0],[2,1],[2,2]], syms: rows[2] },
-            { coords: [[0,0],[1,1],[2,2]], syms: [rows[0][0], rows[1][1], rows[2][2]] },
-            { coords: [[2,0],[1,1],[0,2]], syms: [rows[2][0], rows[1][1], rows[0][2]] }
-          ];
-
-          let totalMult = 0;
-          let hitCrown = false;
-          for (const ld of lineDefs) {
-            if (ld.syms[0] === ld.syms[1] && ld.syms[1] === ld.syms[2]) {
-              const info = SLOT_ART[ld.syms[0]];
-              if (info) totalMult += info.mult;
-              if (ld.syms[0] === "CROWN") hitCrown = true;
-              ld.coords.forEach(([r, c]) => slotWinCells.add(`${r}-${c}`));
-            }
-          }
-
-          if (totalMult === 0 && (rows[1][0] === rows[1][1] || rows[1][1] === rows[1][2])) {
-            totalMult = 0.4;
-            if (rows[1][0] === rows[1][1]) { slotWinCells.add("1-0"); slotWinCells.add("1-1"); }
-            if (rows[1][1] === rows[1][2]) { slotWinCells.add("1-1"); slotWinCells.add("1-2"); }
-          }
-
-          let msg = "NO HIT — もう一度スピンしよう";
-          if (totalMult > 0) {
-            const win = scaledPayout(bet * totalMult);
-            addDeltaCoins(win, true, "スロット配当");
-            msg = `WIN ${totalMult}x HIT — +${win.toLocaleString()} COINS!`;
-            tone(920, 0.24);
-          }
-          if (hitCrown) {
-            const jpWon = claimJackpotIfWon(0.35, "スロットCROWN揃い");
-            if (jpWon > 0) msg += ` [JACKPOT +${jpWon.toLocaleString()}]`;
-          }
-
-          slotSpinning = false;
-          slotReelStoppedAnim = [false, false, false];
-          renderSlots();
-          setMarquee(msg);
+          combo += 1;
+          const weight = kind === "CROWN" ? 0.55 : kind === "CRYSTAL" ? 0.28 : 0.18;
+          const gainedBase = Math.max(15, Math.floor(activeEntry * weight));
+          runScoreBase += gainedBase;
+          const liveGain = Math.floor(gainedBase * currentMult() * getEcon().payoutScale);
+          spawnFloatText(xPct, yPct, `+${liveGain.toLocaleString()}`, "#fff1b8");
+          setBanner(`${kind} 獲得 — COMBO ${combo}（倍率 ${currentMult().toFixed(2)}x）`);
         }
-      }
-      requestAnimationFrame(animate);
+        syncUi();
+      };
+
+      arena.appendChild(btn);
+
+      const lifeMs = kind === "CROWN" ? 1050 : kind === "TRAP" ? 1450 : 1250;
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }, lifeMs);
     }
 
-    syncHud();
-    renderCurrentGame();
+    function clearArenaNodes() {
+      document.querySelectorAll("#arena .node-btn").forEach(n => n.remove());
+    }
+
+    function startVaultRun() {
+      if (runActive) return;
+      const econ = getEcon();
+      const amt = Math.floor(Number(document.getElementById("entryInput").value) || 0);
+      if (amt < 100) {
+        setBanner("エントリー額は 100 コイン以上に設定してください");
+        return;
+      }
+      if (amt > econ.maxBet) {
+        setBanner(`最大エントリー上限は ${econ.maxBet.toLocaleString()} コインです`);
+        return;
+      }
+      if (getCoins() < amt) {
+        setBanner(`コインが足りません（残高: ${getCoins().toLocaleString()}）`);
+        return;
+      }
+
+      entryAmount = amt;
+      activeEntry = amt;
+      runActive = true;
+      timeLeft = 18.0;
+      combo = 0;
+      runScoreBase = 0;
+
+      setCoins(getCoins() - activeEntry, "GOLD RUSH エントリー", `Entry ${activeEntry.toLocaleString()}`);
+      contributeJp(activeEntry);
+
+      const overlay = document.getElementById("arenaOverlay");
+      if (overlay) overlay.style.display = "none";
+      clearArenaNodes();
+
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("cashoutBtn").disabled = false;
+      document.getElementById("entryInput").disabled = true;
+      setBanner("VAULT OPEN — コアをタップして倍率を伸ばそう");
+      syncUi();
+
+      const startTs = performance.now();
+      tickTimer = setInterval(() => {
+        const elapsed = (performance.now() - startTs) / 1000;
+        timeLeft = Math.max(0, Number((18.0 - elapsed).toFixed(1)));
+        syncUi();
+        if (timeLeft <= 0) {
+          cashOutVault(true);
+        }
+      }, 80);
+
+      spawnTargetNode();
+      spawnTimer = setInterval(() => {
+        spawnTargetNode();
+        if (Math.random() < 0.45) setTimeout(spawnTargetNode, 180);
+      }, 520);
+    }
+
+    function cashOutVault(isTimeout) {
+      if (!runActive) return;
+      runActive = false;
+      clearInterval(tickTimer);
+      clearInterval(spawnTimer);
+      clearArenaNodes();
+
+      const payout = estimatedPayout();
+      const netDiff = payout - activeEntry;
+      setCoins(getCoins() + payout, "GOLD RUSH 精算", isTimeout ? "タイムアップ精算" : "CASH OUT精算");
+
+      document.getElementById("startBtn").disabled = false;
+      document.getElementById("cashoutBtn").disabled = true;
+      document.getElementById("entryInput").disabled = false;
+
+      const overlay = document.getElementById("arenaOverlay");
+      if (overlay) overlay.style.display = "flex";
+
+      const sign = netDiff >= 0 ? `+${netDiff.toLocaleString()}` : netDiff.toLocaleString();
+      setBanner(
+        `${isTimeout ? "TIME UP — " : "CASH OUT — "}受取 ${payout.toLocaleString()} コイン（純増減 ${sign}）`
+      );
+      activeEntry = 0;
+      runScoreBase = 0;
+      combo = 0;
+      syncUi();
+    }
+
+    function syncUi() {
+      const session = getSession();
+      const econ = getEcon();
+      const coins = getCoins();
+      const mult = currentMult();
+      const est = runActive ? estimatedPayout() : 0;
+
+      document.getElementById("coinDisp").textContent = Math.floor(coins).toLocaleString();
+      document.getElementById("playerDisp").textContent = `${session.username} (${session.role})`;
+      document.getElementById("maxBetDisp").textContent = econ.maxBet.toLocaleString();
+      document.getElementById("timeDisp").textContent = `${timeLeft.toFixed(1)}s`;
+      document.getElementById("multDisp").textContent = `${mult.toFixed(2)}x`;
+      document.getElementById("earnedDisp").textContent = Math.floor(runScoreBase * mult).toLocaleString();
+      document.getElementById("estDisp").textContent = est.toLocaleString();
+      document.getElementById("timerBar").style.width = `${Math.max(0, Math.min(100, (timeLeft / 18.0) * 100))}%`;
+    }
+
+    syncUi();
   </script>
 </body>
 </html>
