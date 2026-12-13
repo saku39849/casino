@@ -2,282 +2,633 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>saku ルーレット（複数ベット対応）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAKU CASINO - 複数ベットルーレット</title>
   <style>
     :root {
-      --bg: #0b1021;
-      --panel: #141c38;
-      --accent: #38bdf8;
-      --red: #e11d48;
-      --black: #1e293b;
-      --green: #10b981;
+      --bg-dark: #070b19;
+      --bg-grad: linear-gradient(145deg, #091336 0%, #1b0b2e 52%, #3b0724 100%);
+      --card-bg: rgba(15, 23, 48, 0.88);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --blue-glow: #38bdf8;
+      --red-glow: #fb7185;
+      --gold: #facc15;
       --text: #f8fafc;
+      --muted: #94a3b8;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #090d1a, #17153b);
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
       color: var(--text);
-      padding: 12px;
+      padding: 10px;
     }
-    .app {
-      max-width: 520px;
+
+    .container {
+      max-width: 540px;
       margin: 0 auto;
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
-    .top-bar {
+
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      margin-bottom: 10px;
+    }
+
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .balance {
-      font-weight: 700;
-      font-size: 1rem;
-      background: rgba(56,189,248,0.15);
-      border: 1px solid rgba(56,189,248,0.4);
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .coin-pill {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.35), rgba(225, 29, 72, 0.35));
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 0.9rem;
       padding: 6px 12px;
       border-radius: 999px;
+      white-space: nowrap;
     }
-    .wheel-box {
-      text-align: center;
-      background: rgba(0,0,0,0.28);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .result-num {
-      font-size: 2rem;
-      font-weight: 800;
-      min-height: 2.4rem;
-    }
-    .chip-controls {
+
+    .user-bar {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      flex-wrap: wrap;
     }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
     button {
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 10px;
       font-weight: 700;
-      color: #fff;
-      background: #334155;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: rgba(51, 65, 85, 0.85);
       cursor: pointer;
       touch-action: manipulation;
+      transition: transform 0.08s ease, opacity 0.15s ease, filter 0.15s ease;
     }
-    button.active {
-      outline: 2px solid #facc15;
-      background: #0284c7;
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
     }
-    input[type="number"] {
-      width: 110px;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, #0284c7, #e11d48);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0284c7, #e11d48);
+    }
+
+    .btn-blue {
+      background: #0369a1;
+    }
+
+    .btn-red {
+      background: #be123c;
+    }
+
+    .btn-gold {
+      background: linear-gradient(90deg, #ca8a04, #ea580c);
       color: #fff;
-      font-weight: 700;
     }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+
+    .wheel-stage {
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 8px;
       margin-bottom: 10px;
     }
-    .bet-btn {
+
+    .result-circle {
+      width: 68px;
+      height: 68px;
+      line-height: 68px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      font-size: 1.7rem;
+      font-weight: 900;
+      background: #1e293b;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .result-circle.red { background: #e11d48; }
+    .result-circle.black { background: #0f172a; }
+    .result-circle.green { background: #059669; }
+
+    .chip-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn.active {
+      outline: 2px solid var(--gold);
+      background: #0284c7;
+    }
+
+    input, select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 96px;
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .bet-cell {
       position: relative;
-      padding: 10px 4px;
-      font-size: 0.9rem;
-    }
-    .bet-btn.red { background: var(--red); }
-    .bet-btn.black { background: var(--black); border: 1px solid #475569; }
-    .bet-btn.green { background: var(--green); grid-column: span 6; }
-    .badge {
-      display: block;
-      font-size: 0.7rem;
-      margin-top: 3px;
-      color: #fde047;
+      padding: 8px 3px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       font-weight: 800;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
-    .outside-bets {
+
+    .bet-cell.red { background: #be123c; }
+    .bet-cell.black { background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .bet-cell.green { background: #059669; grid-column: span 6; }
+
+    .outside-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
+      margin-bottom: 10px;
     }
-    .bet-list {
-      background: rgba(0,0,0,0.25);
+
+    .outside-grid .bet-cell {
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 8px 10px;
+      min-height: 38px;
+    }
+
+    .badge-amt {
+      font-size: 0.68rem;
+      color: #fde047;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .outside-grid .badge-amt {
+      margin-top: 0;
+    }
+
+    .bets-panel {
+      background: rgba(9, 13, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.8rem;
     }
-    .bet-item {
+
+    .bet-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 4px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 6px;
     }
-    .bet-item:last-child { border-bottom: none; }
-    .actions {
+
+    .bet-row:last-child {
+      border-bottom: none;
+    }
+
+    .action-bar {
       display: grid;
       grid-template-columns: 1fr 1fr 2fr;
+      gap: 6px;
+    }
+
+    .spin-cta {
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 10px;
+      background: linear-gradient(90deg, #0284c7, #e11d48);
+    }
+
+    .status-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.82rem;
+      color: #e0f2fe;
+      min-height: 34px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .small-muted {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
-    .spin-btn { background: linear-gradient(90deg, #2563eb, #e11d48); font-size: 1rem; }
-    .clear-btn { background: #475569; }
-    .msg {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      min-height: 1.4em;
-      color: #bae6fd;
+
+    .row-flex {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <strong>saku ルーレット</strong>
-      <div class="balance">残高: <span id="coins">10000</span> sakuコイン</div>
+  <div class="container">
+    <!-- ヘッダー＆残高＆アカウント状態 -->
+    <div class="glass">
+      <div class="header">
+        <div class="brand">✦ SAKU CASINO</div>
+        <div class="coin-pill"><span id="coinBalance">0</span> sakuコイン</div>
+      </div>
+      <div class="user-bar">
+        <div>
+          プレイヤー: <strong id="currentUserLabel">ゲスト</strong>
+          <span class="small-muted" id="modeBadge"></span>
+        </div>
+        <div class="row-flex">
+          <button class="btn-gold" id="dailyBtn">毎日5,000受取</button>
+          <button class="btn-blue" id="openAuthBtn">ログイン/切替</button>
+        </div>
+      </div>
     </div>
 
-    <div class="wheel-box">
-      <div class="result-num" id="resultDisplay">-</div>
-      <div id="resultSub">好きな数字やエリアに複数ベットできます</div>
+    <!-- ナビゲーションタブ -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="roulette">ルーレット</button>
+      <button class="tab-btn" data-tab="blackjack">ブラックジャック</button>
+      <button class="tab-btn" data-tab="admin">管理・Webhook</button>
     </div>
 
-    <div class="chip-controls">
-      <button class="chip-preset active" data-val="100">+100</button>
-      <button class="chip-preset" data-val="500">+500</button>
-      <button class="chip-preset" data-val="1000">+1,000</button>
-      <input type="number" id="customAmount" min="1" step="1" value="100" aria-label="ベット額" />
-      <button id="halfBtn">÷2</button>
-      <button id="doubleBtn">×2</button>
-    </div>
+    <!-- 1. 複数ベット対応ルーレット -->
+    <section id="tab-roulette" class="glass">
+      <div class="wheel-stage">
+        <div class="result-circle" id="rlCircle">-</div>
+        <div id="rlSubText" class="small-muted">好きな数に何口でも・複数同時ベットOK</div>
+      </div>
 
-    <div class="board" id="numberBoard"></div>
+      <div class="chip-row">
+        <button class="chip-btn active" data-add="100">+100</button>
+        <button class="chip-btn" data-add="500">+500</button>
+        <button class="chip-btn" data-add="1000">+1,000</button>
+        <input type="number" id="rlAmountInput" min="1" step="1" value="100" aria-label="追加ベット額" />
+        <button id="rlHalf">÷2</button>
+        <button id="rlDouble">×2</button>
+        <button id="rlMax" class="btn-blue">MAX</button>
+      </div>
 
-    <div class="outside-bets">
-      <button class="bet-btn red" data-type="RED" data-label="赤 (2倍)" data-payout="2">赤 (2倍)<span class="badge" data-key="RED"></span></button>
-      <button class="bet-btn black" data-type="BLACK" data-label="黒 (2倍)" data-payout="2">黒 (2倍)<span class="badge" data-key="BLACK"></span></button>
-      <button class="bet-btn" data-type="ODD" data-label="奇数 (2倍)" data-payout="2">奇数 (2倍)<span class="badge" data-key="ODD"></span></button>
-      <button class="bet-btn" data-type="EVEN" data-label="偶数 (2倍)" data-payout="2">偶数 (2倍)<span class="badge" data-key="EVEN"></span></button>
-      <button class="bet-btn" data-type="LOW" data-label="1〜18 (2倍)" data-payout="2">1〜18 (2倍)<span class="badge" data-key="LOW"></span></button>
-      <button class="bet-btn" data-type="HIGH" data-label="19〜36 (2倍)" data-payout="2">19〜36 (2倍)<span class="badge" data-key="HIGH"></span></button>
-    </div>
+      <div class="num-grid" id="rlNumberBoard"></div>
 
-    <div class="bet-list" id="betList">現在のベットはありません</div>
+      <div class="outside-grid" id="rlOutsideBoard">
+        <button class="bet-cell red" data-key="OUT_RED" data-type="RED" data-label="赤 (2倍)" data-payout="2">
+          <span>赤 (2倍)</span><span class="badge-amt" data-badge="OUT_RED"></span>
+        </button>
+        <button class="bet-cell black" data-key="OUT_BLACK" data-type="BLACK" data-label="黒 (2倍)" data-payout="2">
+          <span>黒 (2倍)</span><span class="badge-amt" data-badge="OUT_BLACK"></span>
+        </button>
+        <button class="bet-cell black" data-key="OUT_ODD" data-type="ODD" data-label="奇数 (2倍)" data-payout="2">
+          <span>奇数 (2倍)</span><span class="badge-amt" data-badge="OUT_ODD"></span>
+        </button>
+        <button class="bet-cell black" data-key="OUT_EVEN" data-type="EVEN" data-label="偶数 (2倍)" data-payout="2">
+          <span>偶数 (2倍)</span><span class="badge-amt" data-badge="OUT_EVEN"></span>
+        </button>
+        <button class="bet-cell black" data-key="OUT_LOW" data-type="LOW" data-label="1〜18 (2倍)" data-payout="2">
+          <span>1〜18 (2倍)</span><span class="badge-amt" data-badge="OUT_LOW"></span>
+        </button>
+        <button class="bet-cell black" data-key="OUT_HIGH" data-type="HIGH" data-label="19〜36 (2倍)" data-payout="2">
+          <span>19〜36 (2倍)</span><span class="badge-amt" data-badge="OUT_HIGH"></span>
+        </button>
+      </div>
 
-    <div class="actions">
-      <button class="clear-btn" id="undoBtn">1つ戻す</button>
-      <button class="clear-btn" id="clearBtn">全取消</button>
-      <button class="spin-btn" id="spinBtn">スピン (合計: <span id="totalBetText">0</span>)</button>
-    </div>
+      <div class="bets-panel" id="rlBetsList"></div>
 
-    <div class="msg" id="msg"></div>
+      <div class="action-bar">
+        <button id="rlUndoBtn">1つ戻す</button>
+        <button id="rlClearBtn" class="btn-red">全取消</button>
+        <button id="rlSpinBtn" class="spin-cta">スピン (<span id="rlTotalBet">0</span>)</button>
+      </div>
+
+      <div class="status-box" id="rlStatus">ベット先をタップして口数を積み上げてください。</div>
+    </section>
+
+    <!-- 2. ブラックジャック -->
+    <section id="tab-blackjack" class="glass hidden">
+      <div class="stack">
+        <div><strong>ブラックジャック</strong> <span class="small-muted">(ナチュラルBJ 2.5倍 / 通常勝利 2倍)</span></div>
+        <div class="row-flex">
+          <input type="number" id="bjBetInput" min="1" step="1" value="500" />
+          <button class="btn-primary" id="bjDealBtn">ディール</button>
+          <button class="btn-blue" id="bjHitBtn" disabled>ヒット</button>
+          <button id="bjStandBtn" disabled>スタンド</button>
+        </div>
+        <div class="bets-panel">
+          <div>ディーラー: <strong id="bjDealerCards">-</strong> (<span id="bjDealerScore">0</span>)</div>
+          <div style="margin-top:6px;">プレイヤー: <strong id="bjPlayerCards">-</strong> (<span id="bjPlayerScore">0</span>)</div>
+        </div>
+        <div class="status-box" id="bjStatus">ベット額を入力して「ディール」を押してください。</div>
+      </div>
+    </section>
+
+    <!-- 3. ログイン / 管理 / Webhook -->
+    <section id="tab-admin" class="glass hidden">
+      <div class="stack">
+        <div><strong>アカウント / ゲスト切替</strong></div>
+        <div class="row-flex">
+          <input type="text" id="authUsername" placeholder="ユーザー名" style="flex:1;min-width:120px;" />
+          <input type="password" id="authPassword" placeholder="パスワード" style="width:120px;" />
+          <button class="btn-primary" id="loginRegisterBtn">ログイン/登録</button>
+          <button id="guestBtn">ゲスト</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);width:100%;" />
+
+        <div><strong>Discord Webhook 通知設定</strong></div>
+        <div class="row-flex">
+          <input type="text" id="webhookUrlInput" placeholder="https://discord.com/api/webhooks/..." style="flex:1;min-width:200px;" />
+          <button class="btn-blue" id="saveWebhookBtn">保存</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);width:100%;" />
+
+        <div><strong>管理者パネル（初期パス: <code>sakuadmin</code>）</strong></div>
+        <div class="row-flex">
+          <input type="password" id="adminPassInput" placeholder="管理者パス" style="width:130px;" />
+          <input type="number" id="adminGrantInput" value="10000" step="100" style="width:110px;" />
+          <button class="btn-gold" id="adminGrantBtn">コイン付与</button>
+        </div>
+        <div class="status-box" id="adminStatus">ローカル保存＋Webhook通知に対応しています。</div>
+      </div>
+    </section>
   </div>
 
   <script>
+    const STORAGE_KEY = "saku_casino_state_v1";
+    const DAILY_REWARD = 5000;
+    const ADMIN_PASS = "sakuadmin";
     const RED_NUMBERS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
     const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 
-    let coins = 10000;
-    // bets: { key, type, value, label, amount, payout }
-    let bets = [];
-    let spinning = false;
-
-    const coinsEl = document.getElementById("coins");
-    const customAmountEl = document.getElementById("customAmount");
-    const numberBoardEl = document.getElementById("numberBoard");
-    const betListEl = document.getElementById("betList");
-    const totalBetTextEl = document.getElementById("totalBetText");
-    const resultDisplayEl = document.getElementById("resultDisplay");
-    const resultSubEl = document.getElementById("resultSub");
-    const msgEl = document.getElementById("msg");
-
-    function getTotalBet() {
-      return bets.reduce((sum, b) => sum + b.amount, 0);
+    function defaultState() {
+      return {
+        currentUser: "ゲスト",
+        isGuest: true,
+        webhookUrl: "",
+        users: {
+          "ゲスト": { password: "", coins: 10000, lastDaily: "" }
+        }
+      };
     }
 
-    function getBetAmountInput() {
-      const n = Math.floor(Number(customAmountEl.value));
+    let state = loadState();
+    let rlBets = []; // { key, type, value, label, amount, payout }
+    let rlSpinning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, users: { ...defaultState().users, ...(parsed.users || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getUserObj() {
+      if (!state.users[state.currentUser]) {
+        state.users[state.currentUser] = { password: "", coins: 10000, lastDaily: "" };
+      }
+      return state.users[state.currentUser];
+    }
+
+    function getCoins() {
+      return getUserObj().coins;
+    }
+
+    function setCoins(val) {
+      getUserObj().coins = Math.max(0, Math.floor(val));
+      saveState();
+      renderHeader();
+      renderRouletteBets();
+    }
+
+    async function sendWebhook(content) {
+      if (!state.webhookUrl || !state.webhookUrl.startsWith("http")) return;
+      try {
+        await fetch(state.webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: `**[SAKU CASINO]** ${content}` })
+        });
+      } catch {
+        // ネットワーク制限やCORSエラー時は無音で継続
+      }
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderHeader() {
+      document.getElementById("coinBalance").textContent = getCoins().toLocaleString();
+      document.getElementById("currentUserLabel").textContent = state.currentUser;
+      document.getElementById("modeBadge").textContent = state.isGuest ? "(ゲスト)" : "(メンバー)";
+      const u = getUserObj();
+      const dailyBtn = document.getElementById("dailyBtn");
+      dailyBtn.disabled = u.lastDaily === todayKey();
+      dailyBtn.textContent = u.lastDaily === todayKey() ? "毎日受取済" : "毎日5,000受取";
+    }
+
+    // タブ切り替え
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["roulette", "blackjack", "admin"].forEach((tab) => {
+          document.getElementById(`tab-${tab}`).classList.toggle("hidden", tab !== target);
+        });
+      });
+    });
+
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      document.querySelector('.tab-btn[data-tab="admin"]').click();
+    });
+
+    // 毎日5,000コイン配布
+    document.getElementById("dailyBtn").addEventListener("click", () => {
+      const u = getUserObj();
+      const today = todayKey();
+      if (u.lastDaily === today) return;
+      u.lastDaily = today;
+      u.coins += DAILY_REWARD;
+      saveState();
+      renderHeader();
+      renderRouletteBets();
+      document.getElementById("rlStatus").textContent = `デイリーボーナス +${DAILY_REWARD.toLocaleString()} sakuコインを受け取りました！`;
+      sendWebhook(`${state.currentUser} がデイリーボーナス +${DAILY_REWARD.toLocaleString()} sakuコインを受取`);
+    });
+
+    // ルーレット：複数ベット管理
+    const rlAmountInput = document.getElementById("rlAmountInput");
+    const rlStatusEl = document.getElementById("rlStatus");
+
+    function getRlInputAmount() {
+      const n = Math.floor(Number(rlAmountInput.value));
       return Number.isFinite(n) && n > 0 ? n : 0;
     }
 
-    function addBet({ key, type, value, label, payout }) {
-      if (spinning) return;
-      const addAmt = getBetAmountInput();
-      if (addAmt <= 0) {
-        msgEl.textContent = "1以上のベット額を入力してください。";
-        return;
-      }
-      if (getTotalBet() + addAmt > coins) {
-        msgEl.textContent = "残高（sakuコイン）が足りません。";
-        return;
-      }
-
-      const existing = bets.find((b) => b.key === key);
-      if (existing) {
-        existing.amount += addAmt;
-      } else {
-        bets.push({ key, type, value, label, amount: addAmt, payout });
-      }
-      msgEl.textContent = `${label} に +${addAmt} 追加しました。`;
-      renderBets();
+    function getRlTotalBet() {
+      return rlBets.reduce((acc, b) => acc + b.amount, 0);
     }
 
-    function renderBets() {
-      coinsEl.textContent = coins.toLocaleString();
-      const total = getTotalBet();
-      totalBetTextEl.textContent = total.toLocaleString();
+    function addRouletteBet({ key, type, value, label, payout }) {
+      if (rlSpinning) return;
+      const amt = getRlInputAmount();
+      if (amt <= 0) {
+        rlStatusEl.textContent = "1以上のベット額を入力してください。";
+        return;
+      }
+      if (getRlTotalBet() + amt > getCoins()) {
+        rlStatusEl.textContent = "残高（sakuコイン）が足りません。";
+        return;
+      }
 
-      document.querySelectorAll(".badge").forEach((el) => {
+      const found = rlBets.find((b) => b.key === key);
+      if (found) {
+        found.amount += amt;
+      } else {
+        rlBets.push({ key, type, value, label, amount: amt, payout });
+      }
+      rlStatusEl.textContent = `${label} に +${amt.toLocaleString()} 追加（合計 ${getRlTotalBet().toLocaleString()}）`;
+      renderRouletteBets();
+    }
+
+    function renderRouletteBets() {
+      const total = getRlTotalBet();
+      document.getElementById("rlTotalBet").textContent = total.toLocaleString();
+
+      document.querySelectorAll("[data-badge]").forEach((el) => {
         el.textContent = "";
       });
 
-      bets.forEach((b) => {
-        const badge = document.querySelector(`.badge[data-key="${b.key}"]`);
-        if (badge) badge.textContent = `${b.amount.toLocaleString()}`;
+      rlBets.forEach((b) => {
+        const badge = document.querySelector(`[data-badge="${b.key}"]`);
+        if (badge) badge.textContent = b.amount.toLocaleString();
       });
 
-      if (bets.length === 0) {
-        betListEl.innerHTML = "現在のベットはありません（好きな数に何口でも追加できます）";
+      const listEl = document.getElementById("rlBetsList");
+      if (rlBets.length === 0) {
+        listEl.innerHTML = `<span class="small-muted">まだベットがありません。好きな数字やエリアを何度でも押して追加できます。</span>`;
         return;
       }
 
-      betListEl.innerHTML = bets
+      listEl.innerHTML = rlBets
         .map(
-          (b, idx) => `
-          <div class="bet-item">
+          (b, i) => `
+          <div class="bet-row">
             <span>${b.label}</span>
             <span>
-              <strong>${b.amount.toLocaleString()}</strong> コイン
-              <button onclick="removeBetAt(${idx})" style="padding:2px 7px;margin-left:6px;background:#7f1d1d;">×</button>
+              <strong>${b.amount.toLocaleString()}</strong> saku
+              <button onclick="removeRlBet(${i})" style="padding:2px 7px;margin-left:4px;background:#881337;">×</button>
             </span>
           </div>`
         )
         .join("");
     }
 
-    window.removeBetAt = function (index) {
-      if (spinning) return;
-      bets.splice(index, 1);
-      renderBets();
+    window.removeRlBet = function (idx) {
+      if (rlSpinning) return;
+      rlBets.splice(idx, 1);
+      renderRouletteBets();
     };
 
-    function isWin(bet, num) {
+    function checkRlWin(bet, num) {
       if (bet.type === "NUMBER") return bet.value === num;
       if (num === 0) return false;
       if (bet.type === "RED") return RED_NUMBERS.has(num);
@@ -289,125 +640,304 @@
       return false;
     }
 
-    function buildBoard() {
+    function initRouletteBoard() {
+      const board = document.getElementById("rlNumberBoard");
       const zeroBtn = document.createElement("button");
-      zeroBtn.className = "bet-btn green";
-      zeroBtn.innerHTML = `0 (36倍)<span class="badge" data-key="NUM_0"></span>`;
+      zeroBtn.className = "bet-cell green";
+      zeroBtn.innerHTML = `<span>0 (36倍)</span><span class="badge-amt" data-badge="NUM_0"></span>`;
       zeroBtn.addEventListener("click", () =>
-        addBet({ key: "NUM_0", type: "NUMBER", value: 0, label: "数字 0 (36倍)", payout: 36 })
+        addRouletteBet({ key: "NUM_0", type: "NUMBER", value: 0, label: "数字 0 (36倍)", payout: 36 })
       );
-      numberBoardEl.appendChild(zeroBtn);
+      board.appendChild(zeroBtn);
 
       for (let n = 1; n <= 36; n++) {
         const isRed = RED_NUMBERS.has(n);
         const btn = document.createElement("button");
-        btn.className = `bet-btn ${isRed ? "red" : "black"}`;
-        btn.innerHTML = `${n}<span class="badge" data-key="NUM_${n}"></span>`;
+        btn.className = `bet-cell ${isRed ? "red" : "black"}`;
+        btn.innerHTML = `<span>${n}</span><span class="badge-amt" data-badge="NUM_${n}"></span>`;
         btn.addEventListener("click", () =>
-          addBet({ key: `NUM_${n}`, type: "NUMBER", value: n, label: `数字 ${n} (36倍)`, payout: 36 })
+          addRouletteBet({ key: `NUM_${n}`, type: "NUMBER", value: n, label: `数字 ${n} (36倍)`, payout: 36 })
         );
-        numberBoardEl.appendChild(btn);
+        board.appendChild(btn);
       }
 
-      document.querySelectorAll(".outside-bets .bet-btn").forEach((btn) => {
+      document.querySelectorAll("#rlOutsideBoard .bet-cell").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const type = btn.dataset.type;
-          const label = btn.dataset.label;
-          const payout = Number(btn.dataset.payout);
-          addBet({ key: `OUT_${type}`, type, value: type, label, payout });
+          addRouletteBet({
+            key: btn.dataset.key,
+            type: btn.dataset.type,
+            value: btn.dataset.type,
+            label: btn.dataset.label,
+            payout: Number(btn.dataset.payout)
+          });
         });
       });
     }
 
-    document.querySelectorAll(".chip-preset").forEach((btn) => {
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".chip-preset").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const current = getBetAmountInput();
-        const preset = Number(btn.dataset.val);
-        customAmountEl.value = current > 0 ? current + preset : preset;
+        const add = Number(btn.dataset.add);
+        const cur = getRlInputAmount();
+        rlAmountInput.value = cur > 0 ? cur + add : add;
       });
     });
 
-    document.getElementById("halfBtn").addEventListener("click", () => {
-      customAmountEl.value = Math.max(1, Math.floor(getBetAmountInput() / 2));
+    document.getElementById("rlHalf").addEventListener("click", () => {
+      rlAmountInput.value = Math.max(1, Math.floor(getRlInputAmount() / 2));
     });
 
-    document.getElementById("doubleBtn").addEventListener("click", () => {
-      customAmountEl.value = Math.max(1, getBetAmountInput() * 2);
+    document.getElementById("rlDouble").addEventListener("click", () => {
+      rlAmountInput.value = Math.max(1, getRlInputAmount() * 2);
     });
 
-    document.getElementById("undoBtn").addEventListener("click", () => {
-      if (spinning || bets.length === 0) return;
-      bets.pop();
-      renderBets();
+    document.getElementById("rlMax").addEventListener("click", () => {
+      const rem = Math.max(0, getCoins() - getRlTotalBet());
+      rlAmountInput.value = Math.max(1, rem);
     });
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      if (spinning) return;
-      bets = [];
-      renderBets();
-      msgEl.textContent = "ベットをすべて取り消しました。";
+    document.getElementById("rlUndoBtn").addEventListener("click", () => {
+      if (rlSpinning || rlBets.length === 0) return;
+      rlBets.pop();
+      renderRouletteBets();
     });
 
-    document.getElementById("spinBtn").addEventListener("click", () => {
-      if (spinning) return;
-      const totalBet = getTotalBet();
+    document.getElementById("rlClearBtn").addEventListener("click", () => {
+      if (rlSpinning) return;
+      rlBets = [];
+      renderRouletteBets();
+      rlStatusEl.textContent = "すべてのベットを取り消しました。";
+    });
+
+    document.getElementById("rlSpinBtn").addEventListener("click", () => {
+      if (rlSpinning) return;
+      const totalBet = getRlTotalBet();
       if (totalBet <= 0) {
-        msgEl.textContent = "先にどこかにベットしてください。";
+        rlStatusEl.textContent = "先に1つ以上ベットしてください。";
         return;
       }
-      if (totalBet > coins) {
-        msgEl.textContent = "合計ベット額が残高を超えています。";
+      if (totalBet > getCoins()) {
+        rlStatusEl.textContent = "合計ベット額が残高を超えています。";
         return;
       }
 
-      spinning = true;
-      coins -= totalBet;
-      renderBets();
-      msgEl.textContent = "抽選中...";
+      rlSpinning = true;
+      setCoins(getCoins() - totalBet);
+      const activeBets = [...rlBets];
+      rlStatusEl.textContent = `合計 ${totalBet.toLocaleString()} sakuコインでスピン中...`;
 
-      let ticks = 0;
-      const maxTicks = 22;
-      const timer = setInterval(() => {
-        const preview = WHEEL_ORDER[ticks % WHEEL_ORDER.length];
-        resultDisplayEl.textContent = preview;
-        ticks++;
+      const circleEl = document.getElementById("rlCircle");
+      const subEl = document.getElementById("rlSubText");
 
-        if (ticks >= maxTicks) {
-          clearInterval(timer);
-          const finalNum = WHEEL_ORDER[Math.floor(Math.random() * WHEEL_ORDER.length)];
-          const colorText = finalNum === 0 ? "緑" : RED_NUMBERS.has(finalNum) ? "赤" : "黒";
-          resultDisplayEl.textContent = `${finalNum}`;
-          resultSubEl.textContent = `出目: ${finalNum}（${colorText}）`;
+      let step = 0;
+      const maxSteps = 24;
+      const interval = setInterval(() => {
+        const preview = WHEEL_ORDER[step % WHEEL_ORDER.length];
+        circleEl.textContent = preview;
+        circleEl.className = "result-circle " + (preview === 0 ? "green" : RED_NUMBERS.has(preview) ? "red" : "black");
+        step++;
 
-          let totalReturn = 0;
-          const hitLabels = [];
-          bets.forEach((b) => {
-            if (isWin(b, finalNum)) {
-              const winAmt = b.amount * b.payout;
-              totalReturn += winAmt;
-              hitLabels.push(`${b.label} +${winAmt.toLocaleString()}`);
+        if (step >= maxSteps) {
+          clearInterval(interval);
+          const hitNum = WHEEL_ORDER[Math.floor(Math.random() * WHEEL_ORDER.length)];
+          const colorJp = hitNum === 0 ? "緑" : RED_NUMBERS.has(hitNum) ? "赤" : "黒";
+          circleEl.textContent = hitNum;
+          circleEl.className = "result-circle " + (hitNum === 0 ? "green" : RED_NUMBERS.has(hitNum) ? "red" : "black");
+          subEl.textContent = `出目: ${hitNum}（${colorJp}）`;
+
+          let payoutTotal = 0;
+          const wonItems = [];
+          activeBets.forEach((b) => {
+            if (checkRlWin(b, hitNum)) {
+              const p = b.amount * b.payout;
+              payoutTotal += p;
+              wonItems.push(`${b.label} +${p.toLocaleString()}`);
             }
           });
 
-          coins += totalReturn;
-          const net = totalReturn - totalBet;
-          if (totalReturn > 0) {
-            msgEl.textContent = `的中！ [${hitLabels.join(", ")}] ／ 収支: ${net >= 0 ? "+" : ""}${net.toLocaleString()} sakuコイン`;
+          setCoins(getCoins() + payoutTotal);
+          const diff = payoutTotal - totalBet;
+
+          if (payoutTotal > 0) {
+            rlStatusEl.textContent = `的中！ [${wonItems.join(" / ")}] ｜ 純損益 ${diff >= 0 ? "+" : ""}${diff.toLocaleString()} saku`;
           } else {
-            msgEl.textContent = `ハズレ（-${totalBet.toLocaleString()} sakuコイン）`;
+            rlStatusEl.textContent = `ハズレ（-${totalBet.toLocaleString()} sakuコイン）`;
           }
 
-          bets = [];
-          spinning = false;
-          renderBets();
+          sendWebhook(`${state.currentUser} ルーレット出目 ${hitNum}(${colorJp}) / 賭け ${totalBet.toLocaleString()} / 払戻 ${payoutTotal.toLocaleString()}`);
+          rlBets = [];
+          rlSpinning = false;
+          renderRouletteBets();
         }
-      }, 70);
+      }, 65);
     });
 
-    buildBoard();
-    renderBets();
+    // 2. ブラックジャック
+    const SUITS = ["♠", "♥", "♦", "♣"];
+    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    let bjDeck = [], bjPlayer = [], bjDealer = [], bjBet = 0, bjActive = false;
+
+    function createDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of RANKS) d.push({ s, r });
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function scoreHand(hand) {
+      let total = 0, aces = 0;
+      for (const c of hand) {
+        if (c.r === "A") { total += 11; aces++; }
+        else if (["K", "Q", "J"].includes(c.r)) total += 10;
+        else total += Number(c.r);
+      }
+      while (total > 21 && aces > 0) { total -= 10; aces--; }
+      return total;
+    }
+
+    function fmtHand(hand) {
+      return hand.map((c) => `${c.s}${c.r}`).join(" ") || "-";
+    }
+
+    function renderBj(revealDealer = false) {
+      document.getElementById("bjPlayerCards").textContent = fmtHand(bjPlayer);
+      document.getElementById("bjPlayerScore").textContent = scoreHand(bjPlayer);
+      if (revealDealer) {
+        document.getElementById("bjDealerCards").textContent = fmtHand(bjDealer);
+        document.getElementById("bjDealerScore").textContent = scoreHand(bjDealer);
+      } else {
+        document.getElementById("bjDealerCards").textContent = bjDealer[0] ? `${bjDealer[0].s}${bjDealer[0].r} [伏せ]` : "-";
+        document.getElementById("bjDealerScore").textContent = bjDealer[0] ? scoreHand([bjDealer[0]]) : 0;
+      }
+      document.getElementById("bjHitBtn").disabled = !bjActive;
+      document.getElementById("bjStandBtn").disabled = !bjActive;
+      document.getElementById("bjDealBtn").disabled = bjActive;
+    }
+
+    function finishBj() {
+      bjActive = false;
+      while (scoreHand(bjDealer) < 17) bjDealer.push(bjDeck.pop());
+      const pScore = scoreHand(bjPlayer);
+      const dScore = scoreHand(bjDealer);
+      let msg = "";
+      let ret = 0;
+
+      if (pScore > 21) {
+        msg = `バースト（${pScore}）… ディーラーの勝ち`;
+      } else if (dScore > 21 || pScore > dScore) {
+        ret = bjBet * 2;
+        msg = `勝利！ +${ret.toLocaleString()} sakuコイン獲得`;
+      } else if (pScore === dScore) {
+        ret = bjBet;
+        msg = `プッシュ（引き分け）で ${ret.toLocaleString()} sakuコイン返却`;
+      } else {
+        msg = `ディーラー勝利（${dScore} vs ${pScore}）`;
+      }
+
+      setCoins(getCoins() + ret);
+      document.getElementById("bjStatus").textContent = msg;
+      renderBj(true);
+    }
+
+    document.getElementById("bjDealBtn").addEventListener("click", () => {
+      if (bjActive) return;
+      const bet = Math.floor(Number(document.getElementById("bjBetInput").value));
+      if (!Number.isFinite(bet) || bet <= 0 || bet > getCoins()) {
+        document.getElementById("bjStatus").textContent = "有効なベット額を入力してください。";
+        return;
+      }
+      bjBet = bet;
+      setCoins(getCoins() - bjBet);
+      bjDeck = createDeck();
+      bjPlayer = [bjDeck.pop(), bjDeck.pop()];
+      bjDealer = [bjDeck.pop(), bjDeck.pop()];
+      bjActive = true;
+      document.getElementById("bjStatus").textContent = "ヒットかスタンドを選択してください。";
+      renderBj(false);
+    });
+
+    document.getElementById("bjHitBtn").addEventListener("click", () => {
+      if (!bjActive) return;
+      bjPlayer.push(bjDeck.pop());
+      if (scoreHand(bjPlayer) > 21) finishBj();
+      else renderBj(false);
+    });
+
+    document.getElementById("bjStandBtn").addEventListener("click", () => {
+      if (!bjActive) return;
+      finishBj();
+    });
+
+    // 3. アカウント / Webhook / 管理者
+    document.getElementById("loginRegisterBtn").addEventListener("click", () => {
+      const name = document.getElementById("authUsername").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!name) {
+        document.getElementById("adminStatus").textContent = "ユーザー名を入力してください。";
+        return;
+      }
+      if (!state.users[name]) {
+        state.users[name] = { password: pass, coins: 10000, lastDaily: "" };
+        state.currentUser = name;
+        state.isGuest = false;
+        saveState();
+        renderHeader();
+        renderRouletteBets();
+        document.getElementById("adminStatus").textContent = `新規登録完了: ${name}（初期10,000コイン）`;
+        return;
+      }
+      if (state.users[name].password && state.users[name].password !== pass) {
+        document.getElementById("adminStatus").textContent = "パスワードが一致しません。";
+        return;
+      }
+      state.currentUser = name;
+      state.isGuest = false;
+      saveState();
+      renderHeader();
+      renderRouletteBets();
+      document.getElementById("adminStatus").textContent = `${name} でログインしました。`;
+    });
+
+    document.getElementById("guestBtn").addEventListener("click", () => {
+      state.currentUser = "ゲスト";
+      state.isGuest = true;
+      saveState();
+      renderHeader();
+      renderRouletteBets();
+      document.getElementById("adminStatus").textContent = "ゲストモードに切り替えました。";
+    });
+
+    document.getElementById("webhookUrlInput").value = state.webhookUrl || "";
+    document.getElementById("saveWebhookBtn").addEventListener("click", () => {
+      state.webhookUrl = document.getElementById("webhookUrlInput").value.trim();
+      saveState();
+      document.getElementById("adminStatus").textContent = "Webhook URLを保存しました。";
+    });
+
+    document.getElementById("adminGrantBtn").addEventListener("click", () => {
+      const pass = document.getElementById("adminPassInput").value;
+      const amt = Math.floor(Number(document.getElementById("adminGrantInput").value));
+      if (pass !== ADMIN_PASS) {
+        document.getElementById("adminStatus").textContent = "管理者パスワードが違います。";
+        return;
+      }
+      if (!Number.isFinite(amt) || amt <= 0) {
+        document.getElementById("adminStatus").textContent = "付与額は1以上にしてください。";
+        return;
+      }
+      setCoins(getCoins() + amt);
+      document.getElementById("adminStatus").textContent = `${state.currentUser} に +${amt.toLocaleString()} sakuコインを付与しました。`;
+      sendWebhook(`管理者が ${state.currentUser} に +${amt.toLocaleString()} sakuコインを付与`);
+    });
+
+    // 初期化
+    initRouletteBoard();
+    renderHeader();
+    renderRouletteBets();
   </script>
 </body>
 </html>
