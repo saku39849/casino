@@ -210,10 +210,8 @@
       background: #050812; color: var(--text); font-size: 0.82rem; margin: 4px 0 8px;
     }
 
-    /* ルーレット（高演出＆操作性重視） */
-    .rl-layout {
-      display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start;
-    }
+    /* ルーレット */
+    .rl-layout { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
     @media (max-width: 780px) { .rl-layout { grid-template-columns: 1fr; } }
 
     .wheel-stage {
@@ -228,9 +226,7 @@
       box-shadow: 0 14px 36px rgba(0,0,0,0.7), 0 0 28px rgba(230,184,76,0.22);
       display: grid; place-items: center;
     }
-    .wheel-outer.spinning {
-      box-shadow: 0 14px 40px rgba(0,0,0,0.75), 0 0 38px rgba(34,211,238,0.35);
-    }
+    .wheel-outer.spinning { box-shadow: 0 14px 40px rgba(0,0,0,0.75), 0 0 38px rgba(34,211,238,0.35); }
     .wheel-pointer {
       position: absolute; top: -11px; left: 50%; transform: translateX(-50%); z-index: 8;
       width: 0; height: 0;
@@ -244,7 +240,6 @@
       background: radial-gradient(circle at 30% 25%, #1d294d, #070a14);
       border: 2.5px solid var(--gold-bright);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: inset 0 0 12px rgba(230,184,76,0.25);
     }
     .wheel-hub strong { font-size: 1.4rem; line-height: 1; color: var(--gold-bright); }
     .wheel-hub small { font-size: 0.58rem; font-weight: 900; letter-spacing: 0.1em; color: var(--sub); text-transform: uppercase; margin-top: 2px; }
@@ -506,6 +501,15 @@
     const ECON_KEY = "saku_royale_econ_v2", JP_POOL_KEY = "saku_royale_jp_pool_v1";
     const LANG_KEY = "saku_royale_lang_v1", ABBR_KEY = "saku_royale_abbr_v1";
 
+    // 入力中の再描画巻き戻り防止
+    let isEditingInput = false;
+    document.addEventListener("focusin", (e) => {
+      if (e.target && e.target.matches("input, select, textarea")) isEditingInput = true;
+    });
+    document.addEventListener("focusout", (e) => {
+      if (e.target && e.target.matches("input, select, textarea")) isEditingInput = false;
+    });
+
     let lang = localStorage.getItem(LANG_KEY) || "ja";
     let abbrMode = localStorage.getItem(ABBR_KEY) === "1";
 
@@ -552,7 +556,7 @@
     let liveTickerText = "LIVE: Welcome to SAKU ROYALE — 1 CR = 100 COIN";
 
     function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (_) { return {}; } }
-    function saveUsers(u, push = true) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); refreshUserSelects(); if (push) pushCloudState(); }
+    function saveUsers(u, push = true) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); if (!isEditingInput) refreshUserSelects(); if (push) pushCloudState(); }
 
     let guestCoins = Number(localStorage.getItem(GUEST_COINS_KEY)) || 10000;
     let guestCr = Number(localStorage.getItem(GUEST_CR_KEY)) || 0;
@@ -680,7 +684,7 @@
         if (d && Number(d.jpPool) > jpPool) { jpPool = Number(d.jpPool); localStorage.setItem(JP_POOL_KEY, String(jpPool)); }
         if (d && d.ticker) { liveTickerText = d.ticker; document.getElementById("tickerBar").textContent = liveTickerText; }
         syncHud();
-        if (currentGame === "bank") renderBank();
+        if (currentGame === "bank" && !isEditingInput) renderBank();
         if (manual) { flashWin(); tone(760, 0.08); }
         document.getElementById("cloudSyncTag").textContent = `SYNC(${Object.keys(merged).length})`;
       } catch (_) {}
@@ -718,7 +722,7 @@
       document.getElementById("drawerGuestBox").style.display = session.role === "GUEST" ? "block" : "none";
       document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
       document.getElementById("drawerLogoutBtn").style.display = session.role !== "GUEST" ? "block" : "none";
-      refreshUserSelects();
+      if (!isEditingInput) refreshUserSelects();
     }
 
     function refreshUserSelects() {
@@ -783,7 +787,13 @@
     function guestSetCoins(v) { if (session.role === "GUEST") updateWallet({ coins: v }); }
     const canBet = a => a >= 1 && a <= econ.maxBet && getCoins() >= a;
     const scaledPayout = b => Math.floor(b * econ.payoutScale);
-    function setFreeBet(v) { bet = Math.max(1, Math.min(econ.maxBet, Math.floor(Number(v) || 1))); renderCurrentGame(); }
+
+    function setFreeBet(v, rerender = false) {
+      const raw = Math.floor(Number(v));
+      if (!Number.isFinite(raw)) return;
+      bet = Math.max(1, Math.min(econ.maxBet, raw));
+      if (rerender) renderCurrentGame();
+    }
     function setMaxBet() { bet = Math.max(1, Math.min(getCoins(), econ.maxBet)); renderCurrentGame(); }
 
     function selectGame(g) {
@@ -802,10 +812,10 @@
 
     function betDock(extra = "") {
       const chips = [100, 1000, 100000, 10000000, 1000000000];
-      return `<div class="bet-console"><div class="bet-custom-row"><input type="number" class="bet-input" value="${bet}" min="1" max="${econ.maxBet}" onchange="setFreeBet(this.value)" /><button class="btn btn-gold" onclick="setMaxBet()">MAX</button><div class="chips">${chips.map(c => `<button class="casino-chip ${bet === c ? "active" : ""}" onclick="setFreeBet(${c})">${fmtNum(c)}</button>`).join("")}</div></div>${extra}</div>`;
+      return `<div class="bet-console"><div class="bet-custom-row"><input type="number" class="bet-input" value="${bet}" min="1" max="${econ.maxBet}" oninput="setFreeBet(this.value, false)" onchange="setFreeBet(this.value, true); this.value = bet;" /><button class="btn btn-gold" onclick="setMaxBet()">MAX</button><div class="chips">${chips.map(c => `<button class="casino-chip ${bet === c ? "active" : ""}" onclick="setFreeBet(${c}, true)">${fmtNum(c)}</button>`).join("")}</div></div>${extra}</div>`;
     }
 
-    /* 1. ルーレット（高演出＆操作性重視） */
+    /* 1. ルーレット */
     const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
     const RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
     let rBets = [], rLastSnapshot = [], rHistory = [{ n: 7, c: "red" }, { n: 14, c: "red" }, { n: 0, c: "green" }];
@@ -819,48 +829,29 @@
       const ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2, r = cx - 4;
       const count = WHEEL_ORDER.length, arc = (Math.PI * 2) / count;
       ctx.clearRect(0, 0, c.width, c.height);
-
-      // 外枠リング
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#0b0f1d"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = "#0b0f1d"; ctx.fill();
 
       WHEEL_ORDER.forEach((n, i) => {
         const a = rAngle + i * arc - Math.PI / 2 - arc / 2;
         const col = pocketColor(n);
         const isHit = !rSpinning && rLastResult.n === n;
-
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r - 6, a, a + arc); ctx.closePath();
         ctx.fillStyle = isHit ? "#eab308" : (col === "green" ? "#15803d" : col === "red" ? "#be123c" : "#131929");
         ctx.fill();
-
-        // メタリック仕切り
-        ctx.beginPath(); ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6));
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6));
         ctx.strokeStyle = "rgba(255,240,184,0.55)"; ctx.lineWidth = 1.4; ctx.stroke();
-
-        // 数字
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + arc / 2);
-        ctx.fillStyle = isHit ? "#090d1a" : "#ffffff";
-        ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(String(n), r * 0.77, 0);
-        ctx.restore();
+        ctx.fillStyle = isHit ? "#090d1a" : "#ffffff"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(n), r * 0.77, 0); ctx.restore();
       });
 
-      // 内側ウッド/ゴールドリング
       ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2);
-      ctx.fillStyle = "#070b16"; ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(230,184,76,0.65)"; ctx.stroke();
+      ctx.fillStyle = "#070b16"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(230,184,76,0.65)"; ctx.stroke();
 
-      // ボール描画（影＋光沢）
       const br = r * rBallRadiusRatio;
-      const bx = cx + Math.cos(rBallAngle) * br;
-      const by = cy + Math.sin(rBallAngle) * br;
-      ctx.save();
-      ctx.shadowColor = "rgba(255,255,255,0.9)"; ctx.shadowBlur = 10;
-      ctx.beginPath(); ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff"; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = "#e6b84c"; ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.shadowColor = "rgba(255,255,255,0.9)"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(rBallAngle) * br, cy + Math.sin(rBallAngle) * br, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#e6b84c"; ctx.stroke(); ctx.restore();
     }
 
     function addRBet(type, value, label, mult) {
@@ -874,15 +865,13 @@
       if (rSpinning || !rLastSnapshot.length) return;
       const need = rLastSnapshot.reduce((s, b) => s + b.amount, 0);
       if (need > getCoins() || need > econ.maxBet) { setMarquee("REPEATに必要なコインが足りません"); return; }
-      rBets = rLastSnapshot.map(b => ({ ...b }));
-      tone(720, 0.06); renderRoulette();
+      rBets = rLastSnapshot.map(b => ({ ...b })); tone(720, 0.06); renderRoulette();
     }
     function doubleRBet() {
       if (rSpinning || !rBets.length) return;
       const next = rTotal() * 2;
       if (next > getCoins() || next > econ.maxBet) { setMarquee("2Xの上限を超えています"); return; }
-      rBets.forEach(b => b.amount *= 2);
-      tone(760, 0.06); renderRoulette();
+      rBets.forEach(b => b.amount *= 2); tone(760, 0.06); renderRoulette();
     }
     function delRBetIdx(i) { if (!rSpinning) { rBets.splice(i, 1); renderRoulette(); } }
 
@@ -895,104 +884,48 @@
       const host = document.getElementById("stage");
       host.innerHTML = `
         <div class="win-toast" id="winToast"></div>
-        <div class="panel-head">
-          <h2 class="panel-title"><span class="title-accent"></span>ROULETTE</h2>
-          <div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div>
-        </div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ROULETTE</h2><div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div></div>
         <div class="game-guide-box">${t("rlRule")}</div>
         <div class="marquee-box" id="marquee">TOTAL BET: ${fmtNum(rTotal())} · TAP NUMBERS OR ZONES</div>
         <div class="rl-layout">
           <div class="wheel-stage">
-            <div class="wheel-outer ${rSpinning ? "spinning" : ""}">
-              <div class="wheel-pointer"></div>
-              <canvas class="wheel-canvas" id="rouletteCanvas" width="238" height="238"></canvas>
-              <div class="wheel-hub"><strong>${rLastResult.n}</strong><small>${rLastResult.c}</small></div>
-            </div>
+            <div class="wheel-outer ${rSpinning ? "spinning" : ""}"><div class="wheel-pointer"></div><canvas class="wheel-canvas" id="rouletteCanvas" width="238" height="238"></canvas><div class="wheel-hub"><strong>${rLastResult.n}</strong><small>${rLastResult.c}</small></div></div>
             <div style="font-size:0.68rem; color:var(--sub);">COUNTER-ROTATION + DROP PHYSICS</div>
           </div>
           <div>
-            <div class="bet-board">
-              ${spots.map(([id, lb, m, cls]) => {
-                const amt = getRBetAmt(lb);
-                return `<button class="spot-btn ${cls} ${amt > 0 ? "has-bet" : ""}" onclick="addRBet('${id}','${id}','${lb}',${m})">
-                  <span>${lb}</span>${amt > 0 ? `<span class="chip-tag">${fmtNum(amt)}</span>` : ""}
-                </button>`;
-              }).join("")}
-            </div>
-            <div class="num-grid">
-              ${Array.from({length:37},(_,n)=>{
-                const lb = `NUM ${n}`, amt = getRBetAmt(lb);
-                return `<button class="num-cell ${pocketColor(n)} ${amt > 0 ? "has-bet" : ""}" onclick="addRBet('num',${n},'${lb}',36)">
-                  <span>${n}</span>${amt > 0 ? `<span class="chip-tag">${fmtNum(amt)}</span>` : ""}
-                </button>`;
-              }).join("")}
-            </div>
-            <div class="rl-multi-list">
-              ${rBets.length ? rBets.map((b, i) => `<div class="rl-multi-row"><span>${b.label}</span><span><strong>${fmtNum(b.amount)}</strong> <button class="btn" style="padding:1px 6px; font-size:0.64rem;" onclick="delRBetIdx(${i})">×</button></span></div>`).join("") : `<span style="color:var(--sub);">No active bets</span>`}
-            </div>
+            <div class="bet-board">${spots.map(([id, lb, m, cls]) => { const amt = getRBetAmt(lb); return `<button class="spot-btn ${cls} ${amt > 0 ? "has-bet" : ""}" onclick="addRBet('${id}','${id}','${lb}',${m})"><span>${lb}</span>${amt > 0 ? `<span class="chip-tag">${fmtNum(amt)}</span>` : ""}</button>`; }).join("")}</div>
+            <div class="num-grid">${Array.from({length:37},(_,n)=>{ const lb = `NUM ${n}`, amt = getRBetAmt(lb); return `<button class="num-cell ${pocketColor(n)} ${amt > 0 ? "has-bet" : ""}" onclick="addRBet('num',${n},'${lb}',36)"><span>${n}</span>${amt > 0 ? `<span class="chip-tag">${fmtNum(amt)}</span>` : ""}</button>`; }).join("")}</div>
+            <div class="rl-multi-list">${rBets.length ? rBets.map((b, i) => `<div class="rl-multi-row"><span>${b.label}</span><span><strong>${fmtNum(b.amount)}</strong> <button class="btn" style="padding:1px 6px; font-size:0.64rem;" onclick="delRBetIdx(${i})">×</button></span></div>`).join("") : `<span style="color:var(--sub);">No active bets</span>`}</div>
           </div>
         </div>
-        ${betDock(`
-          <div class="btn-row">
-            <button class="btn" onclick="undoRBet()" ${rSpinning || !rBets.length ? "disabled" : ""}>UNDO</button>
-            <button class="btn btn-cyan" onclick="repeatRBet()" ${rSpinning || !rLastSnapshot.length ? "disabled" : ""}>REPEAT</button>
-            <button class="btn btn-violet" onclick="doubleRBet()" ${rSpinning || !rBets.length ? "disabled" : ""}>2X</button>
-            <button class="btn btn-pink" onclick="rBets=[];renderRoulette();" ${rSpinning || !rBets.length ? "disabled" : ""}>CLEAR</button>
-            <button class="btn btn-gold" style="flex:1; padding:11px;" onclick="spinRoulette()" ${rSpinning ? "disabled" : ""}>SPIN (${fmtNum(rTotal())})</button>
-          </div>
-        `)}
-      `;
+        ${betDock(`<div class="btn-row"><button class="btn" onclick="undoRBet()" ${rSpinning || !rBets.length ? "disabled" : ""}>UNDO</button><button class="btn btn-cyan" onclick="repeatRBet()" ${rSpinning || !rLastSnapshot.length ? "disabled" : ""}>REPEAT</button><button class="btn btn-violet" onclick="doubleRBet()" ${rSpinning || !rBets.length ? "disabled" : ""}>2X</button><button class="btn btn-pink" onclick="rBets=[];renderRoulette();" ${rSpinning || !rBets.length ? "disabled" : ""}>CLEAR</button><button class="btn btn-gold" style="flex:1; padding:11px;" onclick="spinRoulette()" ${rSpinning ? "disabled" : ""}>SPIN (${fmtNum(rTotal())})</button></div>`)}`;
       drawRouletteWheel();
     }
 
     function spinRoulette() {
       const total = rTotal(); if (rSpinning || total < 1 || !canBet(total)) return;
-      rLastSnapshot = rBets.map(b => ({ ...b }));
-      addDeltaCoins(-total, false);
-      jpPool = Math.min(MAX_CAP, jpPool + Math.floor(total * 0.05));
-      localStorage.setItem(JP_POOL_KEY, String(jpPool));
-      const snap = [...rBets];
-      rSpinning = true;
-      renderRoulette();
-      setMarquee("WHEEL SPINNING...");
-      const start = performance.now(), duration = 2600;
-      const sw = rAngle, sb = rBallAngle;
-      const dw = Math.PI * 10 + Math.random() * 6;
-      const db = -(Math.PI * 26 + Math.random() * 8);
+      rLastSnapshot = rBets.map(b => ({ ...b })); addDeltaCoins(-total, false);
+      jpPool = Math.min(MAX_CAP, jpPool + Math.floor(total * 0.05)); localStorage.setItem(JP_POOL_KEY, String(jpPool));
+      const snap = [...rBets]; rSpinning = true; renderRoulette(); setMarquee("WHEEL SPINNING...");
+      const start = performance.now(), duration = 2600, sw = rAngle, sb = rBallAngle, dw = Math.PI * 10 + Math.random() * 6, db = -(Math.PI * 26 + Math.random() * 8);
       let lastTick = 0;
-
       const anim = now => {
-        const elapsed = now - start;
-        const p = Math.min(1, elapsed / duration);
-        const eWheel = 1 - Math.pow(1 - p, 2.6);
-        const eBall = 1 - Math.pow(1 - p, 3.8);
-        rAngle = sw + dw * eWheel;
-        rBallAngle = sb + db * eBall;
-        // 終盤でボールがポケットへ落下
+        const elapsed = now - start, p = Math.min(1, elapsed / duration);
+        rAngle = sw + dw * (1 - Math.pow(1 - p, 2.6)); rBallAngle = sb + db * (1 - Math.pow(1 - p, 3.8));
         rBallRadiusRatio = p < 0.68 ? 0.88 : 0.88 - ((p - 0.68) / 0.32) * 0.25;
-
-        const tick = Math.floor(elapsed / 85);
-        if (tick > lastTick && p < 0.94) { lastTick = tick; tone(320 + (1 - p) * 480, 0.025, "triangle"); }
+        const tick = Math.floor(elapsed / 85); if (tick > lastTick && p < 0.94) { lastTick = tick; tone(320 + (1 - p) * 480, 0.025, "triangle"); }
         drawRouletteWheel();
-
         if (p < 1) return requestAnimationFrame(anim);
-
-        const arc = (Math.PI * 2) / WHEEL_ORDER.length;
-        const norm = (((-rAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const n = WHEEL_ORDER[Math.floor(((norm + arc / 2) % (Math.PI * 2)) / arc) % WHEEL_ORDER.length];
-        const col = pocketColor(n);
-        rLastResult = { n, c: col };
-        rHistory = [{ n, c: col }, ...rHistory.slice(0, 9)];
-
+        const arc = (Math.PI * 2) / WHEEL_ORDER.length, norm = (((-rAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const n = WHEEL_ORDER[Math.floor(((norm + arc / 2) % (Math.PI * 2)) / arc) % WHEEL_ORDER.length], col = pocketColor(n);
+        rLastResult = { n, c: col }; rHistory = [{ n, c: col }, ...rHistory.slice(0, 9)];
         let win = 0;
         snap.forEach(b => {
           const hit = (b.type==='num'&&b.value===n)||(b.type==='red'&&col==='red')||(b.type==='black'&&col==='black')||(b.type==='even'&&n>0&&n%2===0)||(b.type==='odd'&&n%2===1)||(b.type==='d1'&&n>=1&&n<=12)||(b.type==='d2'&&n>=13&&n<=24)||(b.type==='d3'&&n>=25&&n<=36);
           if (hit) win += scaledPayout(b.amount * b.mult);
         });
         if (win > 0) addDeltaCoins(win, true, "ROULETTE");
-        rBets = []; rSpinning = false;
-        renderRoulette();
-        setMarquee(`RESULT ${n} (${col.toUpperCase()}) — ${win > 0 ? "+" + fmtNum(win) + " COIN" : "NO HIT"}`);
+        rBets = []; rSpinning = false; renderRoulette(); setMarquee(`RESULT ${n} (${col.toUpperCase()}) — ${win > 0 ? "+" + fmtNum(win) + " COIN" : "NO HIT"}`);
       };
       requestAnimationFrame(anim);
     }
@@ -1001,11 +934,7 @@
     const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     let bjDeck = [], bjPlayer = [], bjDealer = [], bjBet = 0, bjPhase = "bet", bjMsg = "DEAL to start Blackjack";
     function drawCard() {
-      if (bjDeck.length < 10) {
-        bjDeck = [];
-        for (const s of SUITS) for (const r of RANKS) bjDeck.push({ s, r });
-        for (let i = bjDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bjDeck[i], bjDeck[j]] = [bjDeck[j], bjDeck[i]]; }
-      }
+      if (bjDeck.length < 10) { bjDeck = []; for (const s of SUITS) for (const r of RANKS) bjDeck.push({ s, r }); for (let i = bjDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bjDeck[i], bjDeck[j]] = [bjDeck[j], bjDeck[i]]; } }
       return bjDeck.pop();
     }
     function handScore(hand) {
@@ -1035,33 +964,21 @@
           : betDock(`<button class="btn btn-gold" style="width:100%;" onclick="bjDeal()">DEAL (${fmtNum(bet)})</button>`)}`;
     }
     function bjDeal() {
-      if (!canBet(bet)) return;
-      bjBet = bet; addDeltaCoins(-bjBet, false);
-      bjPlayer = [drawCard(), drawCard()]; bjDealer = [drawCard(), drawCard()];
+      if (!canBet(bet)) return; bjBet = bet; addDeltaCoins(-bjBet, false); bjPlayer = [drawCard(), drawCard()]; bjDealer = [drawCard(), drawCard()];
       bjPhase = "player"; bjMsg = "HIT / STAND / DOUBLE"; tone(640, 0.06);
       if (handScore(bjPlayer) === 21) { bjStand(true); return; }
       renderBlackjack();
     }
-    function bjHit() {
-      bjPlayer.push(drawCard()); tone(700, 0.06);
-      if (handScore(bjPlayer) > 21) { bjPhase = "done"; bjMsg = `BUST (${handScore(bjPlayer)})`; renderBlackjack(); }
-      else renderBlackjack();
-    }
-    function bjDouble() {
-      if (getCoins() < bjBet) return;
-      addDeltaCoins(-bjBet, false); bjBet *= 2; bjPlayer.push(drawCard()); bjStand();
-    }
+    function bjHit() { bjPlayer.push(drawCard()); tone(700, 0.06); if (handScore(bjPlayer) > 21) { bjPhase = "done"; bjMsg = `BUST (${handScore(bjPlayer)})`; } renderBlackjack(); }
+    function bjDouble() { if (getCoins() < bjBet) return; addDeltaCoins(-bjBet, false); bjBet *= 2; bjPlayer.push(drawCard()); bjStand(); }
     function bjStand(isNatural = false) {
-      bjPhase = "done";
-      while (handScore(bjDealer) < 17) bjDealer.push(drawCard());
-      const p = handScore(bjPlayer), d = handScore(bjDealer);
-      let win = 0;
+      bjPhase = "done"; while (handScore(bjDealer) < 17) bjDealer.push(drawCard());
+      const p = handScore(bjPlayer), d = handScore(bjDealer); let win = 0;
       if (isNatural && d !== 21) { win = scaledPayout(bjBet * 2.5); bjMsg = `BLACKJACK! +${fmtNum(win)}`; }
       else if (d > 21 || p > d) { win = scaledPayout(bjBet * 2); bjMsg = `YOU WIN (${p} vs ${d}) +${fmtNum(win)}`; }
       else if (p === d) { win = bjBet; bjMsg = `PUSH (${p} vs ${d})`; }
       else { bjMsg = `DEALER WINS (${p} vs ${d})`; }
-      if (win > 0) addDeltaCoins(win, true, "BLACKJACK");
-      renderBlackjack();
+      if (win > 0) addDeltaCoins(win, true, "BLACKJACK"); renderBlackjack();
     }
 
     /* 3. SLOTS */
@@ -1084,15 +1001,13 @@
         ${betDock(`<button class="btn btn-gold" style="width:100%;" onclick="spinSlots()" ${slotSpinning?'disabled':''}>SPIN (${fmtNum(bet)})</button>`)}`;
     }
     function spinSlots() {
-      if (slotSpinning || !canBet(bet)) return;
-      addDeltaCoins(-bet, false); slotSpinning = true;
+      if (slotSpinning || !canBet(bet)) return; addDeltaCoins(-bet, false); slotSpinning = true;
       setTimeout(() => {
         slotIdx = [0,1,2].map(() => Math.floor(Math.random()*STRIP.length));
         const g = slotIdx.map(i => [STRIP[(i+STRIP.length-1)%STRIP.length], STRIP[i], STRIP[(i+1)%STRIP.length]]);
         const lines = [[g[0][0],g[1][0],g[2][0]],[g[0][1],g[1][1],g[2][1]],[g[0][2],g[1][2],g[2][2]],[g[0][0],g[1][1],g[2][2]],[g[0][2],g[1][1],g[2][0]]];
         let mult = 0; lines.forEach(l => { if (l[0]===l[1]&&l[1]===l[2]) mult += SLOT_ART[l[0]].m; });
-        const win = mult > 0 ? scaledPayout(bet * mult) : 0;
-        if (win > 0) addDeltaCoins(win, true, "SLOTS");
+        const win = mult > 0 ? scaledPayout(bet * mult) : 0; if (win > 0) addDeltaCoins(win, true, "SLOTS");
         slotSpinning = false; renderSlots(); setMarquee(win > 0 ? `WIN ${mult}x (+${fmtNum(win)})` : "NO HIT");
       }, 600);
     }
@@ -1127,16 +1042,13 @@
     }
     function endGoldRush() {
       if (!vaultActive) return; vaultActive = false; clearInterval(vaultTimer); clearInterval(vaultSpawn);
-      const payout = Math.floor(vaultScore * (1 + vaultCombo * 0.05));
-      if (payout > 0) addDeltaCoins(payout, true, "GOLD RUSH");
-      renderVault();
+      const payout = Math.floor(vaultScore * (1 + vaultCombo * 0.05)); if (payout > 0) addDeltaCoins(payout, true, "GOLD RUSH"); renderVault();
     }
 
     /* 5. BANK & SHOP */
     function buyShopItem(type, val, costCr) {
       if (getCr() < costCr) { setMarquee("CRが足りません"); return; }
-      updateWallet({ cr: getCr() - costCr, [type]: val });
-      flashWin(); tone(880, 0.12); renderBank();
+      updateWallet({ cr: getCr() - costCr, [type]: val }); flashWin(); tone(880, 0.12); renderBank();
     }
     function swapCoinToCr() { const a = Math.floor(Number(document.getElementById("swapAmountInput").value) || 0); if (a < 1 || getCoins() < a * CR_RATE) return; updateWallet({ coins: getCoins() - a * CR_RATE, cr: getCr() + a }); renderBank(); }
     function swapCrToCoin() { const a = Math.floor(Number(document.getElementById("swapAmountInput").value) || 0); if (a < 1 || getCr() < a) return; updateWallet({ coins: getCoins() + a * CR_RATE, cr: getCr() - a }); renderBank(); }
@@ -1188,7 +1100,11 @@
     syncHud();
     renderCurrentGame();
     pullCloudState(false);
-    setInterval(() => { if (!rSpinning && !slotSpinning && !vaultActive && bjPhase !== "player") pullCloudState(false); }, 6000);
+    setInterval(() => {
+      if (!rSpinning && !slotSpinning && !vaultActive && bjPhase !== "player" && !isEditingInput) {
+        pullCloudState(false);
+      }
+    }, 6000);
   </script>
 </body>
 </html>
