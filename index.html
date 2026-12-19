@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAKU ROYALE — BANK & VIP LOUNGE (S9)</title>
+  <title>SAKU ROYALE — バンク＆VIPラウンジ (S9)</title>
   <style>
     :root {
       --bg-card: rgba(12, 17, 34, 0.95);
@@ -331,23 +331,23 @@
 <body>
 
   <div class="win-toast" id="winToast"></div>
-  <div class="ticker-bar" id="tickerBar">LIVE: SAKU ROYALE × S9 BANK LOUNGE</div>
+  <div class="ticker-bar" id="tickerBar">配信中：SAKU ROYALE × S9 バンクラウンジ</div>
 
   <header class="topbar">
     <div class="brand">
       <div class="brand-emblem">S9</div>
       <div>
         <div class="brand-name">SAKU ROYALE</div>
-        <div class="brand-sub">BANK &amp; VIP LOUNGE</div>
+        <div class="brand-sub">バンク＆VIPラウンジ</div>
       </div>
     </div>
     <div class="hud-group">
-      <a class="btn btn-cyan" href="https://s9-community.vercel.app/" target="_blank" rel="noopener">S9 PORTAL</a>
+      <a class="btn btn-cyan" href="https://s9-community.vercel.app/" target="_blank" rel="noopener">S9 ポータル</a>
       <div class="stat-pill jp-pill"><span class="pill-tag">JP</span><span id="jpPoolDisplay">1,000,000</span></div>
       <div class="stat-pill bank-pill"><span class="pill-tag">BANK</span><span id="bankBalance">0</span></div>
       <div class="stat-pill wallet-pill"><span class="pill-tag">COIN</span><span id="coinBalance">0</span></div>
-      <button class="btn" id="abbrBtn" onclick="toggleAbbr()">K/M</button>
-      <button class="btn btn-gold" onclick="openMenuDrawer()">MENU</button>
+      <button class="btn" id="abbrBtn" onclick="toggleAbbr()">短縮表示</button>
+      <button class="btn btn-gold" onclick="openMenuDrawer()">メニュー</button>
     </div>
   </header>
 
@@ -356,15 +356,15 @@
       <strong style="color:var(--text);" id="hudUserName">未ログイン</strong>
       <span id="hudRoleBadge" style="font-size:0.62rem; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--cyan);">--</span>
     </div>
-    <div>TOTAL: <strong style="color:var(--gold-bright);" id="hudTotalWorth">0</strong> · LAST: <strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
+    <div>総資産：<strong style="color:var(--gold-bright);" id="hudTotalWorth">0</strong> · 前回配当：<strong style="color:var(--cyan);" id="hudLastWin">0</strong></div>
   </div>
 
   <nav class="game-switch-bar" id="gameNav" style="display:none;">
-    <button class="switch-tab active" id="tabBtnRoulette" onclick="selectGame('roulette')">ROULETTE</button>
-    <button class="switch-tab" id="tabBtnBlackjack" onclick="selectGame('blackjack')">BLACKJACK</button>
-    <button class="switch-tab" id="tabBtnSlots" onclick="selectGame('slots')">SLOTS</button>
-    <button class="switch-tab" id="tabBtnVault" onclick="selectGame('vault')">GOLD RUSH</button>
-    <button class="switch-tab" id="tabBtnBank" onclick="selectGame('bank')">BANK</button>
+    <button class="switch-tab active" id="tabBtnRoulette" onclick="selectGame('roulette')">ルーレット</button>
+    <button class="switch-tab" id="tabBtnBlackjack" onclick="selectGame('blackjack')">ブラックジャック</button>
+    <button class="switch-tab" id="tabBtnSlots" onclick="selectGame('slots')">スロット</button>
+    <button class="switch-tab" id="tabBtnVault" onclick="selectGame('vault')">ゴールドラッシュ</button>
+    <button class="switch-tab" id="tabBtnBank" onclick="selectGame('bank')">バンク</button>
   </nav>
 
   <main class="main-wrap">
@@ -374,28 +374,28 @@
   <div class="drawer-bg" id="menuDrawer" onclick="if(event.target===this) closeMenuDrawer()">
     <aside class="drawer-panel">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:0.95rem; color:var(--gold-bright);">CONTROL MENU</h3>
-        <button class="btn" onclick="closeMenuDrawer()">CLOSE</button>
+        <h3 style="margin:0; font-size:0.95rem; color:var(--gold-bright);">操作メニュー</h3>
+        <button class="btn" onclick="closeMenuDrawer()">閉じる</button>
       </div>
       <div class="drawer-card">
         <div style="margin-bottom:8px;"><strong id="drawerUserName">未ログイン</strong></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button class="btn btn-cyan" onclick="closeMenuDrawer(); openAuthModal('login');">ログイン / 登録</button>
+          <button class="btn btn-cyan" onclick="closeMenuDrawer(); openAuthModal('login');">ログイン / 新規登録</button>
           <button class="btn btn-violet" onclick="closeMenuDrawer(); openAdminModal();">管理者パネル</button>
         </div>
         <button class="btn btn-pink" id="drawerLogoutBtn" style="width:100%; margin-top:6px; display:none;" onclick="logoutAccount()">ログアウト</button>
       </div>
       <div class="drawer-card" id="drawerAdminQuick" style="display:none;">
-        <div style="font-size:0.76rem; font-weight:900; color:var(--gold); margin-bottom:5px;">ADMIN QUICK GRANT（ログイン済のみ）</div>
+        <div style="font-size:0.76rem; font-weight:900; color:var(--gold); margin-bottom:5px;">管理者コイン付与（ログイン済のみ）</div>
         <select id="drawerTargetSelect" class="field-select"></select>
         <input type="number" id="drawerGrantInput" class="field-input" value="1000000000" min="0" max="999999999999999" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
-          <button class="btn btn-gold" onclick="drawerGrant('add')">+ ADD</button>
-          <button class="btn btn-cyan" onclick="drawerGrant('set')">= SET</button>
+          <button class="btn btn-gold" onclick="drawerGrant('add')">加算（+）</button>
+          <button class="btn btn-cyan" onclick="drawerGrant('set')">残高指定（=）</button>
         </div>
       </div>
       <div class="drawer-card">
-        <button class="btn" id="menuSoundBtn" style="width:100%;" onclick="toggleSound()">SOUND: ON</button>
+        <button class="btn" id="menuSoundBtn" style="width:100%;" onclick="toggleSound()">効果音：ON</button>
       </div>
     </aside>
   </div>
@@ -403,12 +403,12 @@
   <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-box">
       <div style="display:flex; gap:7px; margin-bottom:10px;">
-        <button class="btn btn-cyan" style="flex:1;" onclick="switchAuthMode('login')">ログイン</button>
-        <button class="btn" style="flex:1;" onclick="switchAuthMode('register')">新規登録</button>
+        <button class="btn btn-cyan" id="authTabLogin" style="flex:1;" onclick="switchAuthMode('login')">ログイン</button>
+        <button class="btn" id="authTabRegister" style="flex:1;" onclick="switchAuthMode('register')">新規登録</button>
       </div>
       <h2 style="margin:0 0 6px; color:var(--gold); font-size:1rem;" id="authTitle">ログイン</h2>
-      <input type="text" id="authUserInput" class="field-input" placeholder="ユーザー名 (2文字以上)" maxlength="24" />
-      <input type="password" id="authPassInput" class="field-input" placeholder="パスワード (4文字以上)" maxlength="64" />
+      <input type="text" id="authUserInput" class="field-input" placeholder="ユーザー名（2文字以上）" maxlength="24" />
+      <input type="password" id="authPassInput" class="field-input" placeholder="パスワード（4文字以上）" maxlength="64" />
       <div class="btn-row" style="justify-content:flex-end;">
         <button class="btn" onclick="closeAuthModal()">閉じる</button>
         <button class="btn btn-gold" id="authSubmitBtn" onclick="submitAuth()">ログイン</button>
@@ -418,11 +418,11 @@
 
   <div class="modal-bg" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
-      <h2 style="margin:0 0 8px; color:var(--gold); font-size:1rem;">ADMIN PANEL</h2>
+      <h2 style="margin:0 0 8px; color:var(--gold); font-size:1rem;">管理者パネル</h2>
       <div id="adminAuthStep">
-        <input type="text" id="adminNameInput" class="field-input" placeholder="Admin Name" />
-        <input type="password" id="adminPassInput" class="field-input" placeholder="Password" />
-        <button class="btn btn-violet" style="width:100%;" onclick="verifyAdminLogin()">ログイン</button>
+        <input type="text" id="adminNameInput" class="field-input" placeholder="管理者名" />
+        <input type="password" id="adminPassInput" class="field-input" placeholder="パスワード" />
+        <button class="btn btn-violet" style="width:100%;" onclick="verifyAdminLogin()">管理者ログイン</button>
       </div>
       <div id="adminFullPanel" style="display:none;">
         <div class="drawer-card" style="margin-bottom:8px;">
@@ -434,17 +434,17 @@
           <select id="modalTargetSelect" class="field-select"></select>
           <input type="number" id="modalCoinInput" class="field-input" value="100000000000" min="0" max="999999999999999" />
           <div class="btn-row" style="justify-content:flex-start;">
-            <button class="btn btn-gold" onclick="modalCoinAction('add')">+ ADD</button>
-            <button class="btn btn-cyan" onclick="modalCoinAction('set')">= SET</button>
+            <button class="btn btn-gold" onclick="modalCoinAction('add')">加算（+）</button>
+            <button class="btn btn-cyan" onclick="modalCoinAction('set')">残高指定（=）</button>
             <button class="btn btn-pink" onclick="modalDeleteUser()">削除</button>
           </div>
         </div>
         <div class="drawer-card" style="margin-bottom:8px;">
-          <div style="font-size:0.72rem; color:var(--sub);">MAX BET（上限 999,999,999,999,999）</div>
+          <div style="font-size:0.72rem; color:var(--sub);">最大ベット上限（上限 999,999,999,999,999）</div>
           <input type="number" id="maxBetLimitInput" class="field-input" value="999999999999999" />
-          <div style="font-size:0.72rem; color:var(--sub);">PAYOUT SCALE</div>
+          <div style="font-size:0.72rem; color:var(--sub);">配当倍率スケール</div>
           <input type="number" id="payoutScaleInput" class="field-input" value="0.9" step="0.05" />
-          <button class="btn btn-violet" style="width:100%;" onclick="saveEconomyConfig()">適用</button>
+          <button class="btn btn-violet" style="width:100%;" onclick="saveEconomyConfig()">設定を適用</button>
         </div>
         <div class="audit-list" id="adminAuditLogList"></div>
       </div>
@@ -457,10 +457,9 @@
   <script>
     const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com";
     const ADMIN_NAME = "saku", ADMIN_PASS = "0309saku";
-    const MAX_CAP = 999999999999999; // 約999兆
+    const MAX_CAP = 999999999999999;
     const INITIAL_MEMBER_COINS = 100000;
 
-    // v2キーにして過去履歴をリセット
     const USERS_KEY = "saku_royale_users_v2";
     const SESSION_KEY = "saku_royale_session_v2";
     const AUDIT_KEY = "saku_royale_audit_v2";
@@ -483,11 +482,10 @@
     function fmtNum(n) {
       const v = Math.floor(Number(n) || 0);
       if (!abbrMode) return v.toLocaleString();
-      if (v >= 1e15) return (v / 1e15).toFixed(2) + "Q";
-      if (v >= 1e12) return (v / 1e12).toFixed(2) + "T";
-      if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
-      if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
-      if (v >= 1e3) return (v / 1e3).toFixed(1) + "K";
+      if (v >= 1e15) return (v / 1e15).toFixed(2) + "京";
+      if (v >= 1e12) return (v / 1e12).toFixed(2) + "兆";
+      if (v >= 1e8) return (v / 1e8).toFixed(2) + "億";
+      if (v >= 1e4) return (v / 1e4).toFixed(1) + "万";
       return String(v);
     }
 
@@ -554,7 +552,7 @@
         if (st) st.textContent = `取得完了：${Object.keys(remote).length}人`;
         flashWin();
       } catch (_) {
-        if (st) st.textContent = "取得に失敗しました（ルール/通信確認）";
+        if (st) st.textContent = "取得に失敗しました（Firebaseのルール／通信を確認）";
       }
     }
 
@@ -618,7 +616,7 @@
       document.getElementById("hudLastWin").textContent = fmtNum(lastWinAmount);
       document.getElementById("hudUserName").textContent = loggedIn ? session.username : "未ログイン";
       document.getElementById("drawerUserName").textContent = loggedIn ? session.username : "未ログイン";
-      document.getElementById("hudRoleBadge").textContent = loggedIn ? session.role : "--";
+      document.getElementById("hudRoleBadge").textContent = loggedIn ? (session.role === "ADMIN" ? "管理者" : "プレイヤー") : "未ログイン";
       document.getElementById("drawerLogoutBtn").style.display = loggedIn ? "block" : "none";
       document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
       refreshAdminSelects();
@@ -633,7 +631,7 @@
       g.gain.setValueAtTime(0.05, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
       o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
     }
-    function toggleSound() { soundOn = !soundOn; document.getElementById("menuSoundBtn").textContent = soundOn ? "SOUND: ON" : "SOUND: OFF"; }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("menuSoundBtn").textContent = soundOn ? "効果音：ON" : "効果音：OFF"; }
     function flashWin() { document.body.classList.remove("win-flash"); void document.body.offsetWidth; document.body.classList.add("win-flash"); setTimeout(() => document.body.classList.remove("win-flash"), 360); }
     function shakeScreen() { document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); }
     function setMarquee(msg) { const m = document.getElementById("marquee"); if (m) m.textContent = msg; }
@@ -642,8 +640,15 @@
     function closeMenuDrawer() { document.getElementById("menuDrawer").classList.remove("open"); }
     function openAuthModal(m = "login") {
       authMode = m;
-      document.getElementById("authTitle").textContent = m === "login" ? "ログイン" : "新規登録";
-      document.getElementById("authSubmitBtn").textContent = m === "login" ? "ログイン" : "登録";
+      const isLogin = m === "login";
+      document.getElementById("authTitle").textContent = isLogin ? "ログイン" : "新規登録";
+      document.getElementById("authSubmitBtn").textContent = isLogin ? "ログイン" : "登録する";
+      const tabL = document.getElementById("authTabLogin");
+      const tabR = document.getElementById("authTabRegister");
+      if (tabL && tabR) {
+        tabL.className = isLogin ? "btn btn-cyan" : "btn";
+        tabR.className = !isLogin ? "btn btn-cyan" : "btn";
+      }
       document.getElementById("authModal").classList.add("open");
     }
     function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
@@ -658,7 +663,7 @@
       const username = document.getElementById("authUserInput").value.trim();
       const pass = document.getElementById("authPassInput").value;
       if (username.length < 2 || pass.length < 4 || username.toLowerCase() === "guest") {
-        alert("ユーザー名(2文字以上 / Guest不可)・パスワード(4文字以上)を入力してください。");
+        alert("ユーザー名（2文字以上・Guest不可）とパスワード（4文字以上）を入力してください。");
         return;
       }
 
@@ -672,7 +677,7 @@
 
       const users = loadUsers();
       if (authMode === "register") {
-        if (remoteUser || users[username]) { alert("そのユーザー名は既に使われています。"); return; }
+        if (remoteUser || users[username]) { alert("そのユーザー名はすでに使われています。"); return; }
         users[username] = { username, pwHash, coins: INITIAL_MEMBER_COINS, vault: 0, online: true, lastLoginAt: now, updatedAt: now };
       } else {
         const target = remoteUser || users[username];
@@ -713,7 +718,10 @@
     }
     function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
     function verifyAdminLogin() {
-      if (document.getElementById("adminNameInput").value.trim() !== ADMIN_NAME || document.getElementById("adminPassInput").value !== ADMIN_PASS) return;
+      if (document.getElementById("adminNameInput").value.trim() !== ADMIN_NAME || document.getElementById("adminPassInput").value !== ADMIN_PASS) {
+        alert("管理者名またはパスワードが違います。");
+        return;
+      }
       isAdminAuth = true;
       session = { username: ADMIN_NAME, role: "ADMIN" };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -730,7 +738,7 @@
       users[target].updatedAt = Date.now();
       saveLocalUsers(users);
       await saveUserToFirebase(target, { coins: users[target].coins, updatedAt: users[target].updatedAt });
-      pushAudit(`ADMIN ${mode.toUpperCase()} ${fmtNum(v)} -> ${target}`);
+      pushAudit(`管理者 ${mode === "add" ? "加算" : "指定"} ${fmtNum(v)} → ${target}`);
       syncHud();
       flashWin();
     }
@@ -745,7 +753,7 @@
       delete users[target];
       saveLocalUsers(users);
       try { await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, { method: "DELETE" }); } catch (_) {}
-      pushAudit(`ADMIN DEL ${target}`);
+      pushAudit(`管理者 削除 → ${target}`);
       syncHud();
     }
 
@@ -755,7 +763,7 @@
         payoutScale: Math.max(0.2, Math.min(5, Number(document.getElementById("payoutScaleInput").value) || 0.9))
       };
       localStorage.setItem(ECON_KEY, JSON.stringify(econ));
-      pushAudit(`ECON maxBet=${fmtNum(econ.maxBet)} scale=${econ.payoutScale}`);
+      pushAudit(`経済設定更新 上限=${fmtNum(econ.maxBet)} 倍率=${econ.payoutScale}`);
       flashWin();
     }
 
@@ -763,7 +771,7 @@
       document.getElementById("stage").innerHTML = `
         <div class="auth-gate">
           <h2 style="margin:0 0 8px; color:var(--gold-bright);">SAKU ROYALE へようこそ</h2>
-          <p style="font-size:0.8rem; color:var(--sub); margin:0 0 18px;">ゲスト枠は廃止しました。ログインまたは新規登録してプレイしてください。<br>ログインしたプレイヤーは自動で管理者パネルの選択欄に表示されます。</p>
+          <p style="font-size:0.8rem; color:var(--sub); margin:0 0 18px;">ゲスト枠はありません。ログインまたは新規登録してプレイしてください。<br>ログインしたプレイヤーは自動で管理者パネルの選択欄に表示されます。</p>
           <div style="display:flex; gap:8px; justify-content:center;">
             <button class="btn btn-cyan" style="padding:10px 18px;" onclick="openAuthModal('login')">ログイン</button>
             <button class="btn btn-gold" style="padding:10px 18px;" onclick="openAuthModal('register')">新規登録</button>
@@ -802,7 +810,7 @@
 
     function betDock(extra = "") {
       const chips = [1000, 100000, 10000000, 1000000000, 100000000000];
-      return `<div class="bet-console"><div class="bet-custom-row"><input type="number" class="bet-input" value="${bet}" min="1" max="${econ.maxBet}" oninput="setFreeBet(this.value, false)" onchange="setFreeBet(this.value, true); this.value = bet;" /><button class="btn btn-gold" onclick="setMaxBet()">MAX</button><div class="chips">${chips.map(c => `<button class="casino-chip ${bet === c ? "active" : ""}" onclick="setFreeBet(${c}, true)">${fmtNum(c)}</button>`).join("")}</div></div>${extra}</div>`;
+      return `<div class="bet-console"><div class="bet-custom-row"><input type="number" class="bet-input" value="${bet}" min="1" max="${econ.maxBet}" oninput="setFreeBet(this.value, false)" onchange="setFreeBet(this.value, true); this.value = bet;" /><button class="btn btn-gold" onclick="setMaxBet()">最大</button><div class="chips">${chips.map(c => `<button class="casino-chip ${bet === c ? "active" : ""}" onclick="setFreeBet(${c}, true)">${fmtNum(c)}</button>`).join("")}</div></div>${extra}</div>`;
     }
 
     /* 1. ROULETTE */
@@ -849,10 +857,10 @@
     }
 
     function renderRoulette() {
-      const spots = [["red","RED 2x",2,"spot-red"],["black","BLACK 2x",2,"spot-black"],["even","EVEN 2x",2,""],["odd","ODD 2x",2,""],["d1","1-12 3x",3,""],["d2","13-24 3x",3,""],["d3","25-36 3x",3,""]];
+      const spots = [["red","赤 2倍",2,"spot-red"],["black","黒 2倍",2,"spot-black"],["even","偶数 2倍",2,""],["odd","奇数 2倍",2,""],["d1","1-12 3倍",3,""],["d2","13-24 3倍",3,""],["d3","25-36 3倍",3,""]];
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ROULETTE</h2><div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div></div>
-        <div class="marquee-box" id="marquee">TOTAL BET: ${fmtNum(rTotal())}</div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ルーレット</h2><div class="history-strip">${rHistory.map(h => `<div class="hist-chip ${h.c}">${h.n}</div>`).join("")}</div></div>
+        <div class="marquee-box" id="marquee">合計ベット：${fmtNum(rTotal())}</div>
         <div class="rl-layout">
           <div class="wheel-stage">
             <div class="wheel-outer"><div class="wheel-pointer"></div><canvas class="wheel-canvas" id="rouletteCanvas" width="244" height="244"></canvas><div class="wheel-hub"><strong>${rLastResult.n}</strong><small>${rLastResult.c}</small></div></div>
@@ -862,7 +870,7 @@
             <div class="num-grid">${Array.from({length:37},(_,n)=>{ const lb = `NUM ${n}`, amt = getRBetAmt(lb); return `<button class="num-cell ${pocketColor(n)} ${amt>0?"has-bet":""}" onclick="addRBet('num',${n},'${lb}',36)"><span>${n}</span>${amt>0?`<span class="chip-tag">${fmtNum(amt)}</span>`:""}</button>`; }).join("")}</div>
           </div>
         </div>
-        ${betDock(`<div class="btn-row"><button class="btn" onclick="undoRBet()">UNDO</button><button class="btn btn-cyan" onclick="repeatRBet()">REPEAT</button><button class="btn btn-pink" onclick="rBets=[];renderRoulette();">CLEAR</button><button class="btn btn-gold" style="flex:1;" onclick="spinRoulette()" ${rSpinning?"disabled":""}>SPIN (${fmtNum(rTotal())})</button></div>`)}`;
+        ${betDock(`<div class="btn-row"><button class="btn" onclick="undoRBet()">戻す</button><button class="btn btn-cyan" onclick="repeatRBet()">前回と同じ</button><button class="btn btn-pink" onclick="rBets=[];renderRoulette();">クリア</button><button class="btn btn-gold" style="flex:1;" onclick="spinRoulette()" ${rSpinning?"disabled":""}>回転（${fmtNum(rTotal())}）</button></div>`)}`;
       drawRouletteWheel();
     }
 
@@ -870,7 +878,7 @@
       const total = rTotal(); if (rSpinning || total < 1 || !canBet(total)) return;
       rLastSnapshot = rBets.map(b => ({ ...b })); addDeltaCoins(-total, false);
       jpPool = Math.min(MAX_CAP, jpPool + Math.floor(total * 0.05)); localStorage.setItem(JP_POOL_KEY, String(jpPool));
-      const snap = [...rBets]; rSpinning = true; renderRoulette(); setMarquee("SPINNING...");
+      const snap = [...rBets]; rSpinning = true; renderRoulette(); setMarquee("回転中...");
       const start = performance.now(), duration = 2400, sw = rAngle, sb = rBallAngle, dw = Math.PI * 10 + Math.random() * 6, db = -(Math.PI * 24 + Math.random() * 8);
       const anim = now => {
         const p = Math.min(1, (now - start) / duration);
@@ -887,14 +895,14 @@
           if (hit) win += scaledPayout(b.amount * b.mult);
         });
         if (win > 0) addDeltaCoins(win, true);
-        rBets = []; rSpinning = false; renderRoulette(); setMarquee(`RESULT ${n} (${col.toUpperCase()}) — ${win>0?"+"+fmtNum(win):"NO HIT"}`);
+        rBets = []; rSpinning = false; renderRoulette(); setMarquee(`結果 ${n}（${col === "red" ? "赤" : col === "black" ? "黒" : "緑"}）— ${win>0?"+"+fmtNum(win):"ハズレ"}`);
       };
       requestAnimationFrame(anim);
     }
 
     /* 2. BLACKJACK */
     const SUITS = ["♠","♥","♦","♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-    let bjDeck = [], bjHands = [[]], bjBets = [], bjDealer = [], bjPhase = "bet", bjMsg = "DEAL to start";
+    let bjDeck = [], bjHands = [[]], bjBets = [], bjDealer = [], bjPhase = "bet", bjMsg = "配るを押して開始";
     function drawCard() {
       if (bjDeck.length < 12) { bjDeck = []; for (const s of SUITS) for (const r of RANKS) bjDeck.push({ s, r }); bjDeck.sort(() => Math.random() - 0.5); }
       return bjDeck.pop();
@@ -909,22 +917,22 @@
     function renderBlackjack() {
       const h = bjHands[0] || [];
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>BLACKJACK</h2></div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ブラックジャック</h2></div>
         <div class="marquee-box" id="marquee">${bjMsg}</div>
         <div class="bj-table">
-          <div><div style="font-size:0.72rem; color:#a7f3d0; font-weight:900;">DEALER (${bjPhase==="player"?"?":handScore(bjDealer)})</div><div class="bj-cards">${bjDealer.map((c,i)=>cardHtml(c,bjPhase==="player"&&i===1)).join("")}</div></div>
-          <div><div style="font-size:0.72rem; color:#a7f3d0; font-weight:900;">PLAYER (${handScore(h)})</div><div class="bj-cards">${h.map(c=>cardHtml(c)).join("")}</div></div>
+          <div><div style="font-size:0.72rem; color:#a7f3d0; font-weight:900;">ディーラー（${bjPhase==="player"?"?":handScore(bjDealer)}）</div><div class="bj-cards">${bjDealer.map((c,i)=>cardHtml(c,bjPhase==="player"&&i===1)).join("")}</div></div>
+          <div><div style="font-size:0.72rem; color:#a7f3d0; font-weight:900;">あなた（${handScore(h)}）</div><div class="bj-cards">${h.map(c=>cardHtml(c)).join("")}</div></div>
         </div>
-        ${bjPhase==="player" ? `<div class="btn-row" style="margin-top:12px;"><button class="btn btn-emerald" onclick="bjHit()">HIT</button><button class="btn btn-gold" onclick="bjStand()">STAND</button></div>` : betDock(`<button class="btn btn-gold" style="width:100%;" onclick="bjDeal()">DEAL (${fmtNum(bet)})</button>`)}`;
+        ${bjPhase==="player" ? `<div class="btn-row" style="margin-top:12px;"><button class="btn btn-emerald" onclick="bjHit()">引く</button><button class="btn btn-gold" onclick="bjStand()">勝負する</button></div>` : betDock(`<button class="btn btn-gold" style="width:100%;" onclick="bjDeal()">配る（${fmtNum(bet)}）</button>`)}`;
     }
-    function bjDeal() { if (!canBet(bet)) return; bjBets = [bet]; addDeltaCoins(-bet, false); bjHands = [[drawCard(), drawCard()]]; bjDealer = [drawCard(), drawCard()]; bjPhase = "player"; bjMsg = "HIT / STAND"; if (handScore(bjHands[0]) === 21) return bjStand(true); renderBlackjack(); }
+    function bjDeal() { if (!canBet(bet)) return; bjBets = [bet]; addDeltaCoins(-bet, false); bjHands = [[drawCard(), drawCard()]]; bjDealer = [drawCard(), drawCard()]; bjPhase = "player"; bjMsg = "引く か 勝負する を選択"; if (handScore(bjHands[0]) === 21) return bjStand(true); renderBlackjack(); }
     function bjHit() { bjHands[0].push(drawCard()); if (handScore(bjHands[0]) > 21) return bjStand(false); renderBlackjack(); }
     function bjStand(isNat=false) {
       bjPhase = "done"; while (handScore(bjDealer) < 17) bjDealer.push(drawCard());
       const p = handScore(bjHands[0]), d = handScore(bjDealer), b = bjBets[0] || 0;
       let w = 0;
       if (p <= 21) { if (isNat && d !== 21) w = scaledPayout(b * 2.5); else if (d > 21 || p > d) w = scaledPayout(b * 2); else if (p === d) w = b; }
-      bjMsg = `DEALER ${d} / YOU ${p} · ${w>0?"+"+fmtNum(w):"LOSE"}`;
+      bjMsg = `ディーラー ${d} / あなた ${p} · ${w>0?"+"+fmtNum(w):"負け"}`;
       if (w > 0) addDeltaCoins(w, true);
       renderBlackjack();
     }
@@ -941,17 +949,17 @@
     function renderSlots() {
       const g = slotIdx.map(i => [STRIP[(i+STRIP.length-1)%STRIP.length], STRIP[i], STRIP[(i+1)%STRIP.length]]);
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ROYAL SLOTS</h2></div>
-        <div class="marquee-box" id="marquee">READY</div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ロイヤル・スロット</h2></div>
+        <div class="marquee-box" id="marquee">スピン待機中</div>
         <div class="slot-cabinet">
           <div class="slot-bulbs">${Array.from({length:9},()=>`<span class="bulb"></span>`).join("")}</div>
           <div class="reels-row">
             <div class="payline-bar ${slotLastHit?"hit":""}"></div>
             ${[0,1,2].map(c => `<div class="reel-window">${[0,1,2].map(r => `<div class="reel-cell ${r===1?'mid':''}">${SLOT_ART[g[c][r]].svg}</div>`).join("")}</div>`).join("")}
           </div>
-          <div class="slot-paytable"><div>CROWN<strong>25x</strong></div><div>SEVEN<strong>16x</strong></div><div>DIA<strong>10x</strong></div><div>BAR<strong>2x</strong></div></div>
+          <div class="slot-paytable"><div>王冠<strong>25倍</strong></div><div>7<strong>16倍</strong></div><div>ダイヤ<strong>10倍</strong></div><div>BAR<strong>2倍</strong></div></div>
         </div>
-        ${betDock(`<button class="btn btn-gold" style="width:100%;" onclick="spinSlots()" ${slotSpinning?"disabled":""}>SPIN (${fmtNum(bet)})</button>`)}`;
+        ${betDock(`<button class="btn btn-gold" style="width:100%;" onclick="spinSlots()" ${slotSpinning?"disabled":""}>スピン（${fmtNum(bet)}）</button>`)}`;
     }
     function spinSlots() {
       if (slotSpinning || !canBet(bet)) return;
@@ -966,7 +974,7 @@
         const win = mult > 0 ? scaledPayout(bet * mult) : 0;
         slotLastHit = win > 0;
         if (win > 0) addDeltaCoins(win, true);
-        slotSpinning = false; renderSlots(); setMarquee(win > 0 ? `WIN ${mult}x (+${fmtNum(win)})` : "NO HIT");
+        slotSpinning = false; renderSlots(); setMarquee(win > 0 ? `${mult}倍 当たり（+${fmtNum(win)}）` : "ハズレ");
       }, 900);
     }
 
@@ -974,24 +982,24 @@
     let vaultActive = false, vaultCombo = 0, vaultScore = 0, vaultTimer = null, vaultSpawn = null, vaultLeft = 18;
     function renderVault() {
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>GOLD RUSH</h2></div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ゴールドラッシュ</h2></div>
         <div class="vault-metrics">
-          <div class="v-metric"><div class="v-label">TIME</div><div class="v-val" id="vTime">${vaultLeft.toFixed(1)}s</div></div>
-          <div class="v-metric"><div class="v-label">COMBO</div><div class="v-val" id="vCombo">${vaultCombo}</div></div>
-          <div class="v-metric"><div class="v-label">SCORE</div><div class="v-val" id="vScore">${vaultScore}</div></div>
-          <div class="v-metric"><div class="v-label">EST</div><div class="v-val" id="vEst">${fmtNum(vaultScore*(1+vaultCombo*0.05))}</div></div>
+          <div class="v-metric"><div class="v-label">残り時間</div><div class="v-val" id="vTime">${vaultLeft.toFixed(1)}秒</div></div>
+          <div class="v-metric"><div class="v-label">コンボ</div><div class="v-val" id="vCombo">${vaultCombo}</div></div>
+          <div class="v-metric"><div class="v-label">スコア</div><div class="v-val" id="vScore">${vaultScore}</div></div>
+          <div class="v-metric"><div class="v-label">獲得予定</div><div class="v-val" id="vEst">${fmtNum(vaultScore*(1+vaultCombo*0.05))}</div></div>
         </div>
-        <div class="vault-arena" id="vaultArena"><div class="vault-overlay" id="vaultOv"><button class="btn btn-gold" onclick="startGoldRush()">START</button></div></div>
-        <div class="btn-row" style="margin-top:10px;"><button class="btn btn-emerald" onclick="endGoldRush()">受取</button></div>`;
+        <div class="vault-arena" id="vaultArena"><div class="vault-overlay" id="vaultOv"><button class="btn btn-gold" onclick="startGoldRush()">スタート</button></div></div>
+        <div class="btn-row" style="margin-top:10px;"><button class="btn btn-emerald" onclick="endGoldRush()">受け取る</button></div>`;
     }
     function startGoldRush() {
       if (vaultActive) return; vaultActive = true; vaultCombo = 0; vaultScore = 0; vaultLeft = 18;
       document.getElementById("vaultOv").style.display = "none";
-      vaultTimer = setInterval(() => { vaultLeft = Math.max(0, vaultLeft - 0.1); document.getElementById("vTime").textContent = `${vaultLeft.toFixed(1)}s`; if (vaultLeft <= 0) endGoldRush(); }, 100);
+      vaultTimer = setInterval(() => { vaultLeft = Math.max(0, vaultLeft - 0.1); document.getElementById("vTime").textContent = `${vaultLeft.toFixed(1)}秒`; if (vaultLeft <= 0) endGoldRush(); }, 100);
       vaultSpawn = setInterval(() => {
         const a = document.getElementById("vaultArena"); if (!a) return;
         const b = document.createElement("button");
-        b.className = "v-node"; b.style.left = `${15+Math.random()*70}%`; b.style.top = `${15+Math.random()*70}%`; b.textContent = "DIA";
+        b.className = "v-node"; b.style.left = `${15+Math.random()*70}%`; b.style.top = `${15+Math.random()*70}%`; b.textContent = "ダイヤ";
         b.onclick = () => { b.remove(); vaultCombo++; vaultScore += 100; tone(700 + vaultCombo*20, 0.05); document.getElementById("vCombo").textContent = vaultCombo; document.getElementById("vScore").textContent = vaultScore; document.getElementById("vEst").textContent = fmtNum(vaultScore*(1+vaultCombo*0.05)); };
         a.appendChild(b); setTimeout(() => b.remove(), 1100);
       }, 500);
@@ -1018,7 +1026,7 @@
     function updateBankDynamic() {
       const today = new Date().toISOString().slice(0, 10);
       const db = document.getElementById("dailyBonusBtn");
-      if (db) { const done = (getUserObj().lastDaily || "") === today; db.disabled = done; db.textContent = done ? "本日受取済み" : "デイリーボーナス (+50,000 COIN)"; }
+      if (db) { const done = (getUserObj().lastDaily || "") === today; db.disabled = done; db.textContent = done ? "本日受取済み" : "デイリーボーナス（+50,000 COIN）"; }
       const users = loadUsers();
       const board = Object.entries(users).map(([name, u]) => ({ name, total: Number(u.coins || 0) + Number(u.vault || 0) })).sort((a, b) => b.total - a.total).slice(0, 10);
       const lb = document.getElementById("bankLeaderboard");
@@ -1026,11 +1034,11 @@
     }
     function renderBank() {
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>BANK</h2></div>
-        <div class="marquee-box" id="marquee">BANK 残高: ${fmtNum(getVault())} COIN</div>
+        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>バンク</h2></div>
+        <div class="marquee-box" id="marquee">バンク残高：${fmtNum(getVault())} COIN</div>
         <div class="grid-2">
           <div class="drawer-card">
-            <h4 style="margin:0 0 8px; color:var(--gold-bright);">BANK 預け入れ / 引き出し</h4>
+            <h4 style="margin:0 0 8px; color:var(--gold-bright);">バンク 預け入れ / 引き出し</h4>
             <input type="number" id="vaultMoveInput" class="field-input" value="10000" min="1" />
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
               <button class="btn btn-gold" onclick="bankTransfer('dep')">預ける</button>
