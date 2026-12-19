@@ -236,6 +236,39 @@
       border-color: var(--brass-bright);
       box-shadow: inset 0 0 24px rgba(212,178,112,0.22), 0 0 34px rgba(212,178,112,0.32);
     }
+    .slot-window.stage-1 {
+      border-color: var(--brass);
+      box-shadow: inset 0 0 24px rgba(212,178,112,0.28), 0 0 24px rgba(212,178,112,0.25);
+      animation: slotPop1 0.28s ease;
+    }
+    .slot-window.stage-2 {
+      border-color: #f08a9a;
+      box-shadow: inset 0 0 36px rgba(201,88,105,0.42), 0 0 38px rgba(212,178,112,0.45);
+      animation: slotPop2 0.34s ease;
+    }
+    .slot-window.stage-3 {
+      border-color: #fff2c6;
+      box-shadow: inset 0 0 54px rgba(242,223,179,0.68), 0 0 64px rgba(212,178,112,0.72);
+      animation: slotBoom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slotPop1 {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    @keyframes slotPop2 {
+      0% { transform: scale(1) translateX(0); }
+      25% { transform: scale(1.03) translateX(-3px); }
+      50% { transform: scale(1.04) translateX(3px); }
+      75% { transform: scale(1.02) translateX(-2px); }
+      100% { transform: scale(1) translateX(0); }
+    }
+    @keyframes slotBoom {
+      0% { transform: scale(1); filter: brightness(1); }
+      20% { transform: scale(1.08) rotate(-0.8deg); filter: brightness(1.45); }
+      40% { transform: scale(1.05) rotate(0.8deg); filter: brightness(1.25); }
+      65% { transform: scale(1.03) rotate(-0.4deg); filter: brightness(1.15); }
+      100% { transform: scale(1) rotate(0); filter: brightness(1); }
+    }
     .reel-col { display: flex; flex-direction: column; gap: 6px; }
     .reel-cell {
       height: 62px; display: flex; align-items: center; justify-content: center;
@@ -645,7 +678,7 @@
     let sessionLoginAt = Date.now();
 
     /* Chat State */
-    let chatMode = "global"; // "global" | "dm"
+    let chatMode = "global";
     let chatDmTarget = "";
     let chatPinText = "";
     let chatMessages = [];
@@ -930,7 +963,6 @@
       };
 
       try {
-        // 1. ユーザー本体を新名前へ移行・旧名前削除
         await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -939,7 +971,6 @@
         await fetch(`${DB_URL}/users/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
         await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
 
-        // 2. タイムアウト状態の引き継ぎ（名前変更でのTO回避防止）
         const toRes = await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(oldName)}.json`, { cache: "no-store" });
         const toVal = await toRes.json();
         if (toVal && Number(toVal) > now) {
@@ -947,7 +978,6 @@
           await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
         }
 
-        // 3. 全体チャットの過去ログ書き換え
         const gRes = await fetch(`${DB_URL}/chat_global.json`, { cache: "no-store" });
         const gObj = await gRes.json();
         if (gObj && typeof gObj === "object") {
@@ -964,7 +994,6 @@
           }
         }
 
-        // 4. 個人DMの過去ログ・ルームキー書き換え
         const dmRes = await fetch(`${DB_URL}/chat_dm.json`, { cache: "no-store" });
         const dmObj = await dmRes.json();
         if (dmObj && typeof dmObj === "object") {
@@ -991,7 +1020,6 @@
           }
         }
 
-        // 5. 過去ジャックポット履歴の書き換え
         const jpRes = await fetch(`${DB_URL}/live_jackpots.json`, { cache: "no-store" });
         const jpObj = await jpRes.json();
         if (jpObj && typeof jpObj === "object") {
@@ -1450,7 +1478,7 @@
       renderBlackjack();
     }
 
-    /* 3. SLOTS */
+    /* 3. SLOTS (1連 0.5% / 2連 0.05% / 3連JP 0.005%) */
     const SLOT_SYMBOLS = {
       CROWN: { m: 25, svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 23L7 10l6.5 5.5L16 8l2.5 7.5L25 10l3 13H4z"/><line x1="5" y1="26" x2="27" y2="26"/></svg>` },
       SEVEN: { m: 16, svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h18L13 26"/></svg>` },
@@ -1460,8 +1488,11 @@
     const SLOT_STRIP = ["CROWN","SEVEN","DIA","BAR","BAR","DIA","SEVEN"];
     let slotIdx=[0,1,2], slotSpinning=false, slotStopped=[true,true,true], slotTargets=[0,1,2];
     let slotTimer=null, slotMsg="中央ライン・斜め・上下の5ライン有効", slotReach=false, slotWinCells=[], slotSnapCol=-1, slotBetSnap=1000;
+    let slotCrownStage = 0;
+    let slotOverrideGrid = null;
 
     function getSlotGrid() {
+      if (slotOverrideGrid) return slotOverrideGrid;
       return slotIdx.map(pos => [
         SLOT_STRIP[(pos + SLOT_STRIP.length - 1) % SLOT_STRIP.length],
         SLOT_STRIP[pos],
@@ -1471,21 +1502,24 @@
     function renderSlots() {
       const grid = getSlotGrid();
       const isWin = (c,r) => slotWinCells.some(([wc,wr]) => wc===c && wr===r);
+      const stageCls = slotCrownStage > 0 ? `stage-${slotCrownStage}` : "";
       document.getElementById("stage").innerHTML = `
-        <div class="card-head"><h2 class="card-title serif">スロット</h2><span class="card-note">リーチ演出 · 5ライン · JP</span></div>
-        <div class="status-line ${slotReach ? "reach" : ""}"><span>${slotMsg}</span><span style="font-size:0.72rem; color:var(--muted);">JP ${fmtNum(jpPool)}</span></div>
+        <div class="card-head"><h2 class="card-title serif">スロット</h2><span class="card-note">1連 0.5% · 2連 0.05% · JP 0.005%</span></div>
+        <div class="status-line ${slotReach || slotCrownStage >= 2 ? "reach" : ""}"><span>${slotMsg}</span><span style="font-size:0.72rem; color:var(--muted);">JP ${fmtNum(jpPool)}</span></div>
         <div class="slot-stage">
-          <div class="slot-window ${slotReach ? "reach" : ""} ${slotWinCells.length ? "hit" : ""}">
+          <div class="slot-window ${slotReach ? "reach" : ""} ${slotWinCells.length ? "hit" : ""} ${stageCls}">
             ${[0,1,2].map(c => `<div class="reel-col">${[0,1,2].map(r => {
-              const cls = ["reel-cell", r===1 ? "center" : "", slotSpinning && !slotStopped[c] ? "spin" : "", slotSnapCol===c ? "snap" : "", isWin(c,r) ? "win-cell" : ""].filter(Boolean).join(" ");
-              return `<div class="${cls}">${SLOT_SYMBOLS[grid[c][r]].svg}</div>`;
+              const isCrownStageCell = slotCrownStage > 0 && c < slotCrownStage && slotStopped[c];
+              const cls = ["reel-cell", r===1 ? "center" : "", slotSpinning && !slotStopped[c] ? "spin" : "", slotSnapCol===c ? "snap" : "", isWin(c,r) || isCrownStageCell ? "win-cell" : ""].filter(Boolean).join(" ");
+              const sym = (slotStopped[c] && slotOverrideGrid) ? slotOverrideGrid[c][r] : grid[c][r];
+              return `<div class="${cls}">${SLOT_SYMBOLS[sym].svg}</div>`;
             }).join("")}</div>`).join("")}
           </div>
           <div class="slot-controls">
             ${[0,1,2].map(c => `<button class="btn ${slotSpinning&&!slotStopped[c]?"btn-brass":""}" onclick="stopSlotReel(${c})" ${!slotSpinning||slotStopped[c]?"disabled":""}>${slotStopped[c]?"停止":"STOP "+(c+1)}</button>`).join("")}
           </div>
           <div class="pay-strip">
-            <div>王冠<strong>25x</strong></div><div>7<strong>16x</strong></div><div>ダイヤ<strong>10x</strong></div><div>BAR<strong>2x</strong></div><div>王冠揃い<strong>JP全額</strong></div>
+            <div>王冠<strong>25x</strong></div><div>7<strong>16x</strong></div><div>ダイヤ<strong>10x</strong></div><div>BAR<strong>2x</strong></div><div>王冠9個(全マス)<strong>JP全額</strong></div>
           </div>
         </div>
         ${betDock(`<button class="btn btn-brass" onclick="spinSlots()" ${slotSpinning?"disabled":""}>スピン</button>`)}`;
@@ -1493,11 +1527,27 @@
     function stopSlotReel(c) {
       if (!slotSpinning || slotStopped[c]) return;
       slotStopped[c]=true; slotIdx[c]=slotTargets[c]; slotSnapCol=c;
-      tone(340 + c * 110, 0.08, "triangle", 0.06);
-      if (slotStopped[0] && slotStopped[1] && !slotStopped[2] && SLOT_STRIP[slotIdx[0]] === SLOT_STRIP[slotIdx[1]]) {
-        slotReach = true; slotMsg = `リーチ！ ${SLOT_STRIP[slotIdx[0]]} 揃い待ち`;
-        tone(660, 0.14, "sine", 0.05); setTimeout(() => tone(880, 0.18, "sine", 0.05), 110);
+
+      if (slotCrownStage >= 1 && c === 0) {
+        slotMsg = "1連！！王冠が揃い始めた…！";
+        tone(440, 0.12, "triangle", 0.06);
+        setTimeout(() => tone(554, 0.14, "sine", 0.06), 90);
+        burstGold(18);
+      } else if (slotCrownStage >= 2 && c === 1) {
+        slotReach = true;
+        slotMsg = "2連！！超激熱！あと1列でジャックポット…！！";
+        tone(587, 0.14, "triangle", 0.07);
+        setTimeout(() => tone(740, 0.16, "triangle", 0.07), 90);
+        setTimeout(() => tone(880, 0.22, "sine", 0.07), 180);
+        burstGold(42);
+      } else {
+        tone(340 + c * 110, 0.08, "triangle", 0.06);
+        if (slotStopped[0] && slotStopped[1] && !slotStopped[2] && SLOT_STRIP[slotIdx[0]] === SLOT_STRIP[slotIdx[1]]) {
+          slotReach = true; slotMsg = `リーチ！ ${SLOT_STRIP[slotIdx[0]]} 揃い待ち`;
+          tone(660, 0.14, "sine", 0.05); setTimeout(() => tone(880, 0.18, "sine", 0.05), 110);
+        }
       }
+
       if (slotStopped.every(Boolean)) finishSlots(); else renderSlots();
       setTimeout(() => { if (slotSnapCol === c) slotSnapCol = -1; }, 180);
     }
@@ -1508,35 +1558,66 @@
       jpPool = clampInf(jpPool + Math.max(1, Math.floor(slotBetSnap*0.02)));
       localStorage.setItem(JP_POOL_KEY,String(jpPool));
       fetch(`${DB_URL}/jackpot.json`, { method:"PUT", body:String(jpPool) }).catch(()=>{});
+
+      const r = Math.random();
+      slotCrownStage = 0;
+      slotOverrideGrid = null;
+      if (r < 0.00005) {
+        slotCrownStage = 3;
+        slotOverrideGrid = [["CROWN","CROWN","CROWN"], ["CROWN","CROWN","CROWN"], ["CROWN","CROWN","CROWN"]];
+      } else if (r < 0.00055) {
+        slotCrownStage = 2;
+        slotOverrideGrid = [["CROWN","CROWN","CROWN"], ["CROWN","CROWN","CROWN"], ["DIA","BAR","SEVEN"]];
+      } else if (r < 0.00555) {
+        slotCrownStage = 1;
+        slotOverrideGrid = [["CROWN","CROWN","CROWN"], ["DIA","BAR","SEVEN"], ["SEVEN","DIA","BAR"]];
+      }
+
       slotSpinning=true; slotReach=false; slotWinCells=[]; slotStopped=[false,false,false];
       slotTargets=[0,1,2].map(()=>Math.floor(Math.random()*SLOT_STRIP.length));
       slotMsg="回転中 — STOP 1〜3 で停止";
       clearInterval(slotTimer);
       slotTimer=setInterval(()=>{ [0,1,2].forEach(c=>{if(!slotStopped[c]) slotIdx[c]=(slotIdx[c]+1)%SLOT_STRIP.length;}); renderSlots(); },72);
       setTimeout(()=>{ if(slotSpinning&&!slotStopped[0]) stopSlotReel(0); }, 820);
-      setTimeout(()=>{ if(slotSpinning&&!slotStopped[1]) stopSlotReel(1); }, 1280);
-      setTimeout(()=>{ if(slotSpinning&&!slotStopped[2]) stopSlotReel(2); }, 2100);
+      setTimeout(()=>{ if(slotSpinning&&!slotStopped[1]) stopSlotReel(1); }, slotCrownStage >= 1 ? 1550 : 1280);
+      setTimeout(()=>{ if(slotSpinning&&!slotStopped[2]) stopSlotReel(2); }, slotCrownStage >= 2 ? 2650 : 2100);
     }
     function finishSlots() {
       clearInterval(slotTimer);
       const grid = getSlotGrid();
       const lineDefs = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
-      let mult = 0; slotWinCells = []; let crownCenter = false;
-      lineDefs.forEach((coords, li) => {
+      let mult = 0; slotWinCells = [];
+      lineDefs.forEach(coords => {
         const s0 = grid[coords[0][0]][coords[0][1]], s1 = grid[coords[1][0]][coords[1][1]], s2 = grid[coords[2][0]][coords[2][1]];
-        if (s0 === s1 && s1 === s2) { mult += SLOT_SYMBOLS[s0].m; slotWinCells.push(...coords); if (li === 1 && s0 === "CROWN") crownCenter = true; }
+        if (s0 === s1 && s1 === s2) { mult += SLOT_SYMBOLS[s0].m; slotWinCells.push(...coords); }
       });
+      const isAllCrown = slotCrownStage === 3 || grid.every(col => col.every(sym => sym === "CROWN"));
       let win = mult > 0 ? scaledPayout(slotBetSnap * mult) : 0;
-      if (crownCenter) {
+      if (slotCrownStage === 1 && win === 0) win = scaledPayout(slotBetSnap * 5);
+      if (slotCrownStage === 2 && win === 0) win = scaledPayout(slotBetSnap * 25);
+
+      if (isAllCrown) {
         const jpWon = Math.max(INITIAL_JP, jpPool); win += jpWon; jpPool = INITIAL_JP;
         localStorage.setItem(JP_POOL_KEY, String(jpPool));
         fetch(`${DB_URL}/jackpot.json`, { method:"PUT", body:String(INITIAL_JP) }).catch(()=>{});
         fetch(`${DB_URL}/live_jackpots.json`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ winner: session?.username || "PLAYER", amount: jpWon, at: Date.now() }) }).catch(()=>{});
         showJpBanner(session?.username || "PLAYER", jpWon);
+        burstGold(140);
+        tone(523, 0.14, "triangle", 0.08);
+        setTimeout(() => tone(659, 0.16, "triangle", 0.08), 100);
+        setTimeout(() => tone(784, 0.18, "triangle", 0.08), 200);
+        setTimeout(() => tone(1046, 0.35, "sine", 0.09), 300);
       }
-      if (win > 0) addDeltaCoins(win, true, crownCenter ? "JACKPOT" : `${mult}x`);
+      if (win > 0) {
+        const lbl = isAllCrown ? "JACKPOT (3連王冠)" : (slotCrownStage === 2 ? "2連 BONUS" : (slotCrownStage === 1 ? "1連 BONUS" : `${mult}x`));
+        addDeltaCoins(win, true, lbl);
+      }
       slotSpinning = false; slotReach = false;
-      slotMsg = crownCenter ? `JACKPOT！！ +${fmtNum(win)}（プールを ${fmtNum(INITIAL_JP)} にリセット）` : (win > 0 ? `${mult}x 当たり（+${fmtNum(win)}）` : "不成立 — もう一度スピン");
+      slotMsg = isAllCrown
+        ? `JACKPOT！！3連(王冠9個)ドーン！！ +${fmtNum(win)}（プールを ${fmtNum(INITIAL_JP)} にリセット）`
+        : (slotCrownStage === 2 ? `2連終了！ +${fmtNum(win)}（惜しい！）`
+        : (slotCrownStage === 1 ? `1連終了！ +${fmtNum(win)}`
+        : (win > 0 ? `${mult}x 当たり（+${fmtNum(win)}）` : "不成立 — もう一度スピン")));
       renderSlots();
     }
 
