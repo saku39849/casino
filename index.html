@@ -20,6 +20,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea, select { user-select: text; }
 
     body {
       margin: 0; min-height: 100dvh;
@@ -33,18 +34,16 @@
       overflow-x: hidden;
     }
 
+    .card, .gr-field, .token, button {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+
     body.hit-pulse { animation: pulseBg 0.38s ease; }
     @keyframes pulseBg {
       0% { box-shadow: inset 0 0 0 rgba(212, 178, 112, 0); }
       35% { box-shadow: inset 0 0 90px rgba(212, 178, 112, 0.28); }
       100% { box-shadow: inset 0 0 0 rgba(212, 178, 112, 0); }
-    }
-    body.shake { animation: microShake 0.22s ease; }
-    @keyframes microShake {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-3px, 2px); }
-      55% { transform: translate(3px, -2px); }
-      80% { transform: translate(-2px, -1px); }
     }
 
     .serif { font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; letter-spacing: 0.08em; }
@@ -90,6 +89,7 @@
     .btn-brass:hover:not(:disabled) { background: var(--brass); color: var(--bg); }
     .btn-danger { border-color: rgba(159, 42, 60, 0.65); color: #e29ca6; }
     .btn-danger:hover:not(:disabled) { background: rgba(159, 42, 60, 0.22); }
+    .btn-xs { padding: 3px 7px; font-size: 0.66rem; }
 
     .shell { max-width: 920px; margin: 0 auto; padding: 14px 16px 56px; }
     .meta-row {
@@ -100,12 +100,17 @@
 
     .nav { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
     .nav-btn {
+      position: relative;
       background: transparent; border: none; border-bottom: 2px solid transparent;
       color: var(--muted); padding: 12px 14px; font-size: 0.8rem; letter-spacing: 0.05em;
       cursor: pointer; white-space: nowrap; transition: color 0.16s ease, border-color 0.16s ease;
     }
     .nav-btn:hover { color: var(--ink); }
     .nav-btn.active { color: var(--brass-bright); border-bottom-color: var(--brass); }
+    .unread-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #e2586c; margin-left: 5px; vertical-align: middle;
+    }
 
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: 2px;
@@ -253,7 +258,6 @@
     }
     @keyframes winGlow { from { box-shadow: inset 0 0 8px rgba(212,178,112,0.25); } to { box-shadow: inset 0 0 18px rgba(242,223,179,0.55); } }
     .reel-cell svg { width: 34px; height: 34px; }
-
     .slot-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .pay-strip {
       display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -279,6 +283,12 @@
     .gr-field.fever {
       border-color: var(--brass);
       box-shadow: inset 0 0 46px rgba(212,178,112,0.2), 0 0 28px rgba(212,178,112,0.22);
+    }
+    .gr-field.shake { animation: fieldShake 0.16s ease; }
+    @keyframes fieldShake {
+      0%, 100% { transform: translate(0, 0); }
+      30% { transform: translate(-2px, 1px); }
+      70% { transform: translate(2px, -1px); }
     }
     .gr-cover {
       position: absolute; inset: 0; background: rgba(7, 9, 13, 0.8);
@@ -316,6 +326,38 @@
     .lb-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.78rem; }
     .lb-item:last-child { border-bottom: none; }
     .lb-item.me { color: var(--brass-bright); }
+
+    /* Chat */
+    .chat-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .chat-pin {
+      font-size: 0.76rem; color: var(--brass-bright); padding: 8px 12px; margin-bottom: 10px;
+      border-left: 2px solid var(--brass); background: rgba(212,178,112,0.08);
+    }
+    .chat-log {
+      height: 300px; overflow-y: auto; padding: 12px;
+      background: var(--bg); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chat-msg {
+      padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 2px; font-size: 0.8rem; line-height: 1.45;
+    }
+    .chat-msg.me { border-color: var(--brass-soft); background: rgba(212,178,112,0.08); }
+    .chat-msg.admin { border-left: 2px solid var(--brass-bright); }
+    .chat-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.68rem; color: var(--muted); margin-bottom: 3px;
+    }
+    .chat-meta strong { color: var(--ink); font-weight: 600; }
+    .chat-meta strong.admin-name { color: var(--brass-bright); }
+    .chat-text { word-break: break-word; color: var(--ink); }
+    .chat-form { display: flex; gap: 8px; margin-top: 10px; }
+    .chat-form input {
+      flex: 1; padding: 9px 11px; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line); font-size: 0.84rem;
+    }
+    .chat-form input:focus { outline: none; border-color: var(--brass); }
+    .chat-foot { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-top: 6px; }
 
     /* Modals & Drawer */
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.74); display: none; z-index: 60; }
@@ -407,6 +449,7 @@
       <button class="nav-btn" id="tabBtnSlots" onclick="selectGame('slots')">スロット</button>
       <button class="nav-btn" id="tabBtnVault" onclick="selectGame('vault')">ゴールドラッシュ</button>
       <button class="nav-btn" id="tabBtnBank" onclick="selectGame('bank')">バンク</button>
+      <button class="nav-btn" id="tabBtnChat" onclick="selectGame('chat')">チャット<span id="chatUnreadDot" class="unread-dot" style="display:none;"></span></button>
     </nav>
 
     <section class="card" id="stage"></section>
@@ -499,6 +542,21 @@
           <button class="btn btn-brass" style="width:100%;" onclick="applyAdminJackpot()">ジャックポットを反映</button>
         </div>
         <div class="box" style="margin-bottom:10px;">
+          <h3>チャット管理（タイムアウト・固定文・全消去）</h3>
+          <select id="adminChatTarget" class="input"></select>
+          <div class="preset-row">
+            <button class="chip" onclick="setChatTimeout(null, 60)">1分TO</button>
+            <button class="chip" onclick="setChatTimeout(null, 300)">5分TO</button>
+            <button class="chip" onclick="setChatTimeout(null, 1800)">30分TO</button>
+            <button class="chip" onclick="setChatTimeout(null, 0)">TO解除</button>
+          </div>
+          <input type="text" id="adminPinInput" class="input" placeholder="全体チャットの固定お知らせ" maxlength="100" />
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-brass" style="flex:1;" onclick="saveChatPin()">固定文を保存</button>
+            <button class="btn btn-danger" style="flex:1;" onclick="clearGlobalChat()">全体チャット全削除</button>
+          </div>
+        </div>
+        <div class="box" style="margin-bottom:10px;">
           <h3>残高操作・配布・強制ログアウト削除</h3>
           <select id="modalTargetSelect" class="input"></select>
           <div class="preset-row">
@@ -580,6 +638,17 @@
     try { auditLogs = JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]"); } catch (_) {}
     let sessionLoginAt = Date.now();
 
+    /* Chat State */
+    let chatMode = "global"; // "global" | "dm"
+    let chatDmTarget = "";
+    let chatPinText = "";
+    let chatMessages = [];
+    let chatLastSentAt = 0;
+    let chatLastSentText = "";
+    let chatTimeoutUntil = 0;
+    let chatLastSeenTs = Date.now();
+    let chatHasUnread = false;
+
     /* Gold Leaf Confetti FX */
     const fxCanvas = document.getElementById("fxCanvas"), fxCtx = fxCanvas.getContext("2d");
     let particles = [];
@@ -618,9 +687,7 @@
     function fmtNum(n) {
       const v = Number(n) || 0;
       if (!Number.isFinite(v) || v >= 1e30) return "∞";
-      const units = [
-        [1e24, "𥝱"], [1e20, "垓"], [1e16, "京"], [1e12, "兆"], [1e8, "億"], [1e4, "万"]
-      ];
+      const units = [[1e24, "𥝱"], [1e20, "垓"], [1e16, "京"], [1e12, "兆"], [1e8, "億"], [1e4, "万"]];
       const digits = String(Math.floor(v)).length;
       if (abbrMode || digits >= 10) {
         for (const [div, u] of units) {
@@ -638,10 +705,12 @@
     function loadUsers() { try { const obj = JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); delete obj.Guest; return obj; } catch (_) { return {}; } }
     function saveLocalUsers(users) { if (users && users.Guest) delete users.Guest; localStorage.setItem(USERS_KEY, JSON.stringify(users)); refreshAdminSelects(users); }
     function refreshAdminSelects(usersObj = loadUsers()) {
-      const prevD = document.getElementById("drawerTargetSelect")?.value, prevM = document.getElementById("modalTargetSelect")?.value;
+      const prevD = document.getElementById("drawerTargetSelect")?.value;
+      const prevM = document.getElementById("modalTargetSelect")?.value;
+      const prevC = document.getElementById("adminChatTarget")?.value;
       const entries = Object.entries(usersObj || {}).filter(([k]) => k && k !== "Guest").sort((a, b) => (b[1]?.lastLoginAt || 0) - (a[1]?.lastLoginAt || 0));
       const html = entries.length ? entries.map(([n, u]) => `<option value="${n}">${n} (${fmtNum(u?.coins || 0)})</option>`).join("") : `<option value="">対象なし</option>`;
-      [["drawerTargetSelect", prevD], ["modalTargetSelect", prevM]].forEach(([id, prev]) => {
+      [["drawerTargetSelect", prevD], ["modalTargetSelect", prevM], ["adminChatTarget", prevC]].forEach(([id, prev]) => {
         const el = document.getElementById(id); if (!el) return; el.innerHTML = html;
         if (prev && entries.some(([n]) => n === prev)) el.value = prev;
       });
@@ -749,6 +818,8 @@
       document.getElementById("hudRoleBadge").textContent = loggedIn ? (session.role === "ADMIN" ? "· ADMIN" : "· MEMBER") : "";
       document.getElementById("drawerLogoutBtn").style.display = loggedIn ? "block" : "none";
       document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
+      const dot = document.getElementById("chatUnreadDot");
+      if (dot) dot.style.display = chatHasUnread && currentGame !== "chat" ? "inline-block" : "none";
       refreshAdminSelects();
     }
 
@@ -808,6 +879,43 @@
       session = null; isAdminAuth = false; localStorage.removeItem(SESSION_KEY);
       closeMenuDrawer(); closeAdminModal(); closeDeleteConfirm();
       syncHud(); renderAuthGate(reason);
+    }
+
+    const dmPairKey = (a, b) => [a, b].map(x => encodeURIComponent(String(x || ""))).sort().join("__");
+
+    async function fetchChatData() {
+      if (!session) return;
+      try {
+        const [pinRes, toRes] = await Promise.all([
+          fetch(`${DB_URL}/chat_pin.json`, { cache: "no-store" }),
+          fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(session.username)}.json`, { cache: "no-store" })
+        ]);
+        const pinVal = await pinRes.json();
+        chatPinText = typeof pinVal === "string" ? pinVal : "";
+        const toVal = await toRes.json();
+        chatTimeoutUntil = Number(toVal || 0);
+
+        const path = chatMode === "global"
+          ? `${DB_URL}/chat_global.json?orderBy="$key"&limitToLast=50`
+          : (chatDmTarget ? `${DB_URL}/chat_dm/${dmPairKey(session.username, chatDmTarget)}.json?orderBy="$key"&limitToLast=50` : null);
+
+        if (!path) { chatMessages = []; if (currentGame === "chat") renderChatLog(); return; }
+        const res = await fetch(path, { cache: "no-store" });
+        const obj = await res.json();
+        const list = obj && typeof obj === "object"
+          ? Object.entries(obj).map(([id, m]) => ({ id, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0))
+          : [];
+        const newest = list.length ? (list[list.length - 1].at || 0) : 0;
+        if (currentGame !== "chat" && newest > chatLastSeenTs && list[list.length - 1]?.from !== session.username) {
+          chatHasUnread = true; syncHud();
+        }
+        if (currentGame === "chat") {
+          chatLastSeenTs = Math.max(chatLastSeenTs, newest);
+          chatHasUnread = false;
+          chatMessages = list;
+          renderChatLog();
+        }
+      } catch (_) {}
     }
 
     async function pollRealtimeSync() {
@@ -875,6 +983,8 @@
             burstGold(36);
           }
         }
+
+        await fetchChatData();
       } catch (_) {}
     }
     setInterval(pollRealtimeSync, 2400);
@@ -885,6 +995,7 @@
       document.getElementById("adminFullPanel").style.display = isAdmin() ? "block" : "none";
       document.getElementById("payoutScaleInput").value = econ.payoutScale;
       document.getElementById("adminJpInput").value = jpPool;
+      document.getElementById("adminPinInput").value = chatPinText || "";
       if (isAdmin()) { loadUsersOnceForAdmin(); const el = document.getElementById("adminAuditLogList"); if (el) el.innerHTML = auditLogs.map(x => `<div>${x}</div>`).join(""); }
     }
     function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
@@ -905,6 +1016,43 @@
       if (currentGame === "slots") renderSlots();
     }
 
+    async function setChatTimeout(targetUser, seconds) {
+      if (!isAdmin()) return;
+      const target = targetUser || document.getElementById("adminChatTarget")?.value;
+      if (!target || target === ADMIN_NAME) return;
+      const until = seconds > 0 ? Date.now() + seconds * 1000 : 0;
+      try {
+        if (until > 0) {
+          await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(target)}.json`, { method: "PUT", body: String(until) });
+          pushAudit(`チャットTO: ${target} (${seconds}秒)`);
+        } else {
+          await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(target)}.json`, { method: "DELETE" });
+          pushAudit(`チャットTO解除: ${target}`);
+        }
+      } catch (_) {}
+    }
+
+    async function saveChatPin() {
+      if (!isAdmin()) return;
+      const txt = document.getElementById("adminPinInput").value.trim().slice(0, 100);
+      chatPinText = txt;
+      try {
+        await fetch(`${DB_URL}/chat_pin.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(txt) });
+        pushAudit(`固定文更新`);
+        if (currentGame === "chat") renderChat();
+      } catch (_) {}
+    }
+
+    async function clearGlobalChat() {
+      if (!isAdmin() || !confirm("全体チャットの履歴をすべて削除しますか？")) return;
+      try {
+        await fetch(`${DB_URL}/chat_global.json`, { method: "DELETE" });
+        chatMessages = [];
+        pushAudit(`全体チャット全削除`);
+        if (currentGame === "chat") renderChatLog();
+      } catch (_) {}
+    }
+
     function setQuickGrant(v) { document.getElementById("drawerGrantInput").value = v; }
     function setModalGrant(v) { document.getElementById("modalCoinInput").value = v; }
 
@@ -918,13 +1066,10 @@
         const j = await res.json();
         if (j && typeof j === "object") remoteUsers = { ...remoteUsers, ...j };
       } catch (_) {}
-
       const targets = scope === "all"
         ? Object.keys(remoteUsers).filter(k => k && k !== "Guest" && !remoteUsers[k]?.deleted)
         : (target && target !== "Guest" ? [target] : []);
-
       if (!targets.length) return;
-
       for (const name of targets) {
         const cur = clampInf(remoteUsers[name]?.coins || 0);
         const nextCoins = mode === "add" ? clampInf(cur + v) : v;
@@ -932,23 +1077,12 @@
         await saveUserToFirebase(name, { coins: nextCoins, updatedAt: now });
       }
       saveLocalUsers(remoteUsers);
-
       try {
         await fetch(`${DB_URL}/live_gifts.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: ADMIN_NAME,
-            scope,
-            target: scope === "all" ? "*" : targets[0],
-            mode,
-            amount: v,
-            quote: String(quote || "").trim(),
-            at: now
-          })
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ from: ADMIN_NAME, scope, target: scope === "all" ? "*" : targets[0], mode, amount: v, quote: String(quote || "").trim(), at: now })
         });
       } catch (_) {}
-
       const label = scope === "all" ? `全員(${targets.length}名)` : targets[0];
       pushAudit(`[${scope === "all" ? "全員" : "個人"}] ${mode === "add" ? "+" : "="}${fmtNum(v)} → ${label}${quote ? `「${quote}」` : ""}`);
       syncHud();
@@ -956,20 +1090,10 @@
     }
 
     function sendGift(scope, mode) {
-      dispatchGift(
-        scope, mode,
-        document.getElementById("drawerTargetSelect").value,
-        document.getElementById("drawerGrantInput").value,
-        document.getElementById("drawerGiftLine").value
-      );
+      dispatchGift(scope, mode, document.getElementById("drawerTargetSelect").value, document.getElementById("drawerGrantInput").value, document.getElementById("drawerGiftLine").value);
     }
     function modalGift(scope, mode) {
-      dispatchGift(
-        scope, mode,
-        document.getElementById("modalTargetSelect").value,
-        document.getElementById("modalCoinInput").value,
-        document.getElementById("modalGiftLine").value
-      );
+      dispatchGift(scope, mode, document.getElementById("modalTargetSelect").value, document.getElementById("modalCoinInput").value, document.getElementById("modalGiftLine").value);
     }
 
     async function forceLogoutTarget() {
@@ -977,12 +1101,8 @@
       if (!isAdmin() || !target || target === "Guest") return;
       const now = Date.now();
       try {
-        await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(target)}.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: now, deleted: false })
-        });
-        await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ online: false, forceLogout: true, updatedAt: now })
-        });
+        await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(target)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: now, deleted: false }) });
+        await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ online: false, forceLogout: true, updatedAt: now }) });
       } catch (_) {}
       pushAudit(`強制ログアウト ${target}`);
       if (session && session.username === target) logoutAccount("管理者により強制ログアウトされました。");
@@ -1002,18 +1122,12 @@
       const typed = document.getElementById("deleteConfirmInput").value.trim();
       if (!isAdmin() || !target || target === "Guest") return;
       if (typed !== target) { alert(`確認のため「${target}」と正確に入力してください。`); return; }
-
       const now = Date.now();
       try {
-        await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(target)}.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: now, deleted: true })
-        });
-        await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, forceLogout: true, updatedAt: now })
-        });
+        await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(target)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: now, deleted: true }) });
+        await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, forceLogout: true, updatedAt: now }) });
         await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, { method: "DELETE" });
       } catch (_) {}
-
       const users = loadUsers(); delete users[target]; saveLocalUsers(users);
       closeDeleteConfirm();
       pushAudit(`強制ログアウト＋削除 ${target}`);
@@ -1047,7 +1161,11 @@
     function selectGame(g) {
       if (!session || rSpinning || slotSpinning || vaultActive || bjPhase === "player") return;
       currentGame = g;
-      ["Roulette", "Blackjack", "Slots", "Vault", "Bank"].forEach(n => document.getElementById(`tabBtn${n}`).classList.toggle("active", n.toLowerCase() === g));
+      if (g === "chat") { chatHasUnread = false; chatLastSeenTs = Date.now(); syncHud(); }
+      ["Roulette", "Blackjack", "Slots", "Vault", "Bank", "Chat"].forEach(n => {
+        const el = document.getElementById(`tabBtn${n}`);
+        if (el) el.classList.toggle("active", n.toLowerCase() === g);
+      });
       renderCurrentGame();
     }
     function renderCurrentGame() {
@@ -1056,7 +1174,8 @@
       else if (currentGame === "blackjack") renderBlackjack();
       else if (currentGame === "slots") renderSlots();
       else if (currentGame === "vault") renderVault();
-      else renderBank();
+      else if (currentGame === "bank") renderBank();
+      else renderChat();
     }
     function betDock(actionHtml) {
       const chips = [1000, 100000, 10000000, 1000000000];
@@ -1198,7 +1317,6 @@
         SLOT_STRIP[(pos + 1) % SLOT_STRIP.length]
       ]);
     }
-
     function renderSlots() {
       const grid = getSlotGrid();
       const isWin = (c,r) => slotWinCells.some(([wc,wr]) => wc===c && wr===r);
@@ -1208,12 +1326,7 @@
         <div class="slot-stage">
           <div class="slot-window ${slotReach ? "reach" : ""} ${slotWinCells.length ? "hit" : ""}">
             ${[0,1,2].map(c => `<div class="reel-col">${[0,1,2].map(r => {
-              const cls = [
-                "reel-cell", r===1 ? "center" : "",
-                slotSpinning && !slotStopped[c] ? "spin" : "",
-                slotSnapCol===c ? "snap" : "",
-                isWin(c,r) ? "win-cell" : ""
-              ].filter(Boolean).join(" ");
+              const cls = ["reel-cell", r===1 ? "center" : "", slotSpinning && !slotStopped[c] ? "spin" : "", slotSnapCol===c ? "snap" : "", isWin(c,r) ? "win-cell" : ""].filter(Boolean).join(" ");
               return `<div class="${cls}">${SLOT_SYMBOLS[grid[c][r]].svg}</div>`;
             }).join("")}</div>`).join("")}
           </div>
@@ -1226,21 +1339,17 @@
         </div>
         ${betDock(`<button class="btn btn-brass" onclick="spinSlots()" ${slotSpinning?"disabled":""}>スピン</button>`)}`;
     }
-
     function stopSlotReel(c) {
       if (!slotSpinning || slotStopped[c]) return;
       slotStopped[c]=true; slotIdx[c]=slotTargets[c]; slotSnapCol=c;
       tone(340 + c * 110, 0.08, "triangle", 0.06);
-      if (slotStopped[0] && slotStopped[1] && !slotStopped[2]) {
-        if (SLOT_STRIP[slotIdx[0]] === SLOT_STRIP[slotIdx[1]]) {
-          slotReach = true; slotMsg = `リーチ！ ${SLOT_STRIP[slotIdx[0]]} 揃い待ち`;
-          tone(660, 0.14, "sine", 0.05); setTimeout(() => tone(880, 0.18, "sine", 0.05), 110);
-        }
+      if (slotStopped[0] && slotStopped[1] && !slotStopped[2] && SLOT_STRIP[slotIdx[0]] === SLOT_STRIP[slotIdx[1]]) {
+        slotReach = true; slotMsg = `リーチ！ ${SLOT_STRIP[slotIdx[0]]} 揃い待ち`;
+        tone(660, 0.14, "sine", 0.05); setTimeout(() => tone(880, 0.18, "sine", 0.05), 110);
       }
       if (slotStopped.every(Boolean)) finishSlots(); else renderSlots();
       setTimeout(() => { if (slotSnapCol === c) slotSnapCol = -1; }, 180);
     }
-
     function spinSlots() {
       if (slotSpinning || !canBet(bet)) return;
       slotBetSnap = bet;
@@ -1252,80 +1361,54 @@
       slotTargets=[0,1,2].map(()=>Math.floor(Math.random()*SLOT_STRIP.length));
       slotMsg="回転中 — STOP 1〜3 で停止";
       clearInterval(slotTimer);
-      slotTimer=setInterval(()=>{
-        [0,1,2].forEach(c=>{if(!slotStopped[c]) slotIdx[c]=(slotIdx[c]+1)%SLOT_STRIP.length;});
-        renderSlots();
-      },72);
+      slotTimer=setInterval(()=>{ [0,1,2].forEach(c=>{if(!slotStopped[c]) slotIdx[c]=(slotIdx[c]+1)%SLOT_STRIP.length;}); renderSlots(); },72);
       setTimeout(()=>{ if(slotSpinning&&!slotStopped[0]) stopSlotReel(0); }, 820);
       setTimeout(()=>{ if(slotSpinning&&!slotStopped[1]) stopSlotReel(1); }, 1280);
       setTimeout(()=>{ if(slotSpinning&&!slotStopped[2]) stopSlotReel(2); }, 2100);
     }
-
     function finishSlots() {
       clearInterval(slotTimer);
       const grid = getSlotGrid();
-      const lineDefs = [
-        [[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]],
-        [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]
-      ];
-      let mult = 0;
-      slotWinCells = [];
-      let crownCenter = false;
-
+      const lineDefs = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
+      let mult = 0; slotWinCells = []; let crownCenter = false;
       lineDefs.forEach((coords, li) => {
-        const s0 = grid[coords[0][0]][coords[0][1]];
-        const s1 = grid[coords[1][0]][coords[1][1]];
-        const s2 = grid[coords[2][0]][coords[2][1]];
-        if (s0 === s1 && s1 === s2) {
-          mult += SLOT_SYMBOLS[s0].m;
-          slotWinCells.push(...coords);
-          if (li === 1 && s0 === "CROWN") crownCenter = true;
-        }
+        const s0 = grid[coords[0][0]][coords[0][1]], s1 = grid[coords[1][0]][coords[1][1]], s2 = grid[coords[2][0]][coords[2][1]];
+        if (s0 === s1 && s1 === s2) { mult += SLOT_SYMBOLS[s0].m; slotWinCells.push(...coords); if (li === 1 && s0 === "CROWN") crownCenter = true; }
       });
-
       let win = mult > 0 ? scaledPayout(slotBetSnap * mult) : 0;
-      let jpWon = 0;
       if (crownCenter) {
-        jpWon = Math.max(INITIAL_JP, jpPool);
-        win += jpWon;
-        jpPool = INITIAL_JP;
+        const jpWon = Math.max(INITIAL_JP, jpPool); win += jpWon; jpPool = INITIAL_JP;
         localStorage.setItem(JP_POOL_KEY, String(jpPool));
-        const now = Date.now();
         fetch(`${DB_URL}/jackpot.json`, { method:"PUT", body:String(INITIAL_JP) }).catch(()=>{});
-        fetch(`${DB_URL}/live_jackpots.json`, {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({ winner: session?.username || "PLAYER", amount: jpWon, at: now })
-        }).catch(()=>{});
+        fetch(`${DB_URL}/live_jackpots.json`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ winner: session?.username || "PLAYER", amount: jpWon, at: Date.now() }) }).catch(()=>{});
         showJpBanner(session?.username || "PLAYER", jpWon);
       }
-
       if (win > 0) addDeltaCoins(win, true, crownCenter ? "JACKPOT" : `${mult}x`);
       slotSpinning = false; slotReach = false;
-      slotMsg = crownCenter
-        ? `JACKPOT！！ +${fmtNum(win)}（プールを ${fmtNum(INITIAL_JP)} にリセット）`
-        : (win > 0 ? `${mult}x 当たり（+${fmtNum(win)}）` : "不成立 — もう一度スピン");
+      slotMsg = crownCenter ? `JACKPOT！！ +${fmtNum(win)}（プールを ${fmtNum(INITIAL_JP)} にリセット）` : (win > 0 ? `${mult}x 当たり（+${fmtNum(win)}）` : "不成立 — もう一度スピン");
       renderSlots();
     }
 
     /* 4. GOLD RUSH */
     let vaultActive=false, vaultCombo=0, vaultScore=0, vaultTimer=null, vaultSpawn=null, vaultLeft=20;
+    let vaultHitLock = new WeakSet();
     function renderVault() {
       document.getElementById("stage").innerHTML = `
         <div class="card-head"><h2 class="card-title serif">ゴールドラッシュ</h2><span class="card-note">8コンボ FEVER 1.5x · 16コンボ HYPER 2.2x</span></div>
-        <div class="gr-bar"><div style="width:${(vaultLeft/20)*100}%"></div></div>
+        <div class="gr-bar"><div id="grBarFill" style="width:${(vaultLeft/20)*100}%"></div></div>
         <div class="gr-stats">
-          <div class="gr-stat"><span>TIME</span><strong>${vaultLeft.toFixed(1)}s</strong></div>
-          <div class="gr-stat ${vaultCombo>=8?"fever-stat":""}"><span>COMBO</span><strong>${vaultCombo}${vaultCombo>=16?" ⚡":vaultCombo>=8?" 🔥":""}</strong></div>
-          <div class="gr-stat"><span>SCORE</span><strong>${Math.floor(vaultScore)}</strong></div>
-          <div class="gr-stat"><span>ESTIMATE</span><strong>${fmtNum(scaledPayout(vaultScore*(1+vaultCombo*0.08)))}</strong></div>
+          <div class="gr-stat"><span>TIME</span><strong id="grTimeVal">${vaultLeft.toFixed(1)}s</strong></div>
+          <div class="gr-stat ${vaultCombo>=8?"fever-stat":""}" id="grComboBox"><span>COMBO</span><strong id="grComboVal">${vaultCombo}</strong></div>
+          <div class="gr-stat"><span>SCORE</span><strong id="grScoreVal">${Math.floor(vaultScore)}</strong></div>
+          <div class="gr-stat"><span>ESTIMATE</span><strong id="grEstVal">${fmtNum(scaledPayout(vaultScore*(1+vaultCombo*0.08)))}</strong></div>
         </div>
         <div class="gr-field ${vaultCombo>=8?"fever":""}" id="vaultArena">
-          <div class="gr-cover" id="vaultOv">
+          <div class="gr-cover" id="vaultOv" style="${vaultActive?"display:none;":""}">
             <span style="font-size:0.78rem; color:var(--muted);">CROWN・RUBY を連続タップ（RISK 回避）</span>
-            <button class="btn btn-brass" onclick="startGoldRush()">開始</button>
+            <button type="button" class="btn btn-brass" onclick="startGoldRush()">開始</button>
           </div>
         </div>
-        <div class="bet-bar"><div class="bet-left"><button class="btn btn-brass" onclick="endGoldRush()">精算して終了</button></div></div>`;
+        <div class="bet-bar"><div class="bet-left"><button type="button" class="btn btn-brass" onclick="endGoldRush()">精算して終了</button></div></div>`;
     }
     function popDelta(arena, left, top, text, neg=false) {
       const d = document.createElement("div"); d.className=`delta-pop ${neg?"neg":""}`; d.style.left=left; d.style.top=top; d.textContent=text;
@@ -1333,55 +1416,61 @@
     }
     function startGoldRush() {
       if (vaultActive) return;
-      vaultActive=true; vaultCombo=0; vaultScore=0; vaultLeft=20;
-      document.getElementById("vaultOv").style.display="none";
+      clearInterval(vaultTimer); clearInterval(vaultSpawn);
+      vaultActive=true; vaultCombo=0; vaultScore=0; vaultLeft=20; vaultHitLock = new WeakSet();
+      const ov = document.getElementById("vaultOv"); if (ov) ov.style.display="none";
+      renderVaultMetricsOnly();
       vaultTimer=setInterval(()=>{
         vaultLeft=Math.max(0,vaultLeft-0.1);
-        const bar=document.querySelector(".gr-bar > div"), vals=document.querySelectorAll(".gr-stat strong");
+        const bar=document.getElementById("grBarFill"), timeEl=document.getElementById("grTimeVal");
         if (bar) bar.style.width=`${(vaultLeft/20)*100}%`;
-        if (vals[0]) vals[0].textContent=`${vaultLeft.toFixed(1)}s`;
+        if (timeEl) timeEl.textContent=`${vaultLeft.toFixed(1)}s`;
         if (vaultLeft<=0) endGoldRush();
       },100);
       vaultSpawn=setInterval(()=>{
+        if (!vaultActive) return;
         const a=document.getElementById("vaultArena"); if (!a) return;
         const r=Math.random(), kind=r<0.11?"hazard":r<0.20?"crown":r<0.40?"ruby":r<0.68?"sapphire":"gold";
         const cfg={gold:{label:"GOLD",pts:180},sapphire:{label:"SAPPHIRE",pts:360},ruby:{label:"RUBY",pts:720},crown:{label:"CROWN",pts:1800},hazard:{label:"RISK",pts:-350}}[kind];
-        const b=document.createElement("button");
+        const b=document.createElement("button"); b.type="button";
         const left=`${14+Math.random()*72}%`, top=`${18+Math.random()*64}%`;
         b.className=`token ${kind}`; b.style.left=left; b.style.top=top; b.textContent=cfg.label;
-        b.onclick=(ev)=>{
-          b.remove();
+        const removeTimer = setTimeout(()=>{ if (b.isConnected) b.remove(); }, kind==="crown" ? 1450 : 1080);
+        b.addEventListener("pointerdown", (ev)=>{
+          ev.preventDefault(); ev.stopPropagation();
+          if (!vaultActive || vaultHitLock.has(b)) return;
+          vaultHitLock.add(b); clearTimeout(removeTimer); b.remove();
           if (kind==="hazard") {
             vaultCombo=0; vaultScore=Math.max(0,vaultScore+cfg.pts);
-            tone(180,0.16,"sawtooth",0.05);
-            document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
+            tone(180,0.14,"sawtooth",0.045);
+            a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
             popDelta(a,left,top,"-350",true);
           } else {
             vaultCombo++;
             const mult = vaultCombo>=16 ? 2.2 : vaultCombo>=8 ? 1.5 : 1.0;
             const gain = Math.floor(cfg.pts*mult);
             vaultScore += gain;
-            tone(440 + Math.min(vaultCombo, 16) * 45, 0.07, "triangle", 0.05);
-            burstGold(kind==="crown" ? 28 : vaultCombo>=8 ? 14 : 7, ev.clientX, ev.clientY);
+            tone(440 + Math.min(vaultCombo, 16) * 45, 0.06, "triangle", 0.045);
+            if (kind==="crown" || vaultCombo%8===0) burstGold(kind==="crown"?24:12, ev.clientX, ev.clientY);
             popDelta(a,left,top,`+${gain}`,false);
           }
           renderVaultMetricsOnly();
-        };
-        a.appendChild(b); setTimeout(()=>b.remove(), kind==="crown" ? 1450 : 1080);
+        }, { passive: false });
+        a.appendChild(b);
       },360);
     }
     function renderVaultMetricsOnly() {
       const a=document.getElementById("vaultArena"); if (!a) return;
-      a.classList.toggle("fever",vaultCombo>=8);
-      const stats=document.querySelectorAll(".gr-stat"), vals=document.querySelectorAll(".gr-stat strong");
-      if (stats[1]) stats[1].classList.toggle("fever-stat", vaultCombo>=8);
-      if (vals[1]) vals[1].textContent = vaultCombo>=16 ? `${vaultCombo} HYPER` : vaultCombo>=8 ? `${vaultCombo} FEVER` : `${vaultCombo}`;
-      if (vals[2]) vals[2].textContent = Math.floor(vaultScore);
-      if (vals[3]) vals[3].textContent = fmtNum(scaledPayout(vaultScore*(1+vaultCombo*0.08)));
+      const isFever = vaultCombo>=8; a.classList.toggle("fever", isFever);
+      const box=document.getElementById("grComboBox"), comboEl=document.getElementById("grComboVal"), scoreEl=document.getElementById("grScoreVal"), estEl=document.getElementById("grEstVal");
+      if (box) box.classList.toggle("fever-stat", isFever);
+      if (comboEl) comboEl.textContent = vaultCombo>=16 ? `${vaultCombo} HYPER` : vaultCombo>=8 ? `${vaultCombo} FEVER` : `${vaultCombo}`;
+      if (scoreEl) scoreEl.textContent = String(Math.floor(vaultScore));
+      if (estEl) estEl.textContent = fmtNum(scaledPayout(vaultScore*(1+vaultCombo*0.08)));
     }
     function endGoldRush() {
       if (!vaultActive) return;
-      vaultActive=false; clearInterval(vaultTimer); clearInterval(vaultSpawn);
+      vaultActive=false; clearInterval(vaultTimer); clearInterval(vaultSpawn); vaultTimer=null; vaultSpawn=null;
       const payout = vaultScore>0 ? scaledPayout(vaultScore*(1+vaultCombo*0.08)) : 0;
       if (payout>0) addDeltaCoins(payout,true,"GOLD RUSH");
       renderVault();
@@ -1391,18 +1480,10 @@
     function bankTransfer(mode, explicitAmt = null) {
       const raw = explicitAmt !== null ? explicitAmt : Number(document.getElementById("vaultMoveInput")?.value || 0);
       const a = Math.floor(raw); if (a < 1) return;
-      if (mode === "dep") {
-        const amt = Math.min(getCoins(), a);
-        if (amt >= 1) updateWallet({ coins: getCoins() - amt, vault: getVault() + amt });
-      } else {
-        const amt = Math.min(getVault(), a);
-        if (amt >= 1) updateWallet({ coins: getCoins() + amt, vault: getVault() - amt });
-      }
+      if (mode === "dep") { const amt = Math.min(getCoins(), a); if (amt >= 1) updateWallet({ coins: getCoins() - amt, vault: getVault() + amt }); }
+      else { const amt = Math.min(getVault(), a); if (amt >= 1) updateWallet({ coins: getCoins() + amt, vault: getVault() - amt }); }
     }
-    function setBankInput(v) {
-      const inp = document.getElementById("vaultMoveInput");
-      if (inp) inp.value = Math.floor(v);
-    }
+    function setBankInput(v) { const inp = document.getElementById("vaultMoveInput"); if (inp) inp.value = Math.floor(v); }
     function claimDailyBonus() {
       const today=new Date().toISOString().slice(0,10); if ((getUserObj().lastDaily||"")===today) return;
       updateWallet({coins:getCoins()+50000,lastDaily:today});
@@ -1411,14 +1492,9 @@
       const today=new Date().toISOString().slice(0,10), db=document.getElementById("dailyBonusBtn");
       if (db){const done=(getUserObj().lastDaily||"")===today; db.disabled=done; db.textContent=done?"本日受取済":"デイリー（+50,000）";}
       const users=loadUsers();
-      const board=Object.entries(users)
-        .filter(([name]) => name && name !== "Guest" && name !== ADMIN_NAME)
-        .map(([name,u])=>({name,total:Number(u.coins||0)+Number(u.vault||0)}))
-        .sort((a,b)=>b.total-a.total).slice(0,10);
+      const board=Object.entries(users).filter(([name]) => name && name !== "Guest" && name !== ADMIN_NAME).map(([name,u])=>({name,total:Number(u.coins||0)+Number(u.vault||0)})).sort((a,b)=>b.total-a.total).slice(0,10);
       const lb=document.getElementById("bankLeaderboard");
-      if (lb) lb.innerHTML=board.length
-        ? board.map((r,i)=>`<div class="lb-item ${session&&r.name===session.username?"me":""}"><span>${i+1}. ${escapeHtml(r.name)}</span><strong>${fmtNum(r.total)}</strong></div>`).join("")
-        : `<div style="font-size:0.76rem; color:var(--muted);">表示対象のプレイヤーがいません</div>`;
+      if (lb) lb.innerHTML=board.length ? board.map((r,i)=>`<div class="lb-item ${session&&r.name===session.username?"me":""}"><span>${i+1}. ${escapeHtml(r.name)}</span><strong>${fmtNum(r.total)}</strong></div>`).join("") : `<div style="font-size:0.76rem; color:var(--muted);">表示対象のプレイヤーがいません</div>`;
     }
     function renderBank() {
       document.getElementById("stage").innerHTML = `
@@ -1444,6 +1520,116 @@
           <div class="box"><h3>資産ランキング</h3><div id="bankLeaderboard"></div></div>
         </div>`;
       updateBankDynamic();
+    }
+
+    /* 6. CHAT (Global + DM + Timeout + Delete + Pin) */
+    function switchChatMode(mode) {
+      chatMode = mode;
+      if (mode === "dm" && !chatDmTarget) {
+        const others = Object.keys(loadUsers()).filter(k => k && k !== "Guest" && k !== session?.username);
+        chatDmTarget = others[0] || "";
+      }
+      renderChat();
+      fetchChatData();
+    }
+    function setChatDmTarget(name) {
+      chatDmTarget = name;
+      fetchChatData();
+    }
+    function renderChat() {
+      const others = Object.keys(loadUsers()).filter(k => k && k !== "Guest" && k !== session?.username);
+      if (chatMode === "dm" && !chatDmTarget && others.length) chatDmTarget = others[0];
+      const toRemain = Math.max(0, Math.ceil((chatTimeoutUntil - Date.now()) / 1000));
+      document.getElementById("stage").innerHTML = `
+        <div class="card-head"><h2 class="card-title serif">チャット</h2><span class="card-note">${chatMode === "global" ? "全体ルーム" : "個人DM"}</span></div>
+        <div class="chat-tabs">
+          <button class="btn ${chatMode === "global" ? "btn-brass" : ""}" onclick="switchChatMode('global')">全体チャット</button>
+          <button class="btn ${chatMode === "dm" ? "btn-brass" : ""}" onclick="switchChatMode('dm')">個人チャット (DM)</button>
+          ${chatMode === "dm" ? `<select class="input" style="width:auto; min-width:160px; margin:0;" onchange="setChatDmTarget(this.value)">${others.length ? others.map(n => `<option value="${escapeHtml(n)}" ${n === chatDmTarget ? "selected" : ""}>${escapeHtml(n)}</option>`).join("") : `<option value="">相手なし</option>`}</select>` : ""}
+        </div>
+        ${chatMode === "global" && chatPinText ? `<div class="chat-pin">📌 ${escapeHtml(chatPinText)}</div>` : ""}
+        <div class="chat-log" id="chatLogBox"></div>
+        <form class="chat-form" onsubmit="event.preventDefault(); sendChatMessage();">
+          <input type="text" id="chatInput" maxlength="140" placeholder="${toRemain > 0 ? `タイムアウト中（残り ${toRemain}秒）` : (chatMode === "dm" && !chatDmTarget ? "送信相手がいません" : "メッセージを入力（最大140文字）")}" oninput="document.getElementById('chatCount').textContent=this.value.length+'/140';" ${toRemain > 0 ? "disabled" : ""} />
+          <button type="submit" class="btn btn-brass" ${toRemain > 0 ? "disabled" : ""}>送信</button>
+        </form>
+        <div class="chat-foot">
+          <span id="chatStatusNote">${toRemain > 0 ? `現在タイムアウト中です（残り ${toRemain}秒）` : "連投制限: 1.5秒間隔"}</span>
+          <span id="chatCount">0/140</span>
+        </div>`;
+      renderChatLog();
+      fetchChatData();
+    }
+    function renderChatLog() {
+      const box = document.getElementById("chatLogBox"); if (!box) return;
+      if (!chatMessages.length) {
+        box.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:40px;">まだメッセージはありません</div>`;
+        return;
+      }
+      box.innerHTML = chatMessages.map(m => {
+        const isMe = m.from === session?.username;
+        const isMsgAdmin = m.from === ADMIN_NAME;
+        const canDel = isMe || isAdmin();
+        const canTo = isAdmin() && !isMsgAdmin;
+        const t = m.at ? new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        return `
+          <div class="chat-msg ${isMe ? "me" : ""} ${isMsgAdmin ? "admin" : ""}">
+            <div class="chat-meta">
+              <span><strong class="${isMsgAdmin ? "admin-name" : ""}">${escapeHtml(m.from || "?")}</strong>${isMsgAdmin ? " · ADMIN" : ""} · ${t}</span>
+              <span style="display:flex; gap:4px;">
+                ${canTo ? `<button type="button" class="btn btn-xs" onclick="setChatTimeout('${escapeHtml(m.from)}', 300)">TO5分</button>` : ""}
+                ${canDel ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteChatMessage('${escapeHtml(m.id)}')">削除</button>` : ""}
+              </span>
+            </div>
+            <div class="chat-text">${escapeHtml(m.text || "")}</div>
+          </div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendChatMessage() {
+      if (!session) return;
+      const now = Date.now();
+      const note = document.getElementById("chatStatusNote");
+      if (chatTimeoutUntil > now) {
+        if (note) note.textContent = `タイムアウト中です（残り ${Math.ceil((chatTimeoutUntil - now) / 1000)}秒）`;
+        return;
+      }
+      const inp = document.getElementById("chatInput"); if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      if (chatMode === "dm" && !chatDmTarget) return;
+      if (now - chatLastSentAt < 1500) {
+        if (note) note.textContent = "連投制限中です。少し待ってください。";
+        return;
+      }
+      if (text === chatLastSentText && now - chatLastSentAt < 10000) {
+        if (note) note.textContent = "同じ文章の連続送信はできません。";
+        return;
+      }
+      chatLastSentAt = now; chatLastSentText = text;
+      inp.value = "";
+      const cnt = document.getElementById("chatCount"); if (cnt) cnt.textContent = "0/140";
+      const path = chatMode === "global"
+        ? `${DB_URL}/chat_global.json`
+        : `${DB_URL}/chat_dm/${dmPairKey(session.username, chatDmTarget)}.json`;
+      try {
+        await fetch(path, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ from: session.username, text, at: now })
+        });
+        await fetchChatData();
+      } catch (_) {}
+    }
+    async function deleteChatMessage(msgId) {
+      if (!session || !msgId) return;
+      const path = chatMode === "global"
+        ? `${DB_URL}/chat_global/${encodeURIComponent(msgId)}.json`
+        : `${DB_URL}/chat_dm/${dmPairKey(session.username, chatDmTarget)}/${encodeURIComponent(msgId)}.json`;
+      try {
+        await fetch(path, { method: "DELETE" });
+        chatMessages = chatMessages.filter(m => m.id !== msgId);
+        renderChatLog();
+      } catch (_) {}
     }
 
     syncHud();
