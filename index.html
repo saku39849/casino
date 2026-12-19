@@ -471,6 +471,12 @@
         <button class="btn btn-danger" id="drawerLogoutBtn" style="width:100%; margin-top:8px; display:none;" onclick="logoutAccount()">ログアウト</button>
       </div>
 
+      <div class="box" id="drawerRenameBox" style="display:none;">
+        <h3>ユーザー名変更</h3>
+        <input type="text" id="renameInput" class="input" placeholder="新しい名前（2〜24文字）" maxlength="24" />
+        <button type="button" class="btn btn-brass" id="renameSubmitBtn" style="width:100%;" onclick="changeUsername()">名前を変更（過去データも移行）</button>
+      </div>
+
       <div class="box" id="drawerAdminQuick" style="display:none;">
         <h3>ワンタップ配布（個人 / 全員）</h3>
         <select id="drawerTargetSelect" class="input"></select>
@@ -817,6 +823,8 @@
       document.getElementById("drawerUserName").textContent = loggedIn ? session.username : "未ログイン";
       document.getElementById("hudRoleBadge").textContent = loggedIn ? (session.role === "ADMIN" ? "· ADMIN" : "· MEMBER") : "";
       document.getElementById("drawerLogoutBtn").style.display = loggedIn ? "block" : "none";
+      const rBox = document.getElementById("drawerRenameBox");
+      if (rBox) rBox.style.display = loggedIn && session.username !== ADMIN_NAME ? "block" : "none";
       document.getElementById("drawerAdminQuick").style.display = isAdmin() ? "block" : "none";
       const dot = document.getElementById("chatUnreadDot");
       if (dot) dot.style.display = chatHasUnread && currentGame !== "chat" ? "inline-block" : "none";
@@ -873,6 +881,149 @@
       sessionLoginAt = Date.now();
       isAdminAuth = session.role === "ADMIN"; localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       closeAuthModal(); syncHud(); renderCurrentGame();
+    }
+
+    async function changeUsername() {
+      if (!session) return;
+      const oldName = session.username;
+
+      // 管理者は変更不可
+      if (oldName === ADMIN_NAME || isAdmin()) {
+        alert("管理者アカウントの名前は変更できません。");
+        return;
+      }
+
+      const inp = document.getElementById("renameInput");
+      const btn = document.getElementById("renameSubmitBtn");
+      const newName = (inp?.value || "").trim();
+      if (newName.length < 2 || newName.length > 24 || newName.toLowerCase() === "guest" || newName === ADMIN_NAME) {
+        alert("2〜24文字の有効な名前を入力してください（Guest / saku は不可）。");
+        return;
+      }
+      if (newName === oldName) {
+        alert("現在の名前と同じです。");
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = "移行中..."; }
+
+      let remoteCheck = null;
+      try {
+        const res = await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, { cache: "no-store" });
+        remoteCheck = await res.json();
+      } catch (_) {}
+
+      const users = loadUsers();
+      if ((remoteCheck && !remoteCheck.deleted) || users[newName]) {
+        alert("その名前はすでに使われています。別の名前を入力してください。");
+        if (btn) { btn.disabled = false; btn.textContent = "名前を変更（過去データも移行）"; }
+        return;
+      }
+
+      const now = Date.now();
+      const currentData = users[oldName] || { coins: INITIAL_MEMBER_COINS, vault: 0 };
+      const migratedData = {
+        ...currentData,
+        username: newName,
+        lastLoginAt: now,
+        updatedAt: now
+      };
+
+      try {
+        // 1. ユーザー本体を新名前へ移行・旧名前削除
+        await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(migratedData)
+        });
+        await fetch(`${DB_URL}/users/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
+        await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
+
+        // 2. タイムアウト状態の引き継ぎ（名前変更でのTO回避防止）
+        const toRes = await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(oldName)}.json`, { cache: "no-store" });
+        const toVal = await toRes.json();
+        if (toVal && Number(toVal) > now) {
+          await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(newName)}.json`, { method: "PUT", body: String(toVal) });
+          await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
+        }
+
+        // 3. 全体チャットの過去ログ書き換え
+        const gRes = await fetch(`${DB_URL}/chat_global.json`, { cache: "no-store" });
+        const gObj = await gRes.json();
+        if (gObj && typeof gObj === "object") {
+          const updates = {};
+          for (const [id, msg] of Object.entries(gObj)) {
+            if (msg && msg.from === oldName) updates[`${id}/from`] = newName;
+          }
+          if (Object.keys(updates).length) {
+            await fetch(`${DB_URL}/chat_global.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(updates)
+            });
+          }
+        }
+
+        // 4. 個人DMの過去ログ・ルームキー書き換え
+        const dmRes = await fetch(`${DB_URL}/chat_dm.json`, { cache: "no-store" });
+        const dmObj = await dmRes.json();
+        if (dmObj && typeof dmObj === "object") {
+          const encOld = encodeURIComponent(oldName);
+          for (const [pairKey, room] of Object.entries(dmObj)) {
+            const parts = pairKey.split("__");
+            if (parts.length !== 2) continue;
+            if (parts[0] === encOld || parts[1] === encOld) {
+              const other = decodeURIComponent(parts[0] === encOld ? parts[1] : parts[0]);
+              const newPairKey = dmPairKey(newName, other);
+              const newRoom = {};
+              for (const [mid, m] of Object.entries(room || {})) {
+                newRoom[mid] = m && m.from === oldName ? { ...m, from: newName } : m;
+              }
+              await fetch(`${DB_URL}/chat_dm/${newPairKey}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newRoom)
+              });
+              if (newPairKey !== pairKey) {
+                await fetch(`${DB_URL}/chat_dm/${pairKey}.json`, { method: "DELETE" });
+              }
+            }
+          }
+        }
+
+        // 5. 過去ジャックポット履歴の書き換え
+        const jpRes = await fetch(`${DB_URL}/live_jackpots.json`, { cache: "no-store" });
+        const jpObj = await jpRes.json();
+        if (jpObj && typeof jpObj === "object") {
+          const jpUpdates = {};
+          for (const [id, ev] of Object.entries(jpObj)) {
+            if (ev && ev.winner === oldName) jpUpdates[`${id}/winner`] = newName;
+          }
+          if (Object.keys(jpUpdates).length) {
+            await fetch(`${DB_URL}/live_jackpots.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(jpUpdates)
+            });
+          }
+        }
+      } catch (_) {}
+
+      delete users[oldName];
+      users[newName] = migratedData;
+      saveLocalUsers(users);
+
+      session = { ...session, username: newName };
+      sessionLoginAt = now;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+      if (chatDmTarget === oldName) chatDmTarget = newName;
+      if (inp) inp.value = "";
+      if (btn) { btn.disabled = false; btn.textContent = "名前を変更（過去データも移行）"; }
+      pushAudit(`名前変更(全データ移行): ${oldName} → ${newName}`);
+      syncHud();
+      renderCurrentGame();
+      alert(`名前と過去データを「${newName}」に変更しました。次回からはこの名前でログインしてください。`);
     }
 
     function logoutAccount(reason = "") {
