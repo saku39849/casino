@@ -228,54 +228,79 @@
     .num-cell.has-bet { outline: 2px solid var(--gold-bright); }
     .chip-tag { margin-top: 2px; padding: 0 4px; border-radius: 999px; background: var(--gold-bright); color: #090d1a; font-size: 0.56rem; font-weight: 900; }
 
-    /* 3D 筐体スロット（単体テスト合体版） */
-    .slot-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 660px; margin: 0 auto; }
+    /* 3D 筐体スロット高クオリティ版 */
+    .slot-wrap {
+      position: relative; max-width: 660px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
     .slot-cabinet {
-      flex: 1; padding: 14px; border-radius: 24px;
-      background: linear-gradient(180deg, #331f6b, #121a36 55%, #070a14);
+      position: relative; flex: 1; padding: 15px 16px 16px; border-radius: 28px;
+      background: linear-gradient(180deg, #3b237a 0%, #172042 28%, #0b1124 78%, #04060e 100%);
       border: 3px solid #f3cf76;
-      box-shadow: 0 22px 50px rgba(0,0,0,0.75);
+      box-shadow: 0 26px 60px rgba(0,0,0,0.85), inset 0 2px 10px rgba(255,255,255,0.32);
     }
+    .slot-cabinet::before,
+    .slot-cabinet::after {
+      content: ""; position: absolute; top: 70px; bottom: 76px; width: 10px; border-radius: 999px;
+      background: linear-gradient(180deg, #fff6d6, #c5922b, #fff3c4, #5c3b08, #fff3c4);
+    }
+    .slot-cabinet::before { left: 4px; }
+    .slot-cabinet::after { right: 4px; }
     .slot-sign {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; border-radius: 14px; margin-bottom: 10px;
-      background: #4a0e29; border: 2px solid #ffd875; font-weight: 900;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 12px; margin-bottom: 10px; border-radius: 16px;
+      background: linear-gradient(90deg, #2b0918, #5c1130 50%, #2b0918);
+      border: 2px solid #ffd875; font-weight: 900;
     }
-    .slot-lamp { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: #064e3b; color: #a7f3d0; border: 1px solid #34d399; }
-    .slot-lamp.hit { background: #9f1239; color: #fff; border-color: #fda4af; }
+    .slot-sign-title { color: #fff5cc; letter-spacing: 0.12em; font-size: 0.92rem; text-shadow: 0 0 12px rgba(255,216,117,0.8); }
+    .slot-lamp { font-size: 0.68rem; padding: 3px 9px; border-radius: 999px; background: rgba(16,185,129,0.22); border: 1px solid #34d399; color: #a7f3d0; }
+    .slot-lamp.hit { background: rgba(244,63,94,0.4); border-color: #fda4af; color: #fff; animation: slotPulse 0.35s infinite alternate; }
+    @keyframes slotPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
     .slot-bulbs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; justify-items: center; margin-bottom: 10px; }
-    .slot-bulb { width: 9px; height: 9px; border-radius: 50%; background: #ffe082; }
-    .slot-bulb:nth-child(2n) { background: #22d3ee; }
-    .slot-bulb:nth-child(3n) { background: #fb7185; }
-    .slot-bezel { padding: 10px; border-radius: 16px; background: #04060e; border: 2px solid #e6b84c; }
-    .slot-reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .slot-drum { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #111933; }
-    .slot-cell {
-      height: 66px; border-radius: 10px; background: #090e1f;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 1.05rem;
+    .slot-bulb { width: 9px; height: 9px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 9px #e6b84c; animation: bulbWave 1s infinite alternate; }
+    .slot-bulb:nth-child(3n+2) { background: #22d3ee; box-shadow: 0 0 9px #22d3ee; animation-delay: 0.25s; }
+    .slot-bulb:nth-child(3n) { background: #fb7185; box-shadow: 0 0 9px #fb7185; animation-delay: 0.5s; }
+    @keyframes bulbWave { from { opacity: 0.28; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+    .slot-bezel {
+      position: relative; padding: 10px; border-radius: 20px;
+      background: linear-gradient(180deg, #03040a, #0e152e 50%, #03040a);
+      border: 2.5px solid rgba(255,224,130,0.82);
+      box-shadow: inset 0 18px 30px rgba(0,0,0,0.95), inset 0 -18px 30px rgba(0,0,0,0.95);
+      overflow: hidden;
     }
-    .slot-cell.mid { border: 2px solid #ffe082; background: #1e294d; }
+    .slot-bezel::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%);
+    }
+    .slot-reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .slot-drum { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; background: linear-gradient(180deg, #070a14, #17213d 50%, #070a14); border: 1px solid rgba(255,255,255,0.12); }
+    .slot-cell { height: 68px; border-radius: 11px; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; }
+    .slot-cell.mid { background: radial-gradient(circle, rgba(255,224,130,0.28), rgba(230,184,76,0.05)); border: 1.5px solid #ffe082; box-shadow: inset 0 0 14px rgba(255,224,130,0.35); }
+    .slot-cell.spinning svg { animation: drumBlur 0.11s linear infinite; filter: blur(0.5px) drop-shadow(0 6px 10px rgba(0,0,0,0.85)); }
+    @keyframes drumBlur { 0% { transform: translateY(-6px) scaleY(1.12); } 100% { transform: translateY(6px) scaleY(0.88); } }
+    .slot-cell svg { width: 46px; height: 46px; filter: drop-shadow(0 7px 10px rgba(0,0,0,0.8)); }
     .slot-stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .slot-stop {
-      padding: 9px; border-radius: 999px; border: 2px solid #fda4af;
-      background: #be123c; color: #fff; font-weight: 900; cursor: pointer;
+      padding: 9px 6px; border-radius: 999px; border: 2px solid #fda4af;
+      background: linear-gradient(180deg, #fb7185, #9f1239); color: #fff; font-weight: 900; font-size: 0.74rem;
+      cursor: pointer; box-shadow: 0 5px 0 #4c0519, 0 8px 16px rgba(0,0,0,0.5);
     }
+    .slot-stop:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #4c0519; }
     .slot-stop:disabled { opacity: 0.35; cursor: not-allowed; }
-    .slot-paytable { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; font-size: 0.68rem; text-align: center; }
+    .slot-paytable { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; font-size: 0.68rem; text-align: center; }
     .slot-paytable div { padding: 6px; border-radius: 9px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
     .slot-paytable strong { color: var(--gold-bright); display: block; }
     .slot-tray {
-      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
-      background: #070a14; border: 1px solid rgba(230,184,76,0.45);
-      display: flex; justify-content: space-between; font-size: 0.75rem; color: #fff3c4; font-weight: 800;
+      margin-top: 12px; padding: 8px 12px; border-radius: 0 0 18px 18px;
+      background: linear-gradient(180deg, #1b2238, #090c16); border: 1.5px solid rgba(230,184,76,0.45);
+      display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--gold-bright); font-weight: 800;
     }
     .slot-lever { width: 34px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
     @media (max-width: 560px) { .slot-lever { display: none; } }
-    .slot-arm { width: 8px; height: 74px; border-radius: 999px; background: #e2e8f0; transform-origin: bottom center; transition: transform 0.2s; position: relative; }
-    .slot-arm.pulled { transform: rotate(40deg); }
-    .slot-knob { position: absolute; top: -14px; left: -10px; width: 28px; height: 28px; border-radius: 50%; background: #e11d48; }
-    .slot-base { width: 24px; height: 48px; border-radius: 8px; background: #64748b; margin-top: -8px; }
+    .slot-arm { width: 8px; height: 78px; border-radius: 999px; background: linear-gradient(90deg, #94a3b8, #fff, #475569); transform-origin: bottom center; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1); position: relative; }
+    .slot-arm.pulled { transform: rotate(42deg); }
+    .slot-knob { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fda4af, #e11d48 65%, #4c0519); box-shadow: 0 4px 12px rgba(244,63,94,0.7); }
+    .slot-base { width: 24px; height: 52px; margin-top: -10px; border-radius: 8px; background: linear-gradient(90deg, #475569, #cbd5e1, #334155); }
 
     /* BJ & GOLD RUSH & BANK */
     .bj-table {
@@ -296,17 +321,30 @@
     .playing-card.red { color: #e11d48; }
     .playing-card.back { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 6px, #0f172a 6px, #0f172a 12px); border-color: var(--gold); color: var(--gold-bright); align-items: center; justify-content: center; }
 
+    .vault-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 9px; border: 1px solid var(--line); }
+    .vault-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold-bright), var(--pink)); transition: width 0.1s linear; }
     .vault-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 9px; }
     .v-metric { padding: 8px; border-radius: 10px; background: rgba(5,8,18,0.88); border: 1px solid var(--line); }
     .v-label { font-size: 0.6rem; color: var(--sub); font-weight: 800; }
     .v-val { font-size: 0.95rem; font-weight: 900; color: var(--gold-bright); }
     .vault-arena { position: relative; height: 260px; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(230,184,76,0.12), #040712 75%); border: 1.5px solid rgba(230,184,76,0.45); overflow: hidden; }
+    .vault-arena.fever { border-color: #fb7185; box-shadow: 0 0 28px rgba(244,63,94,0.45), inset 0 0 36px rgba(230,184,76,0.22); }
     .vault-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(4,7,16,0.78); z-index: 5; }
     .v-node {
       position: absolute; width: 64px; height: 64px; border-radius: 18px; border: 1.5px solid var(--gold-bright);
       background: radial-gradient(circle at 30% 20%, #3a4f92, #0d1328); color: #fff; cursor: pointer;
       font-size: 0.64rem; font-weight: 900; transform: translate(-50%, -50%); box-shadow: 0 8px 20px rgba(0,0,0,0.65);
     }
+    .v-node.gold { border-color: #fde047; background: radial-gradient(circle at 30% 20%, #fef08a, #ca8a04 68%, #422006); color: #090d1a; }
+    .v-node.ruby { border-color: #fda4af; background: radial-gradient(circle at 30% 20%, #fb7185, #be123c 70%, #4c0519); }
+    .v-node.dia  { border-color: #a5f3fc; background: radial-gradient(circle at 30% 20%, #67e8f9, #0284c7 70%, #082f49); }
+    .v-node.bomb { border-color: #f87171; background: radial-gradient(circle at 30% 20%, #475569, #1e293b 65%, #090d16); color: #fca5a5; }
+    .v-pop {
+      position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 0.78rem;
+      color: var(--gold-bright); text-shadow: 0 2px 8px rgba(0,0,0,0.9); pointer-events: none;
+      animation: popRise 0.65s ease-out forwards; z-index: 6;
+    }
+    @keyframes popRise { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1.18); } }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -944,16 +982,28 @@
       renderBlackjack();
     }
 
-    /* 3. SLOTS（3D筐体＋STOP 1〜3＋レバー合体版） */
+    /* 3. SLOTS（立体SVG + 筐体 + STOP 1〜3 + レバー + JP） */
     const SLOT_SYMBOLS = {
-      CROWN: { m: 25, label: "王冠", color: "#fde047" },
-      SEVEN: { m: 16, label: "7", color: "#fb7185" },
-      DIA:   { m: 10, label: "ダイヤ", color: "#38bdf8" },
-      BAR:   { m: 2,  label: "BAR", color: "#e2e8f0" }
+      CROWN: {
+        m: 25,
+        svg: `<svg viewBox="0 0 44 44"><defs><linearGradient id="slotCrownGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe6"/><stop offset="55%" stop-color="#e6b84c"/><stop offset="100%" stop-color="#6b4407"/></linearGradient></defs><path d="M5 32L9 13l8.5 7.5L22 9l4.5 11.5L35 13l4 19H5z" fill="url(#slotCrownGrad)" stroke="#fff3c4" stroke-width="1.2"/><circle cx="22" cy="25" r="2.6" fill="#f43f5e"/><circle cx="13" cy="26" r="2" fill="#22d3ee"/><circle cx="31" cy="26" r="2" fill="#22d3ee"/></svg>`
+      },
+      SEVEN: {
+        m: 16,
+        svg: `<svg viewBox="0 0 44 44"><defs><linearGradient id="slotSevenGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe4e6"/><stop offset="40%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs><path d="M8 8h28v6.5L21.5 36h-7.8L26.2 14.5H8V8z" fill="url(#slotSevenGrad)" stroke="#fecdd3" stroke-width="1"/></svg>`
+      },
+      DIA: {
+        m: 10,
+        svg: `<svg viewBox="0 0 44 44"><defs><linearGradient id="slotDiaTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient><linearGradient id="slotDiaBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><polygon points="13,7 31,7 39,16.5 22,38 5,16.5" fill="url(#slotDiaBot)" stroke="#e0f2fe" stroke-width="1.1"/><polygon points="13,7 22,16.5 5,16.5" fill="url(#slotDiaTop)" opacity="0.9"/><polygon points="31,7 39,16.5 22,16.5" fill="#0284c7" opacity="0.75"/><polygon points="13,7 31,7 22,16.5" fill="#ffffff" opacity="0.95"/></svg>`
+      },
+      BAR: {
+        m: 2,
+        svg: `<svg viewBox="0 0 44 44"><defs><linearGradient id="slotBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect x="4" y="13" width="36" height="18" rx="5" fill="url(#slotBarGrad)" stroke="#f3cf76" stroke-width="1.6"/><text x="22" y="26" text-anchor="middle" fill="#fff3c4" font-size="11.5" font-weight="900">BAR</text></svg>`
+      }
     };
     const SLOT_STRIP = ["CROWN", "SEVEN", "DIA", "BAR", "BAR", "DIA", "SEVEN"];
     let slotIdx = [0, 1, 2], slotSpinning = false, slotStopped = [true, true, true], slotTargets = [0, 1, 2];
-    let slotTimer = null, slotLastHit = false, slotLeverPulled = false, slotMsg = "スピンまたはレバーで開始";
+    let slotTimer = null, slotLastHit = false, slotLeverPulled = false, slotMsg = "スピンまたは右レバーで始動";
 
     function renderSlots() {
       const grid = slotIdx.map((pos) => [
@@ -961,18 +1011,16 @@
         SLOT_STRIP[pos],
         SLOT_STRIP[(pos + 1) % SLOT_STRIP.length]
       ]);
-
       document.getElementById("stage").innerHTML = `
         <div class="panel-head">
           <h2 class="panel-title"><span class="title-accent"></span>ロイヤル・スロット筐体</h2>
-          <span style="font-size:0.72rem; color:var(--gold-bright); font-weight:800;">5ライン · 個別ストップ対応</span>
+          <span style="font-size:0.72rem; color:var(--gold-bright); font-weight:800;">5ライン · 個別ストップ＆JP</span>
         </div>
         <div class="marquee-box" id="marquee">${slotMsg}</div>
-
         <div class="slot-wrap">
           <div class="slot-cabinet">
             <div class="slot-sign">
-              <span>S9 ROYAL 777</span>
+              <span class="slot-sign-title">S9 ROYAL 777</span>
               <span class="slot-lamp ${slotLastHit ? "hit" : ""}">${slotLastHit ? "BIG HIT!" : "READY"}</span>
             </div>
             <div class="slot-bulbs">${Array.from({ length: 12 }, () => `<span class="slot-bulb"></span>`).join("")}</div>
@@ -980,10 +1028,11 @@
               <div class="slot-reels">
                 ${[0, 1, 2].map((c) => `
                   <div class="slot-drum">
-                    ${[0, 1, 2].map((r) => {
-                      const sym = SLOT_SYMBOLS[grid[c][r]];
-                      return `<div class="slot-cell ${r === 1 ? "mid" : ""}" style="color:${sym.color}">${sym.label}</div>`;
-                    }).join("")}
+                    ${[0, 1, 2].map((r) => `
+                      <div class="slot-cell ${r === 1 ? "mid" : ""} ${slotSpinning && !slotStopped[c] ? "spinning" : ""}">
+                        ${SLOT_SYMBOLS[grid[c][r]].svg}
+                      </div>
+                    `).join("")}
                   </div>
                 `).join("")}
               </div>
@@ -1006,54 +1055,40 @@
               <span>JPプール: ${fmtNum(jpPool)}</span>
             </div>
           </div>
-
           <div class="slot-lever" title="レバーを引いてスピン" onclick="pullSlotLever()">
             <div class="slot-arm ${slotLeverPulled ? "pulled" : ""}"><div class="slot-knob"></div></div>
             <div class="slot-base"></div>
           </div>
         </div>
-
         ${betDock(`<button class="btn btn-gold" style="width:100%; padding:11px;" onclick="spinSlots()" ${slotSpinning ? "disabled" : ""}>スピン（${fmtNum(bet)}）</button>`)}`;
     }
 
     function pullSlotLever() {
       if (slotSpinning) return;
-      slotLeverPulled = true;
-      renderSlots();
+      slotLeverPulled = true; renderSlots();
       setTimeout(() => { slotLeverPulled = false; spinSlots(); }, 180);
     }
-
     function stopSlotReel(c) {
       if (!slotSpinning || slotStopped[c]) return;
-      slotStopped[c] = true;
-      slotIdx[c] = slotTargets[c];
+      slotStopped[c] = true; slotIdx[c] = slotTargets[c];
       tone(580 + c * 150, 0.08, "triangle");
-      if (slotStopped.every(Boolean)) finishSlots();
-      else renderSlots();
+      if (slotStopped.every(Boolean)) finishSlots(); else renderSlots();
     }
-
     function spinSlots() {
       if (slotSpinning || !canBet(bet)) return;
       addDeltaCoins(-bet, false);
       jpPool = Math.min(MAX_CAP, jpPool + Math.floor(bet * 0.02));
       localStorage.setItem(JP_POOL_KEY, String(jpPool));
-      slotSpinning = true;
-      slotLastHit = false;
-      slotStopped = [false, false, false];
+      slotSpinning = true; slotLastHit = false; slotStopped = [false, false, false];
       slotTargets = [0, 1, 2].map(() => Math.floor(Math.random() * SLOT_STRIP.length));
       slotMsg = "リール回転中！STOP 1〜3 で狙い撃ち";
-
       clearInterval(slotTimer);
       slotTimer = setInterval(() => {
         [0, 1, 2].forEach((c) => { if (!slotStopped[c]) slotIdx[c] = (slotIdx[c] + 1) % SLOT_STRIP.length; });
         renderSlots();
       }, 75);
-
-      [900, 1350, 1800].forEach((ms, c) => {
-        setTimeout(() => { if (slotSpinning && !slotStopped[c]) stopSlotReel(c); }, ms);
-      });
+      [900, 1350, 1800].forEach((ms, c) => setTimeout(() => { if (slotSpinning && !slotStopped[c]) stopSlotReel(c); }, ms));
     }
-
     function finishSlots() {
       clearInterval(slotTimer);
       const grid = slotIdx.map((pos) => [
@@ -1062,11 +1097,8 @@
         SLOT_STRIP[(pos + 1) % SLOT_STRIP.length]
       ]);
       const lines = [
-        [grid[0][0], grid[1][0], grid[2][0]],
-        [grid[0][1], grid[1][1], grid[2][1]],
-        [grid[0][2], grid[1][2], grid[2][2]],
-        [grid[0][0], grid[1][1], grid[2][2]],
-        [grid[0][2], grid[1][1], grid[2][0]]
+        [grid[0][0], grid[1][0], grid[2][0]], [grid[0][1], grid[1][1], grid[2][1]], [grid[0][2], grid[1][2], grid[2][2]],
+        [grid[0][0], grid[1][1], grid[2][2]], [grid[0][2], grid[1][1], grid[2][0]]
       ];
       let mult = 0;
       lines.forEach((l) => { if (l[0] === l[1] && l[1] === l[2]) mult += SLOT_SYMBOLS[l[0]].m; });
@@ -1086,35 +1118,71 @@
       renderSlots();
     }
 
-    /* 4. GOLD RUSH */
+    /* 4. GOLD RUSH（4種ノード・コンボ・フィーバー・ポップ演出） */
     let vaultActive = false, vaultCombo = 0, vaultScore = 0, vaultTimer = null, vaultSpawn = null, vaultLeft = 18;
     function renderVault() {
       document.getElementById("stage").innerHTML = `
-        <div class="panel-head"><h2 class="panel-title"><span class="title-accent"></span>ゴールドラッシュ</h2></div>
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="title-accent"></span>ゴールドラッシュ</h2>
+          <span style="font-size:0.72rem; color:var(--cyan); font-weight:800;">コンボ8以上でフィーバー</span>
+        </div>
+        <div class="vault-bar"><div class="vault-bar-fill" id="vBar" style="width:${(vaultLeft / 18) * 100}%"></div></div>
         <div class="vault-metrics">
           <div class="v-metric"><div class="v-label">残り時間</div><div class="v-val" id="vTime">${vaultLeft.toFixed(1)}秒</div></div>
           <div class="v-metric"><div class="v-label">コンボ</div><div class="v-val" id="vCombo">${vaultCombo}</div></div>
           <div class="v-metric"><div class="v-label">スコア</div><div class="v-val" id="vScore">${vaultScore}</div></div>
-          <div class="v-metric"><div class="v-label">獲得予定</div><div class="v-val" id="vEst">${fmtNum(vaultScore*(1+vaultCombo*0.05))}</div></div>
+          <div class="v-metric"><div class="v-label">獲得予定</div><div class="v-val" id="vEst">${fmtNum(vaultScore * (1 + vaultCombo * 0.06))}</div></div>
         </div>
-        <div class="vault-arena" id="vaultArena"><div class="vault-overlay" id="vaultOv"><button class="btn btn-gold" onclick="startGoldRush()">スタート</button></div></div>
+        <div class="vault-arena ${vaultCombo >= 8 ? "fever" : ""}" id="vaultArena">
+          <div class="vault-overlay" id="vaultOv"><button class="btn btn-gold" onclick="startGoldRush()">スタート</button></div>
+        </div>
         <div class="btn-row" style="margin-top:10px;"><button class="btn btn-emerald" onclick="endGoldRush()">受け取る</button></div>`;
     }
+    function spawnVaultPop(arena, left, top, text) {
+      const p = document.createElement("div");
+      p.className = "v-pop"; p.style.left = left; p.style.top = top; p.textContent = text;
+      arena.appendChild(p); setTimeout(() => p.remove(), 650);
+    }
     function startGoldRush() {
-      if (vaultActive) return; vaultActive = true; vaultCombo = 0; vaultScore = 0; vaultLeft = 18;
+      if (vaultActive) return;
+      vaultActive = true; vaultCombo = 0; vaultScore = 0; vaultLeft = 18;
       document.getElementById("vaultOv").style.display = "none";
-      vaultTimer = setInterval(() => { vaultLeft = Math.max(0, vaultLeft - 0.1); document.getElementById("vTime").textContent = `${vaultLeft.toFixed(1)}秒`; if (vaultLeft <= 0) endGoldRush(); }, 100);
+      vaultTimer = setInterval(() => {
+        vaultLeft = Math.max(0, vaultLeft - 0.1);
+        const t = document.getElementById("vTime"), bar = document.getElementById("vBar");
+        if (t) t.textContent = `${vaultLeft.toFixed(1)}秒`;
+        if (bar) bar.style.width = `${(vaultLeft / 18) * 100}%`;
+        if (vaultLeft <= 0) endGoldRush();
+      }, 100);
       vaultSpawn = setInterval(() => {
         const a = document.getElementById("vaultArena"); if (!a) return;
+        const roll = Math.random();
+        const kind = roll < 0.14 ? "bomb" : roll < 0.34 ? "ruby" : roll < 0.62 ? "dia" : "gold";
+        const cfg = {
+          gold: { label: "GOLD", pts: 120, cls: "gold", freq: 720 },
+          dia:  { label: "DIA",  pts: 240, cls: "dia",  freq: 880 },
+          ruby: { label: "RUBY", pts: 450, cls: "ruby", freq: 1040 },
+          bomb: { label: "BOMB", pts: -300, cls: "bomb", freq: 210 }
+        }[kind];
         const b = document.createElement("button");
-        b.className = "v-node"; b.style.left = `${15+Math.random()*70}%`; b.style.top = `${15+Math.random()*70}%`; b.textContent = "ダイヤ";
-        b.onclick = () => { b.remove(); vaultCombo++; vaultScore += 100; tone(700 + vaultCombo*20, 0.05); document.getElementById("vCombo").textContent = vaultCombo; document.getElementById("vScore").textContent = vaultScore; document.getElementById("vEst").textContent = fmtNum(vaultScore*(1+vaultCombo*0.05)); };
-        a.appendChild(b); setTimeout(() => b.remove(), 1100);
-      }, 500);
+        const left = `${14 + Math.random() * 72}%`, top = `${16 + Math.random() * 68}%`;
+        b.className = `v-node ${cfg.cls}`; b.style.left = left; b.style.top = top; b.textContent = cfg.label;
+        b.onclick = () => {
+          b.remove(); tone(cfg.freq, 0.06, kind === "bomb" ? "sawtooth" : "sine");
+          if (kind === "bomb") { vaultCombo = 0; vaultScore = Math.max(0, vaultScore + cfg.pts); spawnVaultPop(a, left, top, "-300"); }
+          else { vaultCombo++; vaultScore += cfg.pts * (vaultCombo >= 8 ? 1.5 : 1); spawnVaultPop(a, left, top, `+${cfg.pts}`); }
+          a.classList.toggle("fever", vaultCombo >= 8);
+          document.getElementById("vCombo").textContent = vaultCombo;
+          document.getElementById("vScore").textContent = Math.floor(vaultScore);
+          document.getElementById("vEst").textContent = fmtNum(vaultScore * (1 + vaultCombo * 0.06));
+        };
+        a.appendChild(b); setTimeout(() => b.remove(), 1150);
+      }, 430);
     }
     function endGoldRush() {
-      if (!vaultActive) return; vaultActive = false; clearInterval(vaultTimer); clearInterval(vaultSpawn);
-      const payout = Math.floor(vaultScore * (1 + vaultCombo * 0.05));
+      if (!vaultActive) return;
+      vaultActive = false; clearInterval(vaultTimer); clearInterval(vaultSpawn);
+      const payout = Math.floor(vaultScore * (1 + vaultCombo * 0.06));
       if (payout > 0) addDeltaCoins(payout, true);
       renderVault();
     }
