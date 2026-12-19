@@ -488,6 +488,17 @@
           <button class="btn" style="width:100%; margin-top:8px;" onclick="loadUsersOnceForAdmin()">Firebase から取得</button>
         </div>
         <div class="box" style="margin-bottom:10px;">
+          <h3>ジャックポットプール設定</h3>
+          <div class="preset-row">
+            <button class="chip" onclick="setAdminJpInput(1000000)">100万</button>
+            <button class="chip" onclick="setAdminJpInput(100000000)">1億</button>
+            <button class="chip" onclick="setAdminJpInput(10000000000)">100億</button>
+            <button class="chip" onclick="setAdminJpInput(1000000000000)">1兆</button>
+          </div>
+          <input type="number" id="adminJpInput" class="input" value="1000000" min="0" step="any" />
+          <button class="btn btn-brass" style="width:100%;" onclick="applyAdminJackpot()">ジャックポットを反映</button>
+        </div>
+        <div class="box" style="margin-bottom:10px;">
           <h3>残高操作・配布・強制ログアウト削除</h3>
           <select id="modalTargetSelect" class="input"></select>
           <div class="preset-row">
@@ -799,16 +810,14 @@
       syncHud(); renderAuthGate(reason);
     }
 
-    /* リアルタイム同期（入室後のイベントのみ表示） */
     async function pollRealtimeSync() {
       try {
-        // 1. ジャックポット共有プール＆リアルタイム当選通知
         const [jpRes, jwRes] = await Promise.all([
           fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }),
           fetch(`${DB_URL}/live_jackpots.json?orderBy="$key"&limitToLast=3`, { cache: "no-store" })
         ]);
         const jpVal = await jpRes.json();
-        if (typeof jpVal === "number" && jpVal > 0) {
+        if (typeof jpVal === "number" && jpVal >= 0) {
           jpPool = clampInf(jpVal);
           localStorage.setItem(JP_POOL_KEY, String(jpPool));
           document.getElementById("jpPoolDisplay").textContent = fmtNum(jpPool);
@@ -828,7 +837,6 @@
         if (!session) return;
         const me = session.username;
 
-        // 2. 強制ログアウト / 削除チェック
         const [flRes, uRes] = await Promise.all([
           fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(me)}.json`, { cache: "no-store" }),
           fetch(`${DB_URL}/users/${encodeURIComponent(me)}.json`, { cache: "no-store" })
@@ -853,7 +861,6 @@
           if (currentGame === "bank") updateBankDynamic();
         }
 
-        // 3. 配布＋セリフ受信（個人は本人とsakuのみ、全員は全プレイヤー）
         const gRes = await fetch(`${DB_URL}/live_gifts.json?orderBy="$key"&limitToLast=5`, { cache: "no-store" });
         const gObj = await gRes.json();
         if (gObj && typeof gObj === "object") {
@@ -877,12 +884,25 @@
       document.getElementById("adminAuthStep").style.display = isAdmin() ? "none" : "block";
       document.getElementById("adminFullPanel").style.display = isAdmin() ? "block" : "none";
       document.getElementById("payoutScaleInput").value = econ.payoutScale;
+      document.getElementById("adminJpInput").value = jpPool;
       if (isAdmin()) { loadUsersOnceForAdmin(); const el = document.getElementById("adminAuditLogList"); if (el) el.innerHTML = auditLogs.map(x => `<div>${x}</div>`).join(""); }
     }
     function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
     function verifyAdminLogin() {
       if (document.getElementById("adminNameInput").value.trim() !== ADMIN_NAME || document.getElementById("adminPassInput").value !== ADMIN_PASS) { alert("認証に失敗しました。"); return; }
       isAdminAuth = true; session = { username: ADMIN_NAME, role: "ADMIN" }; localStorage.setItem(SESSION_KEY, JSON.stringify(session)); openAdminModal(); syncHud();
+    }
+
+    function setAdminJpInput(v) { document.getElementById("adminJpInput").value = v; }
+    async function applyAdminJackpot() {
+      if (!isAdmin()) return;
+      const nextJp = clampInf(document.getElementById("adminJpInput").value);
+      jpPool = nextJp;
+      localStorage.setItem(JP_POOL_KEY, String(jpPool));
+      try { await fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(jpPool) }); } catch (_) {}
+      pushAudit(`JP変更 → ${fmtNum(jpPool)}`);
+      syncHud();
+      if (currentGame === "slots") renderSlots();
     }
 
     function setQuickGrant(v) { document.getElementById("drawerGrantInput").value = v; }
@@ -1160,7 +1180,7 @@
       renderBlackjack();
     }
 
-    /* 3. SLOTS — 厳密なライン判定＆JPリセット＆全画面通知 */
+    /* 3. SLOTS */
     const SLOT_SYMBOLS = {
       CROWN: { m: 25, svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 23L7 10l6.5 5.5L16 8l2.5 7.5L25 10l3 13H4z"/><line x1="5" y1="26" x2="27" y2="26"/></svg>` },
       SEVEN: { m: 16, svg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h18L13 26"/></svg>` },
@@ -1367,7 +1387,7 @@
       renderVault();
     }
 
-    /* 5. BANK — ワンタップ入出金＆saku非表示 */
+    /* 5. BANK */
     function bankTransfer(mode, explicitAmt = null) {
       const raw = explicitAmt !== null ? explicitAmt : Number(document.getElementById("vaultMoveInput")?.value || 0);
       const a = Math.floor(raw); if (a < 1) return;
@@ -1421,7 +1441,7 @@
             </div>
             <button class="btn" id="dailyBonusBtn" style="width:100%; margin-top:10px;" onclick="claimDailyBonus()">デイリー</button>
           </div>
-          <div class="box"><h3>資産ランキング（saku除外）</h3><div id="bankLeaderboard"></div></div>
+          <div class="box"><h3>資産ランキング</h3><div id="bankLeaderboard"></div></div>
         </div>`;
       updateBankDynamic();
     }
