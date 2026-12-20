@@ -1,338 +1,45 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAKU ROYALE — Admin Console</title>
-  <style>
-    :root {
-      --bg: #07090d;
-      --surface: #0e1218;
-      --surface-2: #151b24;
-      --ink: #eceae4;
-      --muted: #8b9099;
-      --brass: #d4b270;
-      --brass-bright: #f2dfb3;
-      --line: rgba(236, 234, 228, 0.12);
-      --crimson: #9f2a3c;
+// 0: 省略(1K/1M/1B/1T), 1: 日本語(1千/1万/1億/1兆), 2: 全桁
+let abbrMode = 0;
+
+function toggleAbbr() {
+  abbrMode = (abbrMode + 1) % 3;
+  const btn = document.getElementById("abbrToggleBtn");
+  const labels = ["表記: 1K/M/B", "表記: 千/万/億", "表記: 全桁"];
+  if (btn) btn.textContent = labels[abbrMode];
+  renderPlayerSelect();
+}
+
+function fmtNum(n) {
+  const v = Number(n) || 0;
+  if (!Number.isFinite(v) || Math.abs(v) >= 1e30) return "∞";
+  const sign = v < 0 ? "-" : "";
+  const abs = Math.abs(v);
+
+  if (abbrMode === 0) {
+    const units = [
+      [1e18, "E"],
+      [1e15, "P"],
+      [1e12, "T"],
+      [1e9, "B"],
+      [1e6, "M"],
+      [1e3, "K"]
+    ];
+    for (const [div, u] of units) {
+      if (abs >= div) return sign + (abs / div).toFixed(2).replace(/\.?0+$/, "") + u;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 20px; background: var(--bg); color: var(--ink);
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  } else if (abbrMode === 1) {
+    const units = [
+      [1e24, "𥝱"],
+      [1e20, "垓"],
+      [1e16, "京"],
+      [1e12, "兆"],
+      [1e8, "億"],
+      [1e4, "万"],
+      [1e3, "千"]
+    ];
+    for (const [div, u] of units) {
+      if (abs >= div) return sign + (abs / div).toFixed(2).replace(/\.?0+$/, "") + u;
     }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      padding: 20px; margin-bottom: 16px; border-radius: 2px;
-    }
-    h1, h2, h3 { margin: 0 0 12px; color: var(--brass); font-weight: 500; }
-    .small { font-size: 0.78rem; color: var(--muted); }
-    .input, select {
-      width: 100%; padding: 9px 11px; margin: 6px 0 10px;
-      background: var(--bg); color: var(--ink);
-      border: 1px solid var(--line); border-radius: 2px; font-size: 0.86rem;
-    }
-    .btn {
-      padding: 8px 14px; background: transparent; color: var(--ink);
-      border: 1px solid var(--line); cursor: pointer; border-radius: 2px; font-size: 0.8rem;
-    }
-    .btn-brass { border-color: var(--brass); color: var(--brass-bright); background: rgba(212,178,112,0.12); }
-    .btn-danger { border-color: rgba(159,42,60,0.8); color: #e29ca6; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
-    .preset { padding: 5px 10px; font-size: 0.72rem; background: var(--bg); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
-    .verif-card { padding: 10px; border: 1px solid var(--line); background: var(--bg); margin-bottom: 8px; font-size: 0.76rem; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <!-- ログイン画面 -->
-    <div class="card" id="loginCard">
-      <h1>SAKU ROYALE 管理者ログイン</h1>
-      <p class="small">パスワードはこのファイルに書かれていません。Vercel サーバー側（/api/admin）で安全に照合されます。</p>
-      <input type="password" id="adminPassInput" class="input" placeholder="管理者パスワード（ADMIN_PASS）" />
-      <button class="btn btn-brass" style="width:100%;" onclick="adminLogin()">認証して開く</button>
-    </div>
-
-    <!-- 管理パネル -->
-    <div id="panelArea" style="display:none;">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h2 style="margin:0;">プレイヤー管理（検索対応）</h2>
-          <div class="row" style="margin:0;">
-            <button class="btn" onclick="loadAllData()">最新取得</button>
-            <button class="btn btn-danger" onclick="adminLogout()">ログアウト</button>
-          </div>
-        </div>
-        <div class="small" id="statusText" style="margin:8px 0;">待機中</div>
-        <input type="text" id="playerSearchInput" class="input" placeholder="プレイヤー名で検索..." oninput="renderPlayerSelect()" />
-        <select id="targetSelect"></select>
-
-        <h3>コイン操作（個人 / 全員）</h3>
-        <div class="row">
-          <button class="preset" onclick="setAmt(100000)">10万</button>
-          <button class="preset" onclick="setAmt(100000000)">1億</button>
-          <button class="preset" onclick="setAmt(10000000000)">100億</button>
-          <button class="preset" onclick="setAmt(1000000000000)">1兆</button>
-        </div>
-        <input type="number" id="amountInput" class="input" value="100000000" min="0" step="any" />
-        <input type="text" id="quoteInput" class="input" placeholder="セリフ（空欄なら変更内容を自動通知）" maxlength="80" />
-        <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('personal','add')">個人に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('personal','sub')">個人から減算</button>
-          <button class="btn" onclick="dispatchGift('personal','set')">個人を指定</button>
-        </div>
-        <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('all','add')">全員に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('all','sub')">全員から減算</button>
-          <button class="btn" onclick="dispatchGift('all','set')">全員を指定</button>
-        </div>
-
-        <h3 style="margin-top:16px;">バンク / 転生 / 凍結 / 垢消し</h3>
-        <div class="grid-2">
-          <input type="number" id="vaultInput" class="input" placeholder="バンク残高" style="margin:0;" />
-          <button class="btn btn-brass" onclick="setVault()">バンク反映</button>
-        </div>
-        <div class="grid-2">
-          <input type="number" id="rankInput" class="input" placeholder="転生 Rank (0〜999)" style="margin:0;" />
-          <button class="btn btn-brass" onclick="setRank()">Rank反映</button>
-        </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <button class="btn" onclick="toggleFreeze()">凍結 / 解除</button>
-          <button class="btn" onclick="forceLogout()">強制ログアウト</button>
-          <button class="btn btn-danger" onclick="deletePlayer()">アカウント完全削除</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>ジャックポット / チャット管理</h2>
-        <div class="grid-2">
-          <input type="number" id="jpInput" class="input" placeholder="JPプール額" style="margin:0;" />
-          <input type="number" id="jpCapInput" class="input" placeholder="JP上限キャップ" style="margin:0;" />
-        </div>
-        <button class="btn btn-brass" style="width:100%; margin-bottom:14px;" onclick="updateJp()">JP・上限を反映</button>
-
-        <input type="text" id="pinInput" class="input" placeholder="全体チャットの固定お知らせ" maxlength="100" />
-        <div class="grid-2">
-          <button class="btn btn-brass" onclick="updatePin()">固定文を保存</button>
-          <button class="btn btn-danger" onclick="clearGlobalChat()">全体チャット全削除</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>事前認証（別垢申告）一覧</h2>
-        <div id="verifList" class="small">読み込み中...</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com";
-    let allUsers = {};
-
-    async function adminLogin() {
-      const password = document.getElementById("adminPassInput").value;
-      if (!password) { alert("パスワードを入力してください。"); return; }
-      try {
-        const res = await fetch("/api/admin", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          alert(data.error || "認証に失敗しました。");
-          return;
-        }
-        sessionStorage.setItem("saku_admin_ok", "1");
-        document.getElementById("loginCard").style.display = "none";
-        document.getElementById("panelArea").style.display = "block";
-        loadAllData();
-      } catch (err) {
-        alert("通信エラー: " + err.message);
-      }
-    }
-
-    function adminLogout() {
-      sessionStorage.removeItem("saku_admin_ok");
-      location.reload();
-    }
-
-    function setAmt(v) { document.getElementById("amountInput").value = v; }
-
-    function fmtNum(n) {
-      return Math.floor(Number(n) || 0).toLocaleString();
-    }
-
-    async function loadAllData() {
-      const st = document.getElementById("statusText");
-      st.textContent = "取得中...";
-      try {
-        const [uRes, jpRes, capRes, pinRes, vRes] = await Promise.all([
-          fetch(`${DB_URL}/users.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/jackpot_cap.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/chat_pin.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/verifications.json`, { cache: "no-store" })
-        ]);
-        const users = (await uRes.json()) || {};
-        delete users.Guest;
-        Object.keys(users).forEach(k => { if (users[k]?.deleted) delete users[k]; });
-        allUsers = users;
-        renderPlayerSelect();
-
-        const jp = await jpRes.json();
-        const cap = await capRes.json();
-        const pin = await pinRes.json();
-        if (typeof jp === "number") document.getElementById("jpInput").value = jp;
-        if (typeof cap === "number") document.getElementById("jpCapInput").value = cap;
-        if (typeof pin === "string") document.getElementById("pinInput").value = pin;
-
-        const verifs = (await vRes.json()) || {};
-        const vList = Object.values(verifs).reverse();
-        const vBox = document.getElementById("verifList");
-        vBox.innerHTML = vList.length
-          ? vList.map((v, i) => `<div class="verif-card"><strong>#${i+1}</strong> 招待: <code>${v.inviteCode || ""}</code> / 所持: ${v.count || 0}個 / 選択: ${(v.selectedAccounts || []).join(", ") || "なし"}</div>`).join("")
-          : "認証データはありません";
-
-        st.textContent = `${Object.keys(allUsers).length} 名取得済み`;
-      } catch (_) {
-        st.textContent = "取得失敗";
-      }
-    }
-
-    function renderPlayerSelect() {
-      const q = (document.getElementById("playerSearchInput").value || "").trim().toLowerCase();
-      const entries = Object.entries(allUsers)
-        .filter(([k]) => k && k !== "Guest" && (!q || k.toLowerCase().includes(q)))
-        .sort((a, b) => (b[1]?.lastLoginAt || 0) - (a[1]?.lastLoginAt || 0));
-      document.getElementById("targetSelect").innerHTML = entries.length
-        ? entries.map(([n, u]) => `<option value="${n}">${n} (R${u?.prestige || 0} / コイン:${fmtNum(u?.coins)} / バンク:${fmtNum(u?.vault)}${u?.frozen ? " / 凍結中" : ""})</option>`).join("")
-        : `<option value="">該当なし</option>`;
-    }
-
-    async function dispatchGift(scope, mode) {
-      const v = Math.max(0, Math.floor(Number(document.getElementById("amountInput").value || 0)));
-      const quote = document.getElementById("quoteInput").value.trim();
-      const target = document.getElementById("targetSelect").value;
-      const targets = scope === "all" ? Object.keys(allUsers).filter(k => k && k !== "Guest") : (target ? [target] : []);
-      if (!targets.length) return;
-      const now = Date.now();
-      for (const name of targets) {
-        const cur = Math.floor(Number(allUsers[name]?.coins || 0));
-        const next = mode === "add" ? cur + v : mode === "sub" ? Math.max(0, cur - v) : v;
-        allUsers[name].coins = next;
-        await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ coins: next, updatedAt: now })
-        });
-      }
-      const summary = mode === "set" ? `残高を ${fmtNum(v)} に変更` : (mode === "sub" ? `-${fmtNum(v)} 減算` : `+${fmtNum(v)} 加算`);
-      await fetch(`${DB_URL}/live_gifts.json`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "saku", scope, target: scope === "all" ? "*" : targets[0],
-          mode, amount: v, quote: quote || `【通知】${summary}`, at: now
-        })
-      });
-      renderPlayerSelect();
-      alert("反映しました！");
-    }
-
-    async function setVault() {
-      const t = document.getElementById("targetSelect").value;
-      const val = Math.max(0, Math.floor(Number(document.getElementById("vaultInput").value || 0)));
-      if (!t) return;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vault: val, updatedAt: Date.now() })
-      });
-      allUsers[t].vault = val;
-      renderPlayerSelect();
-      alert(`${t} のバンクを ${fmtNum(val)} に変更しました`);
-    }
-
-    async function setRank() {
-      const t = document.getElementById("targetSelect").value;
-      const val = Math.max(0, Math.min(999, Math.floor(Number(document.getElementById("rankInput").value || 0))));
-      if (!t) return;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prestige: val, updatedAt: Date.now() })
-      });
-      allUsers[t].prestige = val;
-      renderPlayerSelect();
-      alert(`${t} の Rank を ${val} に変更しました`);
-    }
-
-    async function toggleFreeze() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t) return;
-      const next = !allUsers[t]?.frozen;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frozen: next, updatedAt: Date.now() })
-      });
-      allUsers[t].frozen = next;
-      renderPlayerSelect();
-      alert(`${t} を ${next ? "凍結" : "凍結解除"} しました`);
-    }
-
-    async function forceLogout() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t) return;
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: false })
-      });
-      alert(`${t} に強制ログアウトを送信しました`);
-    }
-
-    async function deletePlayer() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t || !confirm(`${t} を完全に削除しますか？`)) return;
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: true })
-      });
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, { method: "DELETE" });
-      delete allUsers[t];
-      renderPlayerSelect();
-      alert(`${t} を完全削除しました`);
-    }
-
-    async function updateJp() {
-      const jp = Math.max(0, Math.floor(Number(document.getElementById("jpInput").value || 0)));
-      const cap = Math.max(1000000, Math.floor(Number(document.getElementById("jpCapInput").value || 0)));
-      await Promise.all([
-        fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(jp) }),
-        fetch(`${DB_URL}/jackpot_cap.json`, { method: "PUT", body: String(cap) })
-      ]);
-      alert("JP・上限を更新しました");
-    }
-
-    async function updatePin() {
-      const txt = document.getElementById("pinInput").value.trim().slice(0, 100);
-      await fetch(`${DB_URL}/chat_pin.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(txt)
-      });
-      alert("固定文を保存しました");
-    }
-
-    async function clearGlobalChat() {
-      if (!confirm("全体チャットをすべて削除しますか？")) return;
-      await fetch(`${DB_URL}/chat_global.json`, { method: "DELETE" });
-      alert("削除しました");
-    }
-
-    if (sessionStorage.getItem("saku_admin_ok") === "1") {
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("panelArea").style.display = "block";
-      loadAllData();
-    }
-  </script>
-</body>
-</html>
+  }
+  return Math.floor(v).toLocaleString();
+}
