@@ -20,7 +20,7 @@
       margin: 0; padding: 20px; background: var(--bg); color: var(--ink);
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 900px; margin: 0 auto; }
     .card {
       background: var(--surface); border: 1px solid var(--line);
       padding: 20px; margin-bottom: 16px; border-radius: 2px;
@@ -68,26 +68,52 @@
         <input type="text" id="playerSearchInput" class="input" placeholder="プレイヤー名で検索..." oninput="renderPlayerSelect()" />
         <select id="targetSelect"></select>
 
-        <h3>コイン操作（個人 / 全員）</h3>
+        <h3>コイン操作（個人 / 全員 · マイナス残高可）</h3>
         <div class="row">
-          <button class="preset" onclick="setAmt(1000)">1千</button>
-          <button class="preset" onclick="setAmt(10000)">1万</button>
-          <button class="preset" onclick="setAmt(100000)">10万</button>
-          <button class="preset" onclick="setAmt(1000000)">100万</button>
-          <button class="preset" onclick="setAmt(100000000)">1億</button>
-          <button class="preset" onclick="setAmt(1000000000000)">1兆</button>
+          <button class="preset" onclick="setAmt('amountInput', 1000)">1千</button>
+          <button class="preset" onclick="setAmt('amountInput', 10000)">1万</button>
+          <button class="preset" onclick="setAmt('amountInput', 100000)">10万</button>
+          <button class="preset" onclick="setAmt('amountInput', 1000000)">100万</button>
+          <button class="preset" onclick="setAmt('amountInput', 100000000)">1億</button>
+          <button class="preset" onclick="setAmt('amountInput', 1000000000000)">1兆</button>
         </div>
-        <input type="number" id="amountInput" class="input" value="10000" min="0" step="any" />
+        <input type="number" id="amountInput" class="input" value="10000" step="any" />
         <input type="text" id="quoteInput" class="input" placeholder="セリフ（空欄なら変更内容を自動通知）" maxlength="80" />
         <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('personal','add')">個人に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('personal','sub')">個人から減算</button>
-          <button class="btn" onclick="dispatchGift('personal','set')">個人を指定</button>
+          <button class="btn btn-brass" onclick="dispatchCurrency('coin','personal','add')">個人に加算</button>
+          <button class="btn btn-danger" onclick="dispatchCurrency('coin','personal','sub')">個人から減算</button>
+          <button class="btn" onclick="dispatchCurrency('coin','personal','set')">個人を指定</button>
         </div>
         <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('all','add')">全員に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('all','sub')">全員から減算</button>
-          <button class="btn" onclick="dispatchGift('all','set')">全員を指定</button>
+          <button class="btn btn-brass" onclick="dispatchCurrency('coin','all','add')">全員に加算</button>
+          <button class="btn btn-danger" onclick="dispatchCurrency('coin','all','sub')">全員から減算</button>
+          <button class="btn" onclick="dispatchCurrency('coin','all','set')">全員を指定</button>
+        </div>
+
+        <h3 style="margin-top:16px;">クレジット操作・配布（個人 / 全員 · マイナス残高可）</h3>
+        <div class="row">
+          <button class="preset" onclick="setAmt('creditAmountInput', 10)">10 CR</button>
+          <button class="preset" onclick="setAmt('creditAmountInput', 100)">100 CR</button>
+          <button class="preset" onclick="setAmt('creditAmountInput', 1000)">1,000 CR</button>
+          <button class="preset" onclick="setAmt('creditAmountInput', 10000)">10,000 CR</button>
+        </div>
+        <input type="number" id="creditAmountInput" class="input" value="100" step="any" />
+        <div class="grid-3">
+          <button class="btn btn-brass" onclick="dispatchCurrency('credit','personal','add')">個人にCR配布</button>
+          <button class="btn btn-danger" onclick="dispatchCurrency('credit','personal','sub')">個人からCR減算</button>
+          <button class="btn" onclick="dispatchCurrency('credit','personal','set')">個人CR指定</button>
+        </div>
+        <div class="grid-3">
+          <button class="btn btn-brass" onclick="dispatchCurrency('credit','all','add')">全員にCR配布</button>
+          <button class="btn btn-danger" onclick="dispatchCurrency('credit','all','sub')">全員からCR減算</button>
+          <button class="btn" onclick="dispatchCurrency('credit','all','set')">全員CR指定</button>
+        </div>
+
+        <h3 style="margin-top:16px;">コイン ⇔ クレジット変換（1,000コイン = 1 CR）</h3>
+        <div class="grid-3">
+          <input type="number" id="convertCrInput" class="input" value="10" min="1" placeholder="変換CR数" style="margin:0;" />
+          <button class="btn btn-brass" onclick="adminConvert('toCredit')">コイン → CR変換</button>
+          <button class="btn" onclick="adminConvert('toCoin')">CR → コイン変換</button>
         </div>
 
         <h3 style="margin-top:16px;">名前変更 / チャットタイムアウト</h3>
@@ -100,35 +126,35 @@
           <button class="btn" onclick="timeoutPlayer()">チャットタイムアウト付与</button>
         </div>
 
-        <h3 style="margin-top:16px;">バンク / 転生 / 凍結 / 垢消し</h3>
+        <h3 style="margin-top:16px;">バンク / 転生 / 副官権限 / 凍結 / 垢消し</h3>
         <div class="grid-2">
-          <input type="number" id="vaultInput" class="input" placeholder="バンク残高" style="margin:0;" />
+          <input type="number" id="vaultInput" class="input" placeholder="バンク残高（マイナス可）" style="margin:0;" />
           <button class="btn btn-brass" onclick="setVault()">バンク反映</button>
         </div>
         <div class="grid-2">
           <input type="number" id="rankInput" class="input" placeholder="転生 Rank (0〜999)" style="margin:0;" />
           <button class="btn btn-brass" onclick="setRank()">Rank反映</button>
         </div>
-        <div class="grid-3" style="margin-top:10px;">
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn btn-brass" onclick="toggleAdjutant()">副官権限 付与 / 解除（∞特典）</button>
           <button class="btn" onclick="toggleFreeze()">凍結 / 解除</button>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
           <button class="btn" onclick="forceLogout()">強制ログアウト</button>
           <button class="btn btn-danger" onclick="deletePlayer()">アカウント完全削除</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>ジャックポット / チャット管理</h2>
+        <h2>ジャックポット / 固定お知らせ</h2>
         <div class="grid-2">
           <input type="number" id="jpInput" class="input" placeholder="JPプール額" style="margin:0;" />
           <input type="number" id="jpCapInput" class="input" placeholder="JP上限キャップ" style="margin:0;" />
         </div>
         <button class="btn btn-brass" style="width:100%; margin-bottom:14px;" onclick="updateJp()">JP・上限を反映</button>
 
-        <input type="text" id="pinInput" class="input" placeholder="全体チャットの固定お知らせ" maxlength="100" />
-        <div class="grid-2">
-          <button class="btn btn-brass" onclick="updatePin()">固定文を保存</button>
-          <button class="btn btn-danger" onclick="clearGlobalChat()">全体チャット全削除</button>
-        </div>
+        <input type="text" id="pinInput" class="input" placeholder="固定メモ（管理側控え・最大100文字）" maxlength="100" />
+        <button class="btn btn-brass" style="width:100%;" onclick="updatePin()">固定メモを保存</button>
       </div>
 
       <div class="card">
@@ -140,8 +166,9 @@
 
   <script>
     const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com";
+    const CREDIT_RATE = 1000;
+    const INF_VAL = 1e300;
     let allUsers = {};
-    // 0: 1K/1M/1B/1T, 1: 千/万/億/兆, 2: 全桁
     let abbrMode = 0;
 
     function toggleAbbr() {
@@ -164,12 +191,13 @@
         const units = [[1e24,"𥝱"],[1e20,"垓"],[1e16,"京"],[1e12,"兆"],[1e8,"億"],[1e4,"万"],[1e3,"千"]];
         for (const [d,u] of units) if (abs >= d) return sign + (abs/d).toFixed(2).replace(/\.?0+$/,"") + u;
       }
-      return Math.floor(v).toLocaleString();
+      return sign + Math.trunc(abs).toLocaleString();
     }
 
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
+    function setAmt(id, v) { document.getElementById(id).value = v; }
 
     async function adminLogin() {
       const password = document.getElementById("adminPassInput").value;
@@ -191,12 +219,7 @@
       }
     }
 
-    function adminLogout() {
-      sessionStorage.removeItem("saku_admin_token");
-      location.reload();
-    }
-
-    function setAmt(v) { document.getElementById("amountInput").value = v; }
+    function adminLogout() { sessionStorage.removeItem("saku_admin_token"); location.reload(); }
 
     async function loadAllData() {
       const st = document.getElementById("statusText");
@@ -224,8 +247,7 @@
 
         const verifs = (await vRes.json()) || {};
         const vList = Object.values(verifs).reverse();
-        const vBox = document.getElementById("verifList");
-        vBox.innerHTML = vList.length
+        document.getElementById("verifList").innerHTML = vList.length
           ? vList.map((v, i) => `<div class="verif-card"><strong>#${i+1}</strong> 招待: <code>${escapeHtml(v.inviteCode || "")}</code> / 所持: ${Number(v.count || 0)}個 / 選択: ${escapeHtml((v.selectedAccounts || []).join(", ") || "なし")}</div>`).join("")
           : "認証データはありません";
 
@@ -241,44 +263,74 @@
         .filter(([k]) => k && k !== "Guest" && (!q || k.toLowerCase().includes(q)))
         .sort((a, b) => (b[1]?.lastLoginAt || 0) - (a[1]?.lastLoginAt || 0));
       document.getElementById("targetSelect").innerHTML = entries.length
-        ? entries.map(([n, u]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (R${Number(u?.prestige || 0)} / コイン:${fmtNum(u?.coins)} / バンク:${fmtNum(u?.vault)}${u?.frozen ? " / 凍結中" : ""})</option>`).join("")
+        ? entries.map(([n, u]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (R${Number(u?.prestige || 0)} / C:${fmtNum(u?.coins)} / CR:${fmtNum(u?.credits)} / B:${fmtNum(u?.vault)}${u?.subAdmin ? " / 副官∞" : ""}${u?.frozen ? " / 凍結" : ""})</option>`).join("")
         : `<option value="">該当なし</option>`;
     }
 
-    async function dispatchGift(scope, mode) {
-      const v = Math.max(0, Math.floor(Number(document.getElementById("amountInput").value || 0)));
+    async function dispatchCurrency(currency, scope, mode) {
+      const inputId = currency === "credit" ? "creditAmountInput" : "amountInput";
+      const raw = Number(document.getElementById(inputId).value);
+      if (!Number.isFinite(raw)) return;
+      const v = Math.trunc(raw);
       const quote = document.getElementById("quoteInput").value.trim();
       const target = document.getElementById("targetSelect").value;
       const targets = scope === "all" ? Object.keys(allUsers).filter(k => k && k !== "Guest") : (target ? [target] : []);
       if (!targets.length) return;
+      const field = currency === "credit" ? "credits" : "coins";
       const now = Date.now();
       for (const name of targets) {
-        const cur = Math.floor(Number(allUsers[name]?.coins || 0));
-        const next = mode === "add" ? cur + v : mode === "sub" ? Math.max(0, cur - v) : v;
-        allUsers[name].coins = next;
+        if (allUsers[name]?.subAdmin) continue;
+        const cur = Math.trunc(Number(allUsers[name]?.[field] || 0));
+        const next = mode === "add" ? cur + v : mode === "sub" ? cur - v : v;
+        allUsers[name][field] = next;
         await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
           method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ coins: next, updatedAt: now })
+          body: JSON.stringify({ [field]: next, updatedAt: now })
         });
       }
-      const summary = mode === "set" ? `残高を ${fmtNum(v)} に変更` : (mode === "sub" ? `-${fmtNum(v)} 減算` : `+${fmtNum(v)} 加算`);
+      const unitLabel = currency === "credit" ? "CR" : "コイン";
+      const summary = mode === "set" ? `${unitLabel}を ${fmtNum(v)} に設定` : (mode === "sub" ? `${fmtNum(-v)} ${unitLabel}` : `${v >= 0 ? "+" : ""}${fmtNum(v)} ${unitLabel}`);
       await fetch(`${DB_URL}/live_gifts.json`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           from: "saku", scope, target: scope === "all" ? "*" : targets[0],
-          mode, amount: v, quote: quote || `【通知】${summary}`, at: now
+          mode, currency, amount: v, quote: quote || `【通知】${summary}`, at: now
         })
       });
       renderPlayerSelect();
       alert("反映しました！");
     }
 
+    async function adminConvert(dir) {
+      const target = document.getElementById("targetSelect").value;
+      const cr = Math.max(1, Math.floor(Number(document.getElementById("convertCrInput").value || 0)));
+      if (!target || allUsers[target]?.subAdmin) { alert("対象を選択してください（副官は∞のため変換不要）。"); return; }
+      const curCoins = Math.trunc(Number(allUsers[target]?.coins || 0));
+      const curCr = Math.trunc(Number(allUsers[target]?.credits || 0));
+      let nextCoins = curCoins, nextCr = curCr;
+      if (dir === "toCredit") {
+        nextCoins = curCoins - cr * CREDIT_RATE;
+        nextCr = curCr + cr;
+      } else {
+        nextCr = curCr - cr;
+        nextCoins = curCoins + cr * CREDIT_RATE;
+      }
+      const now = Date.now();
+      allUsers[target].coins = nextCoins;
+      allUsers[target].credits = nextCr;
+      await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coins: nextCoins, credits: nextCr, updatedAt: now })
+      });
+      renderPlayerSelect();
+      alert(`${target} の通貨を変換しました（C:${fmtNum(nextCoins)} / CR:${fmtNum(nextCr)}）`);
+    }
+
     async function renamePlayer() {
       const oldName = document.getElementById("targetSelect").value;
       const newName = (document.getElementById("renameTargetInput").value || "").trim();
       if (!oldName || !newName || oldName === newName || newName.toLowerCase() === "saku" || newName.toLowerCase() === "guest") {
-        alert("有効な新しい名前を入力してください。");
-        return;
+        alert("有効な新しい名前を入力してください。"); return;
       }
       if (allUsers[newName]) { alert("その名前はすでに使われています。"); return; }
       const now = Date.now();
@@ -291,8 +343,7 @@
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ at: now, deleted: false, renamedTo: newName })
       });
-      delete allUsers[oldName];
-      allUsers[newName] = migrated;
+      delete allUsers[oldName]; allUsers[newName] = migrated;
       document.getElementById("renameTargetInput").value = "";
       renderPlayerSelect();
       alert(`${oldName} → ${newName} に移行しました`);
@@ -302,23 +353,21 @@
       const t = document.getElementById("targetSelect").value;
       const sec = Math.max(5, Math.floor(Number(document.getElementById("timeoutSecInput").value || 60)));
       if (!t) return;
-      const until = Date.now() + sec * 1000;
       await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(until)
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now() + sec * 1000)
       });
       alert(`${t} に ${sec}秒 のチャットタイムアウトを付与しました`);
     }
 
     async function setVault() {
       const t = document.getElementById("targetSelect").value;
-      const val = Math.max(0, Math.floor(Number(document.getElementById("vaultInput").value || 0)));
-      if (!t) return;
+      const val = Math.trunc(Number(document.getElementById("vaultInput").value || 0));
+      if (!t || !Number.isFinite(val)) return;
       await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vault: val, updatedAt: Date.now() })
       });
-      allUsers[t].vault = val;
-      renderPlayerSelect();
+      allUsers[t].vault = val; renderPlayerSelect();
       alert(`${t} のバンクを ${fmtNum(val)} に変更しました`);
     }
 
@@ -330,30 +379,61 @@
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prestige: val, updatedAt: Date.now() })
       });
-      allUsers[t].prestige = val;
-      renderPlayerSelect();
+      allUsers[t].prestige = val; renderPlayerSelect();
       alert(`${t} の Rank を ${val} に変更しました`);
     }
 
-    async function toggleFreeze() {
+    async function toggleAdjutant() {
       const t = document.getElementById("targetSelect").value;
       if (!t) return;
+      const cur = allUsers[t] || {};
+      const nextSub = !cur.subAdmin;
+      const now = Date.now();
+      let payload;
+      if (nextSub) {
+        payload = {
+          subAdmin: true,
+          role: "SUB_ADMIN",
+          backupCoins: Number(cur.coins || 0),
+          backupVault: Number(cur.vault || 0),
+          backupCredits: Number(cur.credits || 0),
+          coins: INF_VAL,
+          vault: INF_VAL,
+          credits: INF_VAL,
+          updatedAt: now
+        };
+      } else {
+        payload = {
+          subAdmin: false,
+          role: "USER",
+          coins: Number(cur.backupCoins ?? 100000),
+          vault: Number(cur.backupVault ?? 0),
+          credits: Number(cur.backupCredits ?? 0),
+          updatedAt: now
+        };
+      }
+      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      allUsers[t] = { ...cur, ...payload };
+      renderPlayerSelect();
+      alert(`${t} の副官権限を ${nextSub ? "付与（∞使い放題）" : "解除（通常残高へ復帰）"} しました`);
+    }
+
+    async function toggleFreeze() {
+      const t = document.getElementById("targetSelect").value; if (!t) return;
       const next = !allUsers[t]?.frozen;
       await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frozen: next, updatedAt: Date.now() })
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ frozen: next, updatedAt: Date.now() })
       });
-      allUsers[t].frozen = next;
-      renderPlayerSelect();
+      allUsers[t].frozen = next; renderPlayerSelect();
       alert(`${t} を ${next ? "凍結" : "凍結解除"} しました`);
     }
 
     async function forceLogout() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t) return;
+      const t = document.getElementById("targetSelect").value; if (!t) return;
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: false })
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: Date.now(), deleted: false })
       });
       alert(`${t} に強制ログアウトを送信しました`);
     }
@@ -362,12 +442,10 @@
       const t = document.getElementById("targetSelect").value;
       if (!t || !confirm(`${t} を完全に削除しますか？`)) return;
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: true })
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: Date.now(), deleted: true })
       });
       await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, { method: "DELETE" });
-      delete allUsers[t];
-      renderPlayerSelect();
+      delete allUsers[t]; renderPlayerSelect();
       alert(`${t} を完全削除しました`);
     }
 
@@ -383,17 +461,8 @@
 
     async function updatePin() {
       const txt = document.getElementById("pinInput").value.trim().slice(0, 100);
-      await fetch(`${DB_URL}/chat_pin.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(txt)
-      });
-      alert("固定文を保存しました");
-    }
-
-    async function clearGlobalChat() {
-      if (!confirm("全体チャットをすべて削除しますか？")) return;
-      await fetch(`${DB_URL}/chat_global.json`, { method: "DELETE" });
-      alert("削除しました");
+      await fetch(`${DB_URL}/chat_pin.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(txt) });
+      alert("固定メモを保存しました");
     }
 
     if (sessionStorage.getItem("saku_admin_token")) {
