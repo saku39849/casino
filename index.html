@@ -64,6 +64,14 @@
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 70; padding: 14px; }
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--brass); padding: 18px; }
+  
+    .slot-reels { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .reel { background:var(--surface-2); border:1px solid var(--brass); padding:22px 8px; text-align:center; font-size:1.5rem; font-weight:700; color:var(--brass-bright); }
+    .gr-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .gr-tile { background:var(--surface-2); border:1px solid var(--line); padding:18px 8px; text-align:center; font-size:1rem; cursor:pointer; }
+    .gr-tile.open { border-color:var(--brass); color:var(--brass-bright); }
+    .bj-hand { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+
   </style>
 </head>
 <body>
@@ -74,7 +82,6 @@
         <div class="hud-item"><span class="hud-label">CREDIT</span><span class="hud-val credit" id="hudCr">0</span></div>
         <div class="hud-item"><span class="hud-label">BANK</span><span class="hud-val" id="hudBk">0</span></div>
         <div class="hud-item"><span class="hud-label">COIN</span><span class="hud-val brass" id="hudCo">0</span></div>
-        <button class="btn btn-xs" onclick="toggleMini()">盤面表示: <span id="miniState">ON</span></button>
         <button class="btn btn-xs" onclick="openAuth()">ログイン</button>
       </div>
     </div>
@@ -92,6 +99,9 @@
 
     <nav class="nav" id="nav" style="display:none;">
       <button class="nav-btn active" data-t="roulette" onclick="setTab('roulette')">ルーレット</button>
+      <button class="nav-btn" data-t="slots" onclick="setTab('slots')">スロット</button>
+      <button class="nav-btn" data-t="goldrush" onclick="setTab('goldrush')">ゴールドラッシュ</button>
+      <button class="nav-btn" data-t="blackjack" onclick="setTab('blackjack')">ブラックジャック</button>
       <button class="nav-btn" data-t="bank" onclick="setTab('bank')">バンク・変換・順位</button>
       <button class="nav-btn" data-t="dm" onclick="setTab('dm')">個人チャット＆譲渡</button>
       <button class="nav-btn vip" data-t="vip_hl" onclick="setTab('vip_hl')">VIP HL (R5+)</button>
@@ -100,14 +110,6 @@
 
     <section class="card" id="stage"></section>
   </div>
-
-  <aside class="float-mini" id="floatMini">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-      <strong style="color:var(--brass);">LIVE 盤面ビュー</strong>
-      <button class="btn btn-xs" onclick="toggleMini()">隠す</button>
-    </div>
-    <div id="miniBody" style="color:var(--muted); line-height:1.45;">待機中</div>
-  </aside>
 
   <div class="modal" id="authModal" onclick="if(event.target===this) closeAuth()">
     <div class="modal-box">
@@ -146,7 +148,6 @@
     let ses = null;
     try { ses = JSON.parse(localStorage.getItem(KEY_SES) || "null"); } catch (_) {}
     let tab = "roulette", sortMode = "rank", usersCache = {}, dmTarget = "", dmMsgs = [];
-    let miniOpen = localStorage.getItem("saku_mini_open") !== "0";
     let lastTransferReceipt = "";
     let gameHistory = [];
     let sendingLock = false, lastSendAt = 0;
@@ -221,14 +222,10 @@
       document.getElementById("hudCo").textContent = fmt(u.coins);
       document.getElementById("hudBk").textContent = fmt(u.vault);
       document.getElementById("hudCr").textContent = fmt(u.credits);
-      document.getElementById("floatMini").classList.toggle("hidden", !miniOpen);
-      document.getElementById("miniState").textContent = miniOpen ? "ON" : "OFF";
       const last = gameHistory.slice(-5).map(x => `${x.g}:${x.res}`).join(" / ") || "履歴なし";
       const redCount = gameHistory.filter(x => x.bias === "RED").length, blkCount = gameHistory.filter(x => x.bias === "BLK").length;
-      document.getElementById("miniBody").innerHTML = `<div>直近: ${esc(last)}</div><div>偏り: RED ${redCount} / BLK ${blkCount}</div>`;
     }
 
-    function toggleMini() { miniOpen = !miniOpen; localStorage.setItem("saku_mini_open", miniOpen ? "1" : "0"); syncHud(); }
     function openAuth() { document.getElementById("authModal").classList.add("open"); }
     function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
     function openAltModal() { renderAltList(); document.getElementById("altModal").classList.add("open"); }
@@ -263,28 +260,178 @@
       syncHud();
       if (!ses) { document.getElementById("stage").innerHTML = `<div style="text-align:center;padding:30px;"><h2 class="serif" style="color:var(--brass);">SAKU ROYALE</h2><button class="btn btn-brass" onclick="openAuth()">ログイン / 新規登録</button></div>`; return; }
       if (tab === "roulette") renderRoulette();
+      else if (tab === "slots") renderSlots();
+      else if (tab === "goldrush") renderGoldRush();
+      else if (tab === "blackjack") renderBlackjack();
       else if (tab === "bank") renderBank();
       else if (tab === "dm") renderDm();
       else if (tab === "vip_hl") renderVip("hl");
       else if (tab === "vip_dice") renderVip("dice");
     }
 
-    function renderRoulette() {
+    
+    const SYMBOLS = ["7","BAR","BELL","CHERRY","CROWN"];
+    let slotReels = ["7","7","7"], slotMsg = "ベットしてスピン";
+    let grState = { active:false, bet:1000n, opened:[], crowns:0, bust:false, msg:"ゴールドラッシュ開始（9マス中クラウン連鎖で最大ジャックポット）" };
+    let bjState = { active:false, bet:1000n, player:[], dealer:[], msg:"ベットして配札" };
+
+    function renderSlots() {
       document.getElementById("stage").innerHTML = `
-        <div class="status">ルーレット（結果は右下の追従ビューにも即時反映）</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="rlBet" class="input" style="width:140px;margin:0;" value="1000" />
+        <div class="status">${esc(slotMsg)}</div>
+        <div class="slot-reels">${slotReels.map(s=>`<div class="reel">${esc(s)}</div>`).join("")}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="slBet" class="input" style="width:140px;margin:0;" value="1000" />
+          <button class="btn btn-brass" onclick="spinSlots()">スピン</button>
+        </div>`;
+    }
+    function spinSlots() {
+      const bet = toBig(document.getElementById("slBet").value), u = me();
+      if (bet <= 0n || toBig(u.coins) < bet) return alert("残高不足");
+      slotReels = [0,1,2].map(()=>SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
+      let mult = 0n;
+      if (slotReels[0]===slotReels[1] && slotReels[1]===slotReels[2]) mult = slotReels[0]==="CROWN" ? 25n : 10n;
+      else if (slotReels[0]===slotReels[1] || slotReels[1]===slotReels[2]) mult = 2n;
+      const next = mult>0n ? toBig(u.coins) + bet*(mult-1n) : toBig(u.coins) - bet;
+      updateMe({ coins:Number(next) });
+      slotMsg = mult>0n ? `当たり！ ${slotReels.join(" ")} (${mult}倍)` : `ハズレ ${slotReels.join(" ")}`;
+      recordGame("SLOT", mult>0n ? `x${mult}` : "MISS", mult>0n ? "RED" : "BLK");
+      renderSlots();
+    }
+
+    function renderGoldRush() {
+      document.getElementById("stage").innerHTML = `
+        <div class="status">${esc(grState.msg)} · 獲得クラウン: ${grState.crowns}/9</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+          <input id="grBet" class="input" style="width:140px;margin:0;" value="${grState.bet}" />
+          <button class="btn btn-brass" onclick="startGoldRush()">ラウンド開始</button>
+          <button class="btn btn-credit" ${(!grState.active || grState.crowns<=0)?"disabled":""} onclick="cashoutGoldRush()">精算</button>
+        </div>
+        <div class="gr-grid">
+          ${Array.from({length:9},(_,i)=>{
+            const isOpen = grState.opened.includes(i);
+            return `<button class="gr-tile ${isOpen?"open":""}" onclick="pickGoldTile(${i})">${isOpen?"CROWN":"?"}</button>`;
+          }).join("")}
+        </div>`;
+    }
+    function startGoldRush() {
+      const bet = toBig(document.getElementById("grBet").value), u = me();
+      if (bet <= 0n || toBig(u.coins) < bet) return alert("残高不足");
+      updateMe({ coins:Number(toBig(u.coins) - bet) });
+      grState = { active:true, bet, opened:[], crowns:0, bust:false, msg:"マスをタップしてクラウンを狙おう" };
+      renderGoldRush();
+    }
+    function pickGoldTile(idx) {
+      if (!grState.active || grState.opened.includes(idx)) return;
+      const roll = Math.random();
+      const trapChance = 0.22 + grState.crowns * 0.08;
+      if (roll < trapChance) {
+        grState.active = false; grState.bust = true;
+        grState.msg = `トラップ発生！ ${grState.crowns}クラウンで終了`;
+        recordGame("GR", `BUST(${grState.crowns})`, "BLK");
+        return renderGoldRush();
+      }
+      grState.opened.push(idx); grState.crowns++;
+      if (grState.crowns === 9) {
+        const jpRoll = Math.random();
+        const mult = jpRoll < 0.00005 ? 500n : jpRoll < 0.0005 ? 100n : 25n;
+        const pay = grState.bet * mult;
+        updateMe({ coins:Number(toBig(me().coins) + pay) });
+        grState.active = false;
+        grState.msg = `9クラウン達成！ ${mult}倍 (+${fmt(pay)} COIN)`;
+        recordGame("GR", `9C x${mult}`, "RED");
+      } else {
+        grState.msg = `クラウン獲得！ 精算または次へ`;
+        recordGame("GR", `C${grState.crowns}`, "RED");
+      }
+      renderGoldRush();
+    }
+    function cashoutGoldRush() {
+      if (!grState.active || grState.crowns<=0) return;
+      const pay = grState.bet * BigInt(1 + grState.crowns);
+      updateMe({ coins:Number(toBig(me().coins) + pay) });
+      grState.active = false;
+      grState.msg = `精算完了！ +${fmt(pay)} COIN`;
+      recordGame("GR", `CASH+${fmt(pay)}`, "RED");
+      renderGoldRush();
+    }
+
+    function bjDraw(){ const r=RANKS[Math.floor(Math.random()*RANKS.length)]; const s=SUITS[Math.floor(Math.random()*SUITS.length)]; return { label:r.label, s, v:r.v>=10?10:r.v }; }
+    function bjSum(h){ let t=h.reduce((a,c)=>a+(c.label==="A"?11:c.v),0), aces=h.filter(c=>c.label==="A").length; while(t>21&&aces>0){t-=10;aces--;} return t; }
+    function renderBlackjack() {
+      document.getElementById("stage").innerHTML = `
+        <div class="status">${esc(bjState.msg)}</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+          <input id="bjBet" class="input" style="width:140px;margin:0;" value="${bjState.bet}" />
+          <button class="btn btn-brass" onclick="startBj()">ディール</button>
+          <button class="btn btn-credit" ${!bjState.active?"disabled":""} onclick="hitBj()">ヒット</button>
+          <button class="btn" ${!bjState.active?"disabled":""} onclick="standBj()">スタンド</button>
+        </div>
+        <div>ディーラー (${bjState.dealer.length?bjSum(bjState.dealer):0})</div>
+        <div class="bj-hand">${bjState.dealer.map(c=>`<div class="pcard ${(c.s==="♥"||c.s==="♦")?"red":""}"><span>${c.label}${c.s}</span></div>`).join("")}</div>
+        <div>プレイヤー (${bjState.player.length?bjSum(bjState.player):0})</div>
+        <div class="bj-hand">${bjState.player.map(c=>`<div class="pcard ${(c.s==="♥"||c.s==="♦")?"red":""}"><span>${c.label}${c.s}</span></div>`).join("")}</div>`;
+    }
+    function startBj() {
+      const bet = toBig(document.getElementById("bjBet").value), u = me();
+      if (bet<=0n || toBig(u.coins)<bet) return alert("残高不足");
+      updateMe({ coins:Number(toBig(u.coins)-bet) });
+      bjState = { active:true, bet, player:[bjDraw(),bjDraw()], dealer:[bjDraw()], msg:"ヒットかスタンドを選択" };
+      renderBlackjack();
+    }
+    function hitBj() {
+      if (!bjState.active) return;
+      bjState.player.push(bjDraw());
+      if (bjSum(bjState.player)>21) { bjState.active=false; bjState.msg="バースト！負け"; recordGame("BJ","BUST","BLK"); }
+      renderBlackjack();
+    }
+    function standBj() {
+      if (!bjState.active) return;
+      while (bjSum(bjState.dealer)<17) bjState.dealer.push(bjDraw());
+      const ps=bjSum(bjState.player), ds=bjSum(bjState.dealer), u=me();
+      bjState.active=false;
+      if (ds>21 || ps>ds) { const pay=bjState.bet*2n; updateMe({coins:Number(toBig(u.coins)+pay)}); bjState.msg=`勝利！ +${fmt(pay)} COIN`; recordGame("BJ","WIN","RED"); }
+      else if (ps===ds) { updateMe({coins:Number(toBig(u.coins)+bjState.bet)}); bjState.msg="プッシュ（返金）"; recordGame("BJ","PUSH","BLK"); }
+      else { bjState.msg="ディーラーの勝ち"; recordGame("BJ","LOSE","BLK"); }
+      renderBlackjack();
+    }
+
+    let rlMsg = "ベット額を指定して赤・黒・偶数・奇数・単番（0〜36）を選択してください", rlLast = null;
+    const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+    function renderRoulette() {
+      const nums = Array.from({length:37},(_,i)=>i);
+      document.getElementById("stage").innerHTML = `
+        <div class="status">${esc(rlMsg)}${rlLast !== null ? ` · 直近出目: <strong>${rlLast}</strong>` : ""}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <input id="rlBet" class="input" style="width:150px;margin:0;" value="1000" />
           <button class="btn btn-brass" onclick="spinRl('RED')">赤 (2x)</button>
           <button class="btn" onclick="spinRl('BLK')">黒 (2x)</button>
+          <button class="btn" onclick="spinRl('EVEN')">偶数 (2x)</button>
+          <button class="btn" onclick="spinRl('ODD')">奇数 (2x)</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px;">
+          ${nums.map(n=>{
+            const isRed = RED_NUMS.has(n);
+            const bg = n===0 ? "rgba(46,125,90,0.28)" : isRed ? "rgba(159,42,60,0.32)" : "var(--surface-2)";
+            return `<button class="btn btn-xs" style="background:${bg};padding:9px 4px;" onclick="spinRl(${n})">${n}</button>`;
+          }).join("")}
         </div>`;
     }
     function spinRl(pick) {
       const amt = toBig(document.getElementById("rlBet").value), u = me();
       if (amt <= 0n || toBig(u.coins) < amt) return alert("残高不足");
-      const hit = Math.random() < 0.486;
-      const next = hit ? toBig(u.coins) + amt : toBig(u.coins) - amt;
+      const n = Math.floor(Math.random() * 37);
+      rlLast = n;
+      const isRed = RED_NUMS.has(n);
+      let mult = 0n;
+      if (typeof pick === "number") mult = (n === pick) ? 36n : 0n;
+      else if (pick === "RED") mult = isRed ? 2n : 0n;
+      else if (pick === "BLK") mult = (n !== 0 && !isRed) ? 2n : 0n;
+      else if (pick === "EVEN") mult = (n !== 0 && n % 2 === 0) ? 2n : 0n;
+      else if (pick === "ODD") mult = (n % 2 === 1) ? 2n : 0n;
+      const next = mult > 0n ? toBig(u.coins) + amt * (mult - 1n) : toBig(u.coins) - amt;
       updateMe({ coins: Number(next) });
-      recordGame("RL", hit ? `${pick}+` : `${pick}-`, pick);
+      rlMsg = mult > 0n ? `的中！ 出目 ${n}（${mult}倍 / +${fmt(amt * mult)} COIN）` : `ハズレ… 出目 ${n}`;
+      recordGame("RL", mult > 0n ? `${n}x${mult}` : `${n}-`, isRed ? "RED" : "BLK");
       renderRoulette();
     }
 
