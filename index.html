@@ -1,17 +1,3 @@
-============================================================
-SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
-============================================================
-主な仕様:
-- VIP加入条件: 転生 Rank 5 以上（VIPハイ＆ロー / VIPダイス 解放）
-- VIPハイ＆ロー厳密化: 52枚デッキ管理、連勝倍率(1.9^streak)＋キャッシュアウト(精算)＋同値プッシュ対応
-- バンク: 1,000 COIN = 1 CREDIT 変換、入出金、残高差分ハイライト（増減フラッシュ）
-- ランキング: ランク順 / 資産順 / クレジット順（オンライン表示は管理者のみのため非表示）
-- 個人チャット(DM)＆譲渡: セリフ付き譲渡カード、レシートワンタップコピー、送信レート制限＆1日上限バー
-- 追従ミニビュー: 全ゲーム対応（ルーレット/ダイス/HL/GRの履歴・偏り表示）、ON/OFF切替
-- 転生特典: 称号・エフェクトON/OFF切替、BigInt安全クランプ＆二重送信防止
-- 別垢確認: 登録済み一覧検索・選択
-============================================================
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -115,7 +101,6 @@ SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
     <section class="card" id="stage"></section>
   </div>
 
-  <!-- 全ゲーム対応の追従ミニビュー -->
   <aside class="float-mini" id="floatMini">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
       <strong style="color:var(--brass);">LIVE 盤面ビュー</strong>
@@ -124,7 +109,6 @@ SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
     <div id="miniBody" style="color:var(--muted); line-height:1.45;">待機中</div>
   </aside>
 
-  <!-- ログインモーダル -->
   <div class="modal" id="authModal" onclick="if(event.target===this) closeAuth()">
     <div class="modal-box">
       <h3 class="serif" style="margin:0 0 8px; color:var(--brass);">ログイン / 新規登録</h3>
@@ -138,7 +122,6 @@ SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
     </div>
   </div>
 
-  <!-- 別垢確認モーダル（検索＋自動追加） -->
   <div class="modal" id="altModal" onclick="if(event.target===this) closeAltModal()">
     <div class="modal-box">
       <h3 class="serif" style="margin:0 0 8px; color:var(--brass);">別垢の事前確認</h3>
@@ -165,10 +148,9 @@ SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
     let tab = "roulette", sortMode = "rank", usersCache = {}, dmTarget = "", dmMsgs = [];
     let miniOpen = localStorage.getItem("saku_mini_open") !== "0";
     let lastTransferReceipt = "";
-    let gameHistory = []; // { g, res, bias }
+    let gameHistory = [];
     let sendingLock = false, lastSendAt = 0;
 
-    // VIP High & Low 厳密状態（52枚シュー管理・連勝倍率・キャッシュアウト）
     const SUITS = ["♠","♥","♦","♣"];
     const RANKS = [
       { v: 2, label: "2" }, { v: 3, label: "3" }, { v: 4, label: "4" }, { v: 5, label: "5" },
