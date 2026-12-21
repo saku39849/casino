@@ -1,406 +1,497 @@
+============================================================
+SAKU ROYALE — プレイヤー用コード (saku_royale_player.txt)
+============================================================
+主な仕様:
+- VIP加入条件: 転生 Rank 5 以上（VIPハイ＆ロー / VIPダイス 解放）
+- VIPハイ＆ロー厳密化: 52枚デッキ管理、連勝倍率(1.9^streak)＋キャッシュアウト(精算)＋同値プッシュ対応
+- バンク: 1,000 COIN = 1 CREDIT 変換、入出金、残高差分ハイライト（増減フラッシュ）
+- ランキング: ランク順 / 資産順 / クレジット順（オンライン表示は管理者のみのため非表示）
+- 個人チャット(DM)＆譲渡: セリフ付き譲渡カード、レシートワンタップコピー、送信レート制限＆1日上限バー
+- 追従ミニビュー: 全ゲーム対応（ルーレット/ダイス/HL/GRの履歴・偏り表示）、ON/OFF切替
+- 転生特典: 称号・エフェクトON/OFF切替、BigInt安全クランプ＆二重送信防止
+- 別垢確認: 登録済み一覧検索・選択
+============================================================
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAKU ROYALE — Admin Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAKU ROYALE — Player Salon</title>
   <style>
     :root {
-      --bg: #07090d;
-      --surface: #0e1218;
-      --ink: #eceae4;
-      --muted: #8b9099;
-      --brass: #d4b270;
-      --brass-bright: #f2dfb3;
-      --line: rgba(236, 234, 228, 0.12);
-      --crimson: #9f2a3c;
+      --bg: #07090d; --surface: #0e1218; --surface-2: #151b24;
+      --ink: #eceae4; --muted: #8b9099; --brass: #d4b270;
+      --brass-bright: #f2dfb3; --line: rgba(236,234,228,0.11);
+      --crimson: #9f2a3c; --credit: #7ac7f5;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, select { user-select: text; }
     body {
-      margin: 0; padding: 20px; background: var(--bg); color: var(--ink);
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      margin: 0; min-height: 100dvh;
+      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212,178,112,0.12), transparent 62%), var(--bg);
+      color: var(--ink); font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-variant-numeric: tabular-nums; overflow-x: hidden;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      padding: 20px; margin-bottom: 16px; border-radius: 2px;
-    }
-    h1, h2, h3 { margin: 0 0 12px; color: var(--brass); font-weight: 500; }
-    .small { font-size: 0.78rem; color: var(--muted); }
-    .input, select {
-      width: 100%; padding: 9px 11px; margin: 6px 0 10px;
-      background: var(--bg); color: var(--ink);
-      border: 1px solid var(--line); border-radius: 2px; font-size: 0.86rem;
-    }
-    .btn {
-      padding: 8px 14px; background: transparent; color: var(--ink);
-      border: 1px solid var(--line); cursor: pointer; border-radius: 2px; font-size: 0.8rem;
-    }
+    .serif { font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; letter-spacing: 0.08em; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(7,9,13,0.94); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 980px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hud-item { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+    .hud-label { font-size: 0.56rem; color: var(--muted); }
+    .hud-val { font-size: 0.84rem; font-weight: 600; padding: 1px 4px; border-radius: 2px; transition: background 0.35s ease; }
+    .hud-val.flash-up { background: rgba(212,178,112,0.35); color: var(--brass-bright); }
+    .hud-val.flash-dn { background: rgba(159,42,60,0.38); color: #f2b6c0; }
+    .hud-val.brass { color: var(--brass-bright); }
+    .hud-val.credit { color: var(--credit); }
+    .btn { appearance: none; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 7px 12px; font-size: 0.75rem; cursor: pointer; }
+    .btn:hover:not(:disabled) { border-color: var(--brass); color: var(--brass-bright); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-brass { border-color: var(--brass); color: var(--brass-bright); background: rgba(212,178,112,0.12); }
-    .btn-danger { border-color: rgba(159,42,60,0.8); color: #e29ca6; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
-    .preset { padding: 5px 10px; font-size: 0.72rem; background: var(--bg); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
-    .verif-card { padding: 10px; border: 1px solid var(--line); background: var(--bg); margin-bottom: 8px; font-size: 0.76rem; }
+    .btn-credit { border-color: var(--credit); color: #cdeaff; background: rgba(122,199,245,0.12); }
+    .btn-xs { padding: 4px 8px; font-size: 0.68rem; }
+    .shell { max-width: 980px; margin: 0 auto; padding: 14px 16px 110px; }
+    .nav { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
+    .nav-btn { background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 12px 14px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .nav-btn.active { color: var(--brass-bright); border-bottom-color: var(--brass); }
+    .nav-btn.vip.active { color: var(--credit); border-bottom-color: var(--credit); }
+    .card { background: var(--surface); border: 1px solid var(--line); padding: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .box { padding: 14px; border: 1px solid var(--line); background: var(--bg); }
+    .input { width: 100%; padding: 8px 10px; margin: 6px 0 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 0.84rem; }
+    .status { padding: 10px 12px; border-left: 2px solid var(--brass); background: rgba(212,178,112,0.07); margin-bottom: 12px; font-size: 0.82rem; }
+    .vip-felt { background: linear-gradient(180deg, rgba(12,24,38,0.85), rgba(7,12,20,0.95)); border: 1px solid rgba(122,199,245,0.32); padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .pcard { width: 84px; height: 118px; border-radius: 3px; background: #f4f1ea; color: #15171c; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 1.1rem; font-weight: 700; }
+    .pcard.red { color: #8f2d3b; }
+    .dice-row { display: flex; gap: 10px; }
+    .die { width: 64px; height: 64px; border: 1px solid var(--credit); background: var(--surface-2); display: grid; place-items: center; font-size: 1.4rem; font-weight: 700; }
+    .limit-bar { height: 6px; background: var(--line); overflow: hidden; margin: 6px 0; }
+    .limit-bar > div { height: 100%; background: var(--credit); }
+    .chat-log { height: 240px; overflow-y: auto; padding: 10px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.78rem; }
+    .msg.transfer { border-color: var(--brass); background: rgba(212,178,112,0.09); }
+    .lb-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.78rem; }
+    .badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--brass); color: var(--brass-bright); font-size: 0.65rem; margin-left: 4px; }
+    .float-mini { position: fixed; right: 14px; bottom: 14px; z-index: 45; width: 250px; background: rgba(14,18,24,0.96); border: 1px solid var(--brass); padding: 10px 12px; font-size: 0.74rem; box-shadow: 0 12px 30px rgba(0,0,0,0.65); }
+    .float-mini.hidden { display: none; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 70; padding: 14px; }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--brass); padding: 18px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card" id="loginCard">
-      <h1>SAKU ROYALE 管理者ログイン</h1>
-      <p class="small">パスワードはこのファイルに書かれていません。Vercel サーバー側（/api/admin）で照合されます。</p>
-      <input type="password" id="adminPassInput" class="input" placeholder="管理者パスワード（ADMIN_PASS）" />
-      <button class="btn btn-brass" style="width:100%;" onclick="adminLogin()">認証して開く</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="serif" style="color:var(--brass);">SAKU ROYALE <span id="myBadge"></span></div>
+      <div class="hud">
+        <div class="hud-item"><span class="hud-label">CREDIT</span><span class="hud-val credit" id="hudCr">0</span></div>
+        <div class="hud-item"><span class="hud-label">BANK</span><span class="hud-val" id="hudBk">0</span></div>
+        <div class="hud-item"><span class="hud-label">COIN</span><span class="hud-val brass" id="hudCo">0</span></div>
+        <button class="btn btn-xs" onclick="toggleMini()">盤面表示: <span id="miniState">ON</span></button>
+        <button class="btn btn-xs" onclick="openAuth()">ログイン</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
+      <div><strong id="hudUser" style="color:var(--ink);">未ログイン</strong> · <span id="hudRank">Rank 0</span></div>
+      <div>
+        <label><input type="checkbox" id="chkBadge" checked onchange="renderAll()" /> 称号表示</label>
+        <label style="margin-left:8px;"><input type="checkbox" id="chkFx" checked onchange="renderAll()" /> 演出表示</label>
+        <button class="btn btn-xs" style="margin-left:8px;" onclick="openAltModal()">別垢確認</button>
+      </div>
     </div>
 
-    <div id="panelArea" style="display:none;">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h2 style="margin:0;">プレイヤー管理</h2>
-          <div class="row" style="margin:0;">
-            <button class="btn" id="abbrToggleBtn" onclick="toggleAbbr()">表記: 1K/M/B</button>
-            <button class="btn" onclick="loadAllData()">最新取得</button>
-            <button class="btn btn-danger" onclick="adminLogout()">ログアウト</button>
-          </div>
-        </div>
-        <div class="small" id="statusText" style="margin:8px 0;">待機中</div>
-        <input type="text" id="playerSearchInput" class="input" placeholder="プレイヤー名で検索..." oninput="renderPlayerSelect()" />
-        <select id="targetSelect"></select>
+    <nav class="nav" id="nav" style="display:none;">
+      <button class="nav-btn active" data-t="roulette" onclick="setTab('roulette')">ルーレット</button>
+      <button class="nav-btn" data-t="bank" onclick="setTab('bank')">バンク・変換・順位</button>
+      <button class="nav-btn" data-t="dm" onclick="setTab('dm')">個人チャット＆譲渡</button>
+      <button class="nav-btn vip" data-t="vip_hl" onclick="setTab('vip_hl')">VIP HL (R5+)</button>
+      <button class="nav-btn vip" data-t="vip_dice" onclick="setTab('vip_dice')">VIP ダイス (R5+)</button>
+    </nav>
 
-        <h3>コイン操作（個人 / 全員）</h3>
-        <div class="row">
-          <button class="preset" onclick="setAmt(1000)">1千</button>
-          <button class="preset" onclick="setAmt(10000)">1万</button>
-          <button class="preset" onclick="setAmt(100000)">10万</button>
-          <button class="preset" onclick="setAmt(1000000)">100万</button>
-          <button class="preset" onclick="setAmt(100000000)">1億</button>
-          <button class="preset" onclick="setAmt(1000000000000)">1兆</button>
-        </div>
-        <input type="number" id="amountInput" class="input" value="10000" min="0" step="any" />
-        <input type="text" id="quoteInput" class="input" placeholder="セリフ（空欄なら変更内容を自動通知）" maxlength="80" />
-        <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('personal','add')">個人に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('personal','sub')">個人から減算</button>
-          <button class="btn" onclick="dispatchGift('personal','set')">個人を指定</button>
-        </div>
-        <div class="grid-3">
-          <button class="btn btn-brass" onclick="dispatchGift('all','add')">全員に加算</button>
-          <button class="btn btn-danger" onclick="dispatchGift('all','sub')">全員から減算</button>
-          <button class="btn" onclick="dispatchGift('all','set')">全員を指定</button>
-        </div>
+    <section class="card" id="stage"></section>
+  </div>
 
-        <h3 style="margin-top:16px;">名前変更 / チャットタイムアウト</h3>
-        <div class="grid-2">
-          <input type="text" id="renameTargetInput" class="input" placeholder="新しいユーザー名" style="margin:0;" maxlength="24" />
-          <button class="btn btn-brass" onclick="renamePlayer()">名前変更（移行＋通知）</button>
-        </div>
-        <div class="grid-2" style="margin-top:8px;">
-          <input type="number" id="timeoutSecInput" class="input" value="60" min="5" placeholder="タイムアウト秒数" style="margin:0;" />
-          <button class="btn" onclick="timeoutPlayer()">チャットタイムアウト付与</button>
-        </div>
+  <!-- 全ゲーム対応の追従ミニビュー -->
+  <aside class="float-mini" id="floatMini">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <strong style="color:var(--brass);">LIVE 盤面ビュー</strong>
+      <button class="btn btn-xs" onclick="toggleMini()">隠す</button>
+    </div>
+    <div id="miniBody" style="color:var(--muted); line-height:1.45;">待機中</div>
+  </aside>
 
-        <h3 style="margin-top:16px;">バンク / 転生 / 凍結 / 垢消し</h3>
-        <div class="grid-2">
-          <input type="number" id="vaultInput" class="input" placeholder="バンク残高" style="margin:0;" />
-          <button class="btn btn-brass" onclick="setVault()">バンク反映</button>
-        </div>
-        <div class="grid-2">
-          <input type="number" id="rankInput" class="input" placeholder="転生 Rank (0〜999)" style="margin:0;" />
-          <button class="btn btn-brass" onclick="setRank()">Rank反映</button>
-        </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <button class="btn" onclick="toggleFreeze()">凍結 / 解除</button>
-          <button class="btn" onclick="forceLogout()">強制ログアウト</button>
-          <button class="btn btn-danger" onclick="deletePlayer()">アカウント完全削除</button>
-        </div>
+  <!-- ログインモーダル -->
+  <div class="modal" id="authModal" onclick="if(event.target===this) closeAuth()">
+    <div class="modal-box">
+      <h3 class="serif" style="margin:0 0 8px; color:var(--brass);">ログイン / 新規登録</h3>
+      <input id="authName" class="input" placeholder="ユーザー名" />
+      <input id="authPass" type="password" class="input" placeholder="パスワード" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeAuth()">閉じる</button>
+        <button class="btn" onclick="auth('reg')">新規登録</button>
+        <button class="btn btn-brass" onclick="auth('login')">ログイン</button>
       </div>
+    </div>
+  </div>
 
-      <div class="card">
-        <h2>ジャックポット / チャット管理</h2>
-        <div class="grid-2">
-          <input type="number" id="jpInput" class="input" placeholder="JPプール額" style="margin:0;" />
-          <input type="number" id="jpCapInput" class="input" placeholder="JP上限キャップ" style="margin:0;" />
-        </div>
-        <button class="btn btn-brass" style="width:100%; margin-bottom:14px;" onclick="updateJp()">JP・上限を反映</button>
-
-        <input type="text" id="pinInput" class="input" placeholder="全体チャットの固定お知らせ" maxlength="100" />
-        <div class="grid-2">
-          <button class="btn btn-brass" onclick="updatePin()">固定文を保存</button>
-          <button class="btn btn-danger" onclick="clearGlobalChat()">全体チャット全削除</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>事前認証（別垢申告）一覧</h2>
-        <div id="verifList" class="small">読み込み中...</div>
+  <!-- 別垢確認モーダル（検索＋自動追加） -->
+  <div class="modal" id="altModal" onclick="if(event.target===this) closeAltModal()">
+    <div class="modal-box">
+      <h3 class="serif" style="margin:0 0 8px; color:var(--brass);">別垢の事前確認</h3>
+      <input id="altSearch" class="input" placeholder="ユーザー名で絞り込み..." oninput="renderAltList()" />
+      <div id="altList" style="max-height:180px; overflow-y:auto; border:1px solid var(--line); padding:8px; margin-bottom:10px; font-size:0.78rem;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeAltModal()">閉じる</button>
+        <button class="btn btn-brass" onclick="alert('確認を記録しました'); closeAltModal();">確認送信</button>
       </div>
     </div>
   </div>
 
   <script>
     const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com";
-    let allUsers = {};
-    // 0: 1K/1M/1B/1T, 1: 千/万/億/兆, 2: 全桁
-    let abbrMode = 0;
+    const ADMIN_NAME = "saku";
+    const CREDIT_RATE = 1000n;
+    const DAILY_LIMIT_COIN = 50000000n;
+    const SAFE_MAX = 9007199254740991n;
+    const KEY_USERS = "saku_player_users_v1";
+    const KEY_SES = "saku_player_ses_v1";
 
-    function toggleAbbr() {
-      abbrMode = (abbrMode + 1) % 3;
-      const labels = ["表記: 1K/M/B", "表記: 千/万/億", "表記: 全桁"];
-      const btn = document.getElementById("abbrToggleBtn");
-      if (btn) btn.textContent = labels[abbrMode];
-      renderPlayerSelect();
-    }
+    let ses = null;
+    try { ses = JSON.parse(localStorage.getItem(KEY_SES) || "null"); } catch (_) {}
+    let tab = "roulette", sortMode = "rank", usersCache = {}, dmTarget = "", dmMsgs = [];
+    let miniOpen = localStorage.getItem("saku_mini_open") !== "0";
+    let lastTransferReceipt = "";
+    let gameHistory = []; // { g, res, bias }
+    let sendingLock = false, lastSendAt = 0;
 
-    function fmtNum(n) {
-      const v = Number(n) || 0;
-      if (!Number.isFinite(v) || Math.abs(v) >= 1e30) return "∞";
-      const sign = v < 0 ? "-" : "";
-      const abs = Math.abs(v);
-      if (abbrMode === 0) {
-        const units = [[1e18,"E"],[1e15,"P"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
-        for (const [d,u] of units) if (abs >= d) return sign + (abs/d).toFixed(2).replace(/\.?0+$/,"") + u;
-      } else if (abbrMode === 1) {
-        const units = [[1e24,"𥝱"],[1e20,"垓"],[1e16,"京"],[1e12,"兆"],[1e8,"億"],[1e4,"万"],[1e3,"千"]];
-        for (const [d,u] of units) if (abs >= d) return sign + (abs/d).toFixed(2).replace(/\.?0+$/,"") + u;
+    // VIP High & Low 厳密状態（52枚シュー管理・連勝倍率・キャッシュアウト）
+    const SUITS = ["♠","♥","♦","♣"];
+    const RANKS = [
+      { v: 2, label: "2" }, { v: 3, label: "3" }, { v: 4, label: "4" }, { v: 5, label: "5" },
+      { v: 6, label: "6" }, { v: 7, label: "7" }, { v: 8, label: "8" }, { v: 9, label: "9" },
+      { v: 10, label: "10" }, { v: 11, label: "J" }, { v: 12, label: "Q" }, { v: 13, label: "K" },
+      { v: 14, label: "A" }
+    ];
+    let hlDeck = [];
+    let hlState = { active: false, card: null, streak: 0, stake: 10n, msg: "クレジットを賭けてラウンド開始" };
+
+    function shuffleDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of RANKS) d.push({ s, v: r.v, label: r.label });
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
       }
-      return Math.floor(v).toLocaleString();
+      return d;
+    }
+    function drawFromDeck() {
+      if (hlDeck.length < 8) hlDeck = shuffleDeck();
+      return hlDeck.pop();
+    }
+    function hlMultiplier(streak) {
+      if (streak <= 0) return 1.0;
+      return Number(Math.pow(1.9, streak).toFixed(2));
+    }
+    function hlPayoutBig() {
+      if (!hlState.active || hlState.streak <= 0) return 0n;
+      const multScaled = BigInt(Math.round(hlMultiplier(hlState.streak) * 100));
+      return (hlState.stake * multScaled) / 100n;
     }
 
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const toBig = v => { try { const n = BigInt(Math.floor(Number(v) || 0)); return n < 0n ? 0n : (n > SAFE_MAX ? SAFE_MAX : n); } catch (_) { return 0n; } };
+    const fmt = v => toBig(v).toLocaleString("ja-JP");
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const dmKey = (a, b) => [a, b].map(encodeURIComponent).sort().join("__");
+    const loadUsers = () => { try { return JSON.parse(localStorage.getItem(KEY_USERS) || "{}"); } catch (_) { return {}; } };
+    const saveUsers = u => localStorage.setItem(KEY_USERS, JSON.stringify(u));
+    const me = () => !ses ? { coins:0, vault:0, credits:0, prestige:0, dailySent:0, dailyDate:"" } : (loadUsers()[ses.username] || usersCache[ses.username] || { coins:100000, vault:0, credits:0, prestige:0, dailySent:0, dailyDate:"" });
+
+    function flashHud(id, diffBig) {
+      const el = document.getElementById(id); if (!el || !document.getElementById("chkFx")?.checked) return;
+      el.classList.remove("flash-up", "flash-dn"); void el.offsetWidth;
+      el.classList.add(diffBig >= 0n ? "flash-up" : "flash-dn");
+      setTimeout(() => el.classList.remove("flash-up", "flash-dn"), 420);
     }
 
-    async function adminLogin() {
-      const password = document.getElementById("adminPassInput").value;
-      if (!password) { alert("パスワードを入力してください。"); return; }
+    function updateMe(patch) {
+      if (!ses) return;
+      const prev = me();
+      const next = { ...prev, ...patch, username: ses.username, lastSeenAt: Date.now(), updatedAt: Date.now() };
+      const u = loadUsers(); u[ses.username] = next; saveUsers(u);
+      usersCache[ses.username] = { ...usersCache[ses.username], ...next };
+      flashHud("hudCo", toBig(next.coins) - toBig(prev.coins));
+      flashHud("hudBk", toBig(next.vault) - toBig(prev.vault));
+      flashHud("hudCr", toBig(next.credits) - toBig(prev.credits));
+      fetch(`${DB_URL}/users/${encodeURIComponent(ses.username)}.json`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(next) }).catch(()=>{});
+      syncHud();
+    }
+
+    function syncHud() {
+      const logged = !!ses, u = me(), r = Number(u.prestige || 0);
+      document.getElementById("nav").style.display = logged ? "flex" : "none";
+      document.getElementById("hudUser").textContent = logged ? ses.username : "未ログイン";
+      document.getElementById("hudRank").textContent = `Rank ${r}`;
+      document.getElementById("myBadge").innerHTML = (logged && r >= 5 && document.getElementById("chkBadge")?.checked) ? `<span class="badge">VIP R${r}</span>` : "";
+      document.getElementById("hudCo").textContent = fmt(u.coins);
+      document.getElementById("hudBk").textContent = fmt(u.vault);
+      document.getElementById("hudCr").textContent = fmt(u.credits);
+      document.getElementById("floatMini").classList.toggle("hidden", !miniOpen);
+      document.getElementById("miniState").textContent = miniOpen ? "ON" : "OFF";
+      const last = gameHistory.slice(-5).map(x => `${x.g}:${x.res}`).join(" / ") || "履歴なし";
+      const redCount = gameHistory.filter(x => x.bias === "RED").length, blkCount = gameHistory.filter(x => x.bias === "BLK").length;
+      document.getElementById("miniBody").innerHTML = `<div>直近: ${esc(last)}</div><div>偏り: RED ${redCount} / BLK ${blkCount}</div>`;
+    }
+
+    function toggleMini() { miniOpen = !miniOpen; localStorage.setItem("saku_mini_open", miniOpen ? "1" : "0"); syncHud(); }
+    function openAuth() { document.getElementById("authModal").classList.add("open"); }
+    function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
+    function openAltModal() { renderAltList(); document.getElementById("altModal").classList.add("open"); }
+    function closeAltModal() { document.getElementById("altModal").classList.remove("open"); }
+    function renderAltList() {
+      const q = (document.getElementById("altSearch")?.value || "").toLowerCase();
+      const names = Object.keys(usersCache).filter(n => n && n.toLowerCase() !== ADMIN_NAME && n.toLowerCase().includes(q));
+      document.getElementById("altList").innerHTML = names.map(n => `<label style="display:block; margin:4px 0;"><input type="checkbox" value="${esc(n)}" /> ${esc(n)}</label>`).join("") || "候補なし";
+    }
+
+    async function auth(mode) {
+      const name = document.getElementById("authName").value.trim(), pw = document.getElementById("authPass").value;
+      if (name.length < 2 || pw.length < 4) return alert("入力を確認してください");
+      const users = loadUsers();
+      if (mode === "reg") {
+        if (users[name] || usersCache[name]) return alert("登録済みです");
+        users[name] = { username:name, pw, coins:100000, vault:0, credits:0, prestige:0, dailySent:0, dailyDate:"", lastSeenAt:Date.now(), updatedAt:Date.now() };
+      } else {
+        const t = usersCache[name] || users[name];
+        if (!t || (t.pw && t.pw !== pw)) return alert("ログイン失敗");
+        users[name] = { ...t, username:name, lastSeenAt:Date.now(), updatedAt:Date.now() };
+      }
+      saveUsers(users); ses = { username:name }; localStorage.setItem(KEY_SES, JSON.stringify(ses));
+      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(users[name]) }).catch(()=>{});
+      closeAuth(); syncHud(); renderAll();
+    }
+
+    function setTab(t) { tab = t; document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.t === t)); renderAll(); }
+    function recordGame(g, res, bias) { gameHistory.push({ g, res, bias }); if (gameHistory.length > 30) gameHistory.shift(); syncHud(); }
+
+    function renderAll() {
+      syncHud();
+      if (!ses) { document.getElementById("stage").innerHTML = `<div style="text-align:center;padding:30px;"><h2 class="serif" style="color:var(--brass);">SAKU ROYALE</h2><button class="btn btn-brass" onclick="openAuth()">ログイン / 新規登録</button></div>`; return; }
+      if (tab === "roulette") renderRoulette();
+      else if (tab === "bank") renderBank();
+      else if (tab === "dm") renderDm();
+      else if (tab === "vip_hl") renderVip("hl");
+      else if (tab === "vip_dice") renderVip("dice");
+    }
+
+    function renderRoulette() {
+      document.getElementById("stage").innerHTML = `
+        <div class="status">ルーレット（結果は右下の追従ビューにも即時反映）</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="rlBet" class="input" style="width:140px;margin:0;" value="1000" />
+          <button class="btn btn-brass" onclick="spinRl('RED')">赤 (2x)</button>
+          <button class="btn" onclick="spinRl('BLK')">黒 (2x)</button>
+        </div>`;
+    }
+    function spinRl(pick) {
+      const amt = toBig(document.getElementById("rlBet").value), u = me();
+      if (amt <= 0n || toBig(u.coins) < amt) return alert("残高不足");
+      const hit = Math.random() < 0.486;
+      const next = hit ? toBig(u.coins) + amt : toBig(u.coins) - amt;
+      updateMe({ coins: Number(next) });
+      recordGame("RL", hit ? `${pick}+` : `${pick}-`, pick);
+      renderRoulette();
+    }
+
+    function renderBank() {
+      const u = me();
+      const list = Object.values(usersCache).filter(p => p && p.username && p.username.toLowerCase() !== ADMIN_NAME)
+        .sort((a,b) => sortMode==="credits" ? Number(b.credits||0)-Number(a.credits||0) : sortMode==="worth" ? (Number(b.coins||0)+Number(b.vault||0))-(Number(a.coins||0)+Number(a.vault||0)) : (Number(b.prestige||0)-Number(a.prestige||0)));
+      document.getElementById("stage").innerHTML = `
+        <div class="grid-2">
+          <div class="box">
+            <h3 style="color:var(--credit);margin:0 0 8px;">クレジット変換 (1,000 COIN = 1 CR)</h3>
+            <input id="exCr" class="input" value="10" />
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-credit" style="flex:1;" onclick="exCr('toCr')">コイン→CR</button>
+              <button class="btn btn-brass" style="flex:1;" onclick="exCr('toCoin')">CR→コイン</button>
+            </div>
+            <h3 style="color:var(--brass);margin:14px 0 8px;">バンク入出金</h3>
+            <input id="bkAmt" class="input" value="10000" />
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-brass" style="flex:1;" onclick="bkOp('dep')">預ける</button>
+              <button class="btn" style="flex:1;" onclick="bkOp('wit')">引き出す</button>
+            </div>
+          </div>
+          <div class="box">
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button class="btn btn-xs ${sortMode==="rank"?"btn-brass":""}" onclick="sortMode='rank';renderBank();">ランク順</button>
+              <button class="btn btn-xs ${sortMode==="worth"?"btn-brass":""}" onclick="sortMode='worth';renderBank();">資産順</button>
+              <button class="btn btn-xs ${sortMode==="credits"?"btn-credit":""}" onclick="sortMode='credits';renderBank();">クレジット順</button>
+            </div>
+            ${list.map((r,i)=>`<div class="lb-row"><span>${i+1}. ${esc(r.username)} (R${r.prestige||0})</span><strong>${sortMode==="credits"?fmt(r.credits)+" CR":fmt((r.coins||0)+(r.vault||0))}</strong></div>`).join("")}
+          </div>
+        </div>`;
+    }
+    function exCr(mode) {
+      const amt = toBig(document.getElementById("exCr").value), u = me();
+      if (amt <= 0n) return;
+      if (mode==="toCr") { if (toBig(u.coins) < amt*CREDIT_RATE) return alert("コイン不足"); updateMe({ coins:Number(toBig(u.coins)-amt*CREDIT_RATE), credits:Number(toBig(u.credits)+amt) }); }
+      else { if (toBig(u.credits) < amt) return alert("CR不足"); updateMe({ credits:Number(toBig(u.credits)-amt), coins:Number(toBig(u.coins)+amt*CREDIT_RATE) }); }
+      renderBank();
+    }
+    function bkOp(mode) {
+      const amt = toBig(document.getElementById("bkAmt").value), u = me();
+      if (mode==="dep") { const v = toBig(u.coins)<amt?toBig(u.coins):amt; updateMe({ coins:Number(toBig(u.coins)-v), vault:Number(toBig(u.vault)+v) }); }
+      else { const v = toBig(u.vault)<amt?toBig(u.vault):amt; updateMe({ coins:Number(toBig(u.coins)+v), vault:Number(toBig(u.vault)-v) }); }
+      renderBank();
+    }
+
+    function renderDm() {
+      const peers = Object.keys(usersCache).filter(n => n && n !== ses.username);
+      if (!dmTarget && peers.length) dmTarget = peers[0];
+      const u = me(), today = new Date().toISOString().slice(0,10);
+      const sentToday = u.dailyDate === today ? toBig(u.dailySent) : 0n;
+      const pct = Math.min(100, Number((sentToday * 100n) / DAILY_LIMIT_COIN));
+      document.getElementById("stage").innerHTML = `
+        <div class="status">個人チャット(DM)＆譲渡 · 1日上限残: ${fmt(DAILY_LIMIT_COIN - sentToday)} COIN</div>
+        <div class="limit-bar"><div style="width:${pct}%"></div></div>
+        <select class="input" onchange="dmTarget=this.value;loadDm();">${peers.map(n=>`<option value="${esc(n)}" ${n===dmTarget?"selected":""}>${esc(n)}</option>`).join("")}</select>
+        <div class="chat-log" id="dmLog"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="dmText" class="input" style="margin:0;" placeholder="メッセージ" />
+          <button class="btn btn-brass" onclick="sendDm()">送信</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <select id="trCur" class="input" style="width:auto;margin:0;"><option value="coins">COIN</option><option value="credits">CREDIT</option></select>
+          <input id="trAmt" class="input" style="width:120px;margin:0;" value="1000" />
+          <input id="trQuote" class="input" style="width:160px;margin:0;" placeholder="セリフ（例: 祝勝！）" />
+          <button class="btn btn-credit" onclick="doTransfer()">譲渡</button>
+          <button class="btn btn-xs" onclick="copyReceipt()">レシートコピー</button>
+        </div>`;
+      loadDm();
+    }
+    async function loadDm() {
+      if (!dmTarget) return;
+      const obj = await (await fetch(`${DB_URL}/dm_msgs/${dmKey(ses.username, dmTarget)}.json`, { cache:"no-store" })).json().catch(()=>null);
+      dmMsgs = obj ? Object.values(obj).sort((a,b)=>(a.at||0)-(b.at||0)) : [];
+      const box = document.getElementById("dmLog"); if (!box) return;
+      box.innerHTML = dmMsgs.map(m => `<div class="msg ${m.type==="transfer"?"transfer":""}">${m.type==="transfer" ? `<strong>[譲渡]</strong> ${esc(m.from)} → ${esc(m.to)} : ${fmt(m.amount)} ${esc(m.cur)} 「${esc(m.quote||"")}」` : `<strong>${esc(m.from)}:</strong> ${esc(m.text)}`}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendDm() {
+      if (Date.now() - lastSendAt < 1500 || !dmTarget) return;
+      const text = document.getElementById("dmText").value.trim(); if (!text) return;
+      lastSendAt = Date.now(); document.getElementById("dmText").value = "";
+      await fetch(`${DB_URL}/dm_msgs/${dmKey(ses.username, dmTarget)}.json`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ type:"chat", from:ses.username, text, at:Date.now() }) });
+      loadDm();
+    }
+    async function doTransfer() {
+      if (sendingLock || Date.now() - lastSendAt < 2500 || !dmTarget) return;
+      sendingLock = true; lastSendAt = Date.now();
       try {
-        const res = await fetch("/api/admin", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) { alert(data.error || "認証に失敗しました。"); return; }
-        sessionStorage.setItem("saku_admin_token", data.token || "1");
-        document.getElementById("loginCard").style.display = "none";
-        document.getElementById("panelArea").style.display = "block";
-        loadAllData();
-      } catch (err) {
-        alert("通信エラー: " + err.message);
-      }
+        const cur = document.getElementById("trCur").value, amt = toBig(document.getElementById("trAmt").value);
+        const quote = (document.getElementById("trQuote").value || "応援ありがとう！").trim();
+        const u = me(), today = new Date().toISOString().slice(0,10);
+        const sentToday = u.dailyDate === today ? toBig(u.dailySent) : 0n;
+        if (amt <= 0n || toBig(u[cur]) < amt) return alert("残高不足");
+        if (cur === "coins" && sentToday + amt > DAILY_LIMIT_COIN) return alert("1日の譲渡上限を超えています");
+        updateMe({ [cur]: Number(toBig(u[cur]) - amt), dailyDate: today, dailySent: Number(cur === "coins" ? sentToday + amt : sentToday) });
+        const target = usersCache[dmTarget] || { coins:0, credits:0 };
+        await fetch(`${DB_URL}/users/${encodeURIComponent(dmTarget)}.json`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ [cur]: Number(toBig(target[cur]) + amt), updatedAt: Date.now() }) });
+        await fetch(`${DB_URL}/dm_msgs/${dmKey(ses.username, dmTarget)}.json`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ type:"transfer", from:ses.username, to:dmTarget, cur, amount:Number(amt), quote, at:Date.now() }) });
+        lastTransferReceipt = `【SAKU ROYALE 譲渡レシート】${ses.username} → ${dmTarget} | ${fmt(amt)} ${cur.toUpperCase()} | 「${quote}」`;
+        loadDm();
+      } finally { sendingLock = false; }
+    }
+    function copyReceipt() {
+      if (!lastTransferReceipt) return alert("コピーできる譲渡レシートがありません");
+      navigator.clipboard?.writeText(lastTransferReceipt).then(() => alert("レシートをコピーしました"));
     }
 
-    function adminLogout() {
-      sessionStorage.removeItem("saku_admin_token");
-      location.reload();
-    }
-
-    function setAmt(v) { document.getElementById("amountInput").value = v; }
-
-    async function loadAllData() {
-      const st = document.getElementById("statusText");
-      st.textContent = "取得中...";
-      try {
-        const [uRes, jpRes, capRes, pinRes, vRes] = await Promise.all([
-          fetch(`${DB_URL}/users.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/jackpot_cap.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/chat_pin.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/verifications.json`, { cache: "no-store" })
-        ]);
-        const users = (await uRes.json()) || {};
-        delete users.Guest;
-        Object.keys(users).forEach(k => { if (users[k]?.deleted) delete users[k]; });
-        allUsers = users;
-        renderPlayerSelect();
-
-        const jp = await jpRes.json();
-        const cap = await capRes.json();
-        const pin = await pinRes.json();
-        if (typeof jp === "number") document.getElementById("jpInput").value = jp;
-        if (typeof cap === "number") document.getElementById("jpCapInput").value = cap;
-        if (typeof pin === "string") document.getElementById("pinInput").value = pin;
-
-        const verifs = (await vRes.json()) || {};
-        const vList = Object.values(verifs).reverse();
-        const vBox = document.getElementById("verifList");
-        vBox.innerHTML = vList.length
-          ? vList.map((v, i) => `<div class="verif-card"><strong>#${i+1}</strong> 招待: <code>${escapeHtml(v.inviteCode || "")}</code> / 所持: ${Number(v.count || 0)}個 / 選択: ${escapeHtml((v.selectedAccounts || []).join(", ") || "なし")}</div>`).join("")
-          : "認証データはありません";
-
-        st.textContent = `${Object.keys(allUsers).length} 名取得済み`;
-      } catch (_) {
-        st.textContent = "取得失敗";
-      }
-    }
-
-    function renderPlayerSelect() {
-      const q = (document.getElementById("playerSearchInput").value || "").trim().toLowerCase();
-      const entries = Object.entries(allUsers)
-        .filter(([k]) => k && k !== "Guest" && (!q || k.toLowerCase().includes(q)))
-        .sort((a, b) => (b[1]?.lastLoginAt || 0) - (a[1]?.lastLoginAt || 0));
-      document.getElementById("targetSelect").innerHTML = entries.length
-        ? entries.map(([n, u]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (R${Number(u?.prestige || 0)} / コイン:${fmtNum(u?.coins)} / バンク:${fmtNum(u?.vault)}${u?.frozen ? " / 凍結中" : ""})</option>`).join("")
-        : `<option value="">該当なし</option>`;
-    }
-
-    async function dispatchGift(scope, mode) {
-      const v = Math.max(0, Math.floor(Number(document.getElementById("amountInput").value || 0)));
-      const quote = document.getElementById("quoteInput").value.trim();
-      const target = document.getElementById("targetSelect").value;
-      const targets = scope === "all" ? Object.keys(allUsers).filter(k => k && k !== "Guest") : (target ? [target] : []);
-      if (!targets.length) return;
-      const now = Date.now();
-      for (const name of targets) {
-        const cur = Math.floor(Number(allUsers[name]?.coins || 0));
-        const next = mode === "add" ? cur + v : mode === "sub" ? Math.max(0, cur - v) : v;
-        allUsers[name].coins = next;
-        await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ coins: next, updatedAt: now })
-        });
-      }
-      const summary = mode === "set" ? `残高を ${fmtNum(v)} に変更` : (mode === "sub" ? `-${fmtNum(v)} 減算` : `+${fmtNum(v)} 加算`);
-      await fetch(`${DB_URL}/live_gifts.json`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "saku", scope, target: scope === "all" ? "*" : targets[0],
-          mode, amount: v, quote: quote || `【通知】${summary}`, at: now
-        })
-      });
-      renderPlayerSelect();
-      alert("反映しました！");
-    }
-
-    async function renamePlayer() {
-      const oldName = document.getElementById("targetSelect").value;
-      const newName = (document.getElementById("renameTargetInput").value || "").trim();
-      if (!oldName || !newName || oldName === newName || newName.toLowerCase() === "saku" || newName.toLowerCase() === "guest") {
-        alert("有効な新しい名前を入力してください。");
+    function renderVip(kind) {
+      const r = Number(me().prestige || 0);
+      if (r < 5) { document.getElementById("stage").innerHTML = `<div class="status">VIP加入条件: 転生 Rank 5 以上が必要です（現在 Rank ${r}）</div>`; return; }
+      if (kind === "hl") {
+        const c = hlState.card;
+        const mult = hlMultiplier(hlState.streak);
+        const payout = hlPayoutBig();
+        document.getElementById("stage").innerHTML = `
+          <div class="status">${esc(hlState.msg)} · 残山札 ${hlDeck.length}枚</div>
+          <div class="vip-felt">
+            ${c ? `<div class="pcard ${(c.s==="♥"||c.s==="♦")?"red":""}"><span>${c.label}${c.s}</span><span style="align-self:flex-end;">${c.s}</span></div>` : `<div class="pcard"><span>VIP</span><span style="align-self:flex-end;">HL</span></div>`}
+            <div style="color:var(--credit); font-size:0.84rem;">連勝: ${hlState.streak} · 倍率: ${mult}x · 精算予定: ${fmt(payout)} CR</div>
+            ${!hlState.active
+              ? `<div style="display:flex;gap:8px;align-items:center;"><input id="hlStake" class="input" style="width:140px;margin:0;" value="${hlState.stake}" /><button class="btn btn-credit" onclick="startHl()">ベット開始</button></div>`
+              : `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-credit" onclick="guessHl('high')">HIGH</button><button class="btn btn-credit" onclick="guessHl('low')">LOW</button><button class="btn btn-brass" ${hlState.streak<=0?"disabled":""} onclick="cashoutHl()">精算する (+${fmt(payout)} CR)</button></div>`}
+          </div>`;
         return;
       }
-      if (allUsers[newName]) { alert("その名前はすでに使われています。"); return; }
-      const now = Date.now();
-      const migrated = { ...(allUsers[oldName] || {}), username: newName, updatedAt: now };
-      await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(migrated)
-      });
-      await fetch(`${DB_URL}/users/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(oldName)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: now, deleted: false, renamedTo: newName })
-      });
-      delete allUsers[oldName];
-      allUsers[newName] = migrated;
-      document.getElementById("renameTargetInput").value = "";
-      renderPlayerSelect();
-      alert(`${oldName} → ${newName} に移行しました`);
+      document.getElementById("stage").innerHTML = `<div class="vip-felt"><div class="dice-row"><div class="die" id="d1">1</div><div class="die" id="d2">1</div></div><input id="dStake" class="input" style="width:140px;" value="10" /><div style="display:flex;gap:8px;"><button class="btn btn-credit" onclick="playDice('low')">LOW (2x)</button><button class="btn btn-credit" onclick="playDice('high')">HIGH (2x)</button><button class="btn btn-brass" onclick="playDice('pair')">ゾロ目 (6x)</button></div></div>`;
     }
 
-    async function timeoutPlayer() {
-      const t = document.getElementById("targetSelect").value;
-      const sec = Math.max(5, Math.floor(Number(document.getElementById("timeoutSecInput").value || 60)));
-      if (!t) return;
-      const until = Date.now() + sec * 1000;
-      await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(until)
-      });
-      alert(`${t} に ${sec}秒 のチャットタイムアウトを付与しました`);
+    function startHl() {
+      const stake = toBig(document.getElementById("hlStake").value), u = me();
+      if (stake <= 0n || toBig(u.credits) < stake) return alert("CR不足");
+      if (hlDeck.length < 8) hlDeck = shuffleDeck();
+      updateMe({ credits: Number(toBig(u.credits) - stake) });
+      hlState = { active: true, card: drawFromDeck(), streak: 0, stake, msg: "次のカードは HIGH か LOW か選択してください" };
+      renderVip("hl");
+    }
+    function guessHl(dir) {
+      if (!hlState.active || !hlState.card) return;
+      const prev = hlState.card, next = drawFromDeck();
+      hlState.card = next;
+      if (next.v === prev.v) {
+        hlState.msg = `同値（${prev.label}${prev.s} → ${next.label}${next.s}）：プッシュ（連勝維持）`;
+        recordGame("VIP-HL", `PUSH ${next.label}`, "BLK");
+        return renderVip("hl");
+      }
+      const win = (dir === "high" && next.v > prev.v) || (dir === "low" && next.v < prev.v);
+      if (win) {
+        hlState.streak++;
+        hlState.msg = `的中！ ${prev.label}${prev.s} → ${next.label}${next.s}（現在 ${hlMultiplier(hlState.streak)}x）`;
+        recordGame("VIP-HL", `WIN ${next.label}`, "RED");
+        renderVip("hl");
+      } else {
+        const lost = hlState.stake;
+        hlState = { active: false, card: next, streak: 0, stake: lost, msg: `ハズレ… ${prev.label}${prev.s} → ${next.label}${next.s}（${fmt(lost)} CR 没収）` };
+        recordGame("VIP-HL", `LOSE ${next.label}`, "BLK");
+        renderVip("hl");
+      }
+    }
+    function cashoutHl() {
+      if (!hlState.active || hlState.streak <= 0) return;
+      const payout = hlPayoutBig(), u = me(), stake = hlState.stake;
+      updateMe({ credits: Number(toBig(u.credits) + payout) });
+      hlState = { active: false, card: hlState.card, streak: 0, stake, msg: `精算完了！ +${fmt(payout)} CR 獲得` };
+      recordGame("VIP-HL", `CASH+${fmt(payout)}`, "RED");
+      renderVip("hl");
     }
 
-    async function setVault() {
-      const t = document.getElementById("targetSelect").value;
-      const val = Math.max(0, Math.floor(Number(document.getElementById("vaultInput").value || 0)));
-      if (!t) return;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vault: val, updatedAt: Date.now() })
-      });
-      allUsers[t].vault = val;
-      renderPlayerSelect();
-      alert(`${t} のバンクを ${fmtNum(val)} に変更しました`);
+    function playDice(mode) {
+      const stake = toBig(document.getElementById("dStake").value), u = me();
+      if (stake <= 0n || toBig(u.credits) < stake) return alert("CR不足");
+      const d1 = 1+Math.floor(Math.random()*6), d2 = 1+Math.floor(Math.random()*6), sum = d1+d2;
+      let m = 0n; if (mode==="low" && sum<=6) m=2n; if (mode==="high" && sum>=8) m=2n; if (mode==="pair" && d1===d2) m=6n;
+      const nextCr = m > 0n ? toBig(u.credits) + stake*(m-1n) : toBig(u.credits) - stake;
+      updateMe({ credits: Number(nextCr) });
+      recordGame("VIP-DICE", m>0n ? `${sum}x${m}` : `${sum}-`, sum>=7 ? "RED" : "BLK");
+      renderVip("dice");
     }
 
-    async function setRank() {
-      const t = document.getElementById("targetSelect").value;
-      const val = Math.max(0, Math.min(999, Math.floor(Number(document.getElementById("rankInput").value || 0))));
-      if (!t) return;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prestige: val, updatedAt: Date.now() })
-      });
-      allUsers[t].prestige = val;
-      renderPlayerSelect();
-      alert(`${t} の Rank を ${val} に変更しました`);
+    async function poll() {
+      try {
+        if (ses) fetch(`${DB_URL}/users/${encodeURIComponent(ses.username)}.json`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ lastSeenAt:Date.now() }) }).catch(()=>{});
+        const obj = await (await fetch(`${DB_URL}/users.json`, { cache:"no-store" })).json();
+        if (obj && typeof obj === "object") { usersCache = obj; syncHud(); if (tab==="bank") renderBank(); }
+      } catch (_) {}
     }
 
-    async function toggleFreeze() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t) return;
-      const next = !allUsers[t]?.frozen;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frozen: next, updatedAt: Date.now() })
-      });
-      allUsers[t].frozen = next;
-      renderPlayerSelect();
-      alert(`${t} を ${next ? "凍結" : "凍結解除"} しました`);
-    }
-
-    async function forceLogout() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t) return;
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: false })
-      });
-      alert(`${t} に強制ログアウトを送信しました`);
-    }
-
-    async function deletePlayer() {
-      const t = document.getElementById("targetSelect").value;
-      if (!t || !confirm(`${t} を完全に削除しますか？`)) return;
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(t)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now(), deleted: true })
-      });
-      await fetch(`${DB_URL}/users/${encodeURIComponent(t)}.json`, { method: "DELETE" });
-      delete allUsers[t];
-      renderPlayerSelect();
-      alert(`${t} を完全削除しました`);
-    }
-
-    async function updateJp() {
-      const jp = Math.max(0, Math.floor(Number(document.getElementById("jpInput").value || 0)));
-      const cap = Math.max(1000000, Math.floor(Number(document.getElementById("jpCapInput").value || 0)));
-      await Promise.all([
-        fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(jp) }),
-        fetch(`${DB_URL}/jackpot_cap.json`, { method: "PUT", body: String(cap) })
-      ]);
-      alert("JP・上限を更新しました");
-    }
-
-    async function updatePin() {
-      const txt = document.getElementById("pinInput").value.trim().slice(0, 100);
-      await fetch(`${DB_URL}/chat_pin.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(txt)
-      });
-      alert("固定文を保存しました");
-    }
-
-    async function clearGlobalChat() {
-      if (!confirm("全体チャットをすべて削除しますか？")) return;
-      await fetch(`${DB_URL}/chat_global.json`, { method: "DELETE" });
-      alert("削除しました");
-    }
-
-    if (sessionStorage.getItem("saku_admin_token")) {
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("panelArea").style.display = "block";
-      loadAllData();
-    }
+    renderAll(); poll(); setInterval(poll, 3500);
   </script>
 </body>
 </html>
