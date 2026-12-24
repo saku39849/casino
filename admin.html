@@ -109,7 +109,7 @@
         <div style="margin-top:14px; font-size:0.76rem; color:var(--muted); line-height:1.6;">
           <div>・DBルート: <span class="mono">https://saku-casino-db-default-rtdb.firebaseio.com/s9</span></div>
           <div>・副官解除: 付与時に <code>adjutant_backups/{name}</code> へ退避した残高へ復元</div>
-          <div>・API連携（任意）: <code>/api/admin/balance</code>, <code>/api/admin/adjutant</code>, <code>/api/admin/reset</code></div>
+          <div>・API連携（任意）: <code>/api/admin/balance</code>, <code>/api/admin/adjutant</code>, <code>/api/admin/restore</code>, <code>/api/admin/reset</code></div>
         </div>
       </div>
     </section>
@@ -123,6 +123,11 @@
         <h2>別垢の事前確認ログ（可変枠・複数選択）</h2>
         <div id="verifListBox">読み込み中...</div>
       </div>
+    </section>
+
+    <section class="card">
+      <h2>削除済みアカウント一覧（垢復活）</h2>
+      <div id="deletedUserListBox">読み込み中...</div>
     </section>
   </main>
 
@@ -152,6 +157,7 @@
         ]);
         usersCache = (usersObj && typeof usersObj === "object") ? usersObj : {};
         const entries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && !u.deleted);
+        const deletedEntries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && u.deleted);
 
         let sumBank = 0, sumCr = 0;
         entries.forEach(([, u]) => {
@@ -186,6 +192,19 @@
               </div>
             </div>`).join("")
           : `<div class="mono">登録ユーザーはまだいません</div>`;
+
+        document.getElementById("deletedUserListBox").innerHTML = deletedEntries.length
+          ? deletedEntries.map(([k, u]) => `
+            <div class="row-item">
+              <div>
+                <strong>${esc(k)}</strong> <span class="tag">削除済み</span>
+                <div class="mono">BANK:${fmt(u.vault)} / COIN:${fmt(u.coins)} / CR:${fmt(u.credits)}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-brass" onclick="restoreUser('${escJs(k)}')">垢復活</button>
+              </div>
+            </div>`).join("")
+          : `<div class="mono">削除済みアカウントはありません</div>`;
 
         const vList = (verifObj && typeof verifObj === "object") ? Object.entries(verifObj).reverse() : [];
         document.getElementById("verifListBox").innerHTML = vList.length
@@ -225,7 +244,6 @@
       const now = Date.now();
       for (const name of targets) {
         const cur = usersCache[name] || {};
-        // 副官でも明示的な管理操作は反映する（∞残高のコイン/BANK/CRは保持しつつprestigeやバックアップも更新）
         if (cur.subAdmin && currency !== "prestige") {
           const bk = await (await fetch(`${DB_URL}/adjutant_backups/${encodeURIComponent(name)}.json`, { cache: "no-store" })).json().catch(() => null);
           if (bk) {
@@ -310,6 +328,23 @@
       if (!confirm(`${name} を削除しますか？`)) return;
       await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, updatedAt: Date.now() }) });
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, at: Date.now() }) });
+      refreshAll();
+    }
+
+    async function restoreUser(name) {
+      if (!confirm(`${name} のアカウントを復元しますか？`)) return;
+      const apiRes = await fetch("/api/admin/restore", {
+        method: "POST", headers: adminHeaders(),
+        body: JSON.stringify({ season: "S9", username: name, target: name, targetUser: name })
+      }).catch(() => null);
+      if (apiRes && apiRes.ok) { refreshAll(); return; }
+
+      const now = Date.now();
+      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deleted: false, restoredAt: now, updatedAt: now })
+      });
+      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
       refreshAll();
     }
 
