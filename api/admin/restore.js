@@ -1,45 +1,68 @@
+import { buildDbUrl } from "../_firebaseAdmin.js";
+
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
 
   const key = req.headers["x-admin-key"] || req.body?.adminKey;
   if (!process.env.ADMIN_API_KEY || key !== process.env.ADMIN_API_KEY) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
-  const dbUrl = (process.env.FIREBASE_DB_URL || "").replace(/\/+$/, "");
-  const secret = process.env.FIREBASE_DB_SECRET;
-  const { username } = req.body || {};
-  if (!username || !dbUrl || !secret) {
-    return res.status(400).json({ error: "Missing params" });
+  const dbUrl = process.env.FIREBASE_DB_URL;
+  if (!dbUrl) {
+    return res.status(500).json({ ok: false, error: "Missing Firebase DB config" });
   }
 
-  const auth = `?auth=${encodeURIComponent(secret)}`;
+  const { username, reason = "" } = req.body || {};
+  if (!username) {
+    return res.status(400).json({ ok: false, error: "Missing username" });
+  }
+
+  const namespace = process.env.S9_NAMESPACE || "s9";
   const enc = encodeURIComponent(username);
-  const userUrl = `${dbUrl}/s9/users/${enc}.json${auth}`;
-  const archiveUrl = `${dbUrl}/s9/deletedUsers/${enc}.json${auth}`;
-  const logoutUrl = `${dbUrl}/s9/forced_logouts/${enc}.json${auth}`;
+  const now = Date.now();
 
-  const [userRes, archRes] = await Promise.all([fetch(userUrl), fetch(archiveUrl)]);
-  const user = await userRes.json().catch(() => null);
-  const arch = await archRes.json().catch(() => null);
+  const [userDb, backupDb, logDb] = await Promise.all([
+    buildDbUrl(dbUrl, `${namespace}/users/${enc}`),
+    buildDbUrl(dbUrl, `${namespace}/deleted_users/${enc}`),
+    buildDbUrl(dbUrl, `${namespace}/adminLogs`),
+  ]);
 
-  if (user && typeof user === "object") {
-    await fetch(userUrl, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ deleted: false, restoredAt: Date.now() }),
-    });
-  } else if (arch && typeof arch === "object") {
-    const { deletedAt, deletedBy, deleteReason, ...rest } = arch;
-    await fetch(userUrl, {
+  if (!userDb || !backupDb || !logDb) {
+    return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+  }
+
+  try {
+    const [userRes, bkRes] = await Promise.all([fetch(userDb.url), fetch(backupDb.url)]);
+    const curUser = await userRes.json().catch(() => null);
+    const bkUser = await bkRes.json().catch(() => null);
+
+    const restored = {
+      ...(bkUser && typeof bkUser === "object" ? bkUser : {}),
+      ...(curUser && typeof curUser === "object" ? curUser : {}),
+      deleted: false,
+      restoredAt: now,
+      updatedAt: now,
+    };
+
+    const putRes = await fetch(userDb.url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...rest, deleted: false, restoredAt: Date.now() }),
+      body: JSON.stringify(restored),
     });
-  } else {
-    return res.status(404).json({ error: "User not found" });
-  }
+    if (!putRes.ok) {
+      return res.status(502).json({ ok: false, error: "Failed to restore user" });
+    }
 
-  await fetch(logoutUrl, { method: "DELETE" }).catch(() => {});
-  return res.status(200).json({ ok: true, username });
+    await fetch(backupDb.url, { method: "DELETE" }).catch(() => {});
+    await fetch(logDb.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "restore_user", target: username, reason, at: now }),
+    }).catch(() => {});
+
+    return res.status(200).json({ ok: true, username });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err?.message || "Internal error" });
+  }
 }
