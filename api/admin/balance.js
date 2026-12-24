@@ -1,3 +1,5 @@
+import { buildDbUrl } from "../_firebaseAdmin.js";
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
 
@@ -6,9 +8,8 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
-  const dbUrl = (process.env.FIREBASE_DB_URL || "").replace(/\/+$/, "");
-  const secret = process.env.FIREBASE_DB_SECRET;
-  if (!dbUrl || !secret) {
+  const dbUrl = process.env.FIREBASE_DB_URL;
+  if (!dbUrl) {
     return res.status(500).json({ ok: false, error: "Missing Firebase DB config" });
   }
 
@@ -35,21 +36,24 @@ export default async function handler(req, res) {
   }
 
   const namespace = process.env.S9_NAMESPACE || "s9";
-  const auth = `?auth=${encodeURIComponent(secret)}`;
-  const usersUrl = `${dbUrl}/${namespace}/users.json${auth}`;
+  const usersDb = await buildDbUrl(dbUrl, `${namespace}/users`);
+  if (!usersDb) {
+    return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+  }
 
   try {
-    const usersRes = await fetch(usersUrl);
+    const usersRes = await fetch(usersDb.url);
     if (!usersRes.ok) {
       return res.status(502).json({ ok: false, error: "Failed to load users" });
     }
     const users = (await usersRes.json()) || {};
 
-    const targets = scope === "all"
-      ? Object.keys(users).filter((k) => k && k !== "Guest" && users[k] && !users[k].deleted)
-      : resolvedTarget
-      ? [resolvedTarget]
-      : [];
+    const targets =
+      scope === "all"
+        ? Object.keys(users).filter((k) => k && k !== "Guest" && users[k] && !users[k].deleted)
+        : resolvedTarget
+        ? [resolvedTarget]
+        : [];
 
     if (!targets.length) {
       return res.status(404).json({ ok: false, error: "Target user not found" });
@@ -63,16 +67,28 @@ export default async function handler(req, res) {
       const cur = users[name];
       if (!cur || typeof cur !== "object") continue;
 
+      const enc = encodeURIComponent(name);
+
       if (cur.subAdmin && currency !== "prestige") {
-        const bkUrl = `${dbUrl}/${namespace}/adjutant_backups/${encodeURIComponent(name)}.json${auth}`;
-        const bk = await (await fetch(bkUrl)).json().catch(() => null);
+        const bkDb = await buildDbUrl(dbUrl, `${namespace}/adjutant_backups/${enc}`);
+        if (!bkDb) {
+          return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+        }
+        const bk = await (await fetch(bkDb.url)).json().catch(() => null);
         if (bk && typeof bk === "object") {
           const baseBk = Number(bk[currency] || 0);
-          const nextBk = mode === "set" ? amt : mode === "sub" ? baseBk - amt : mode === "add" ? baseBk + amt : NaN;
+          const nextBk =
+            mode === "set"
+              ? amt
+              : mode === "sub"
+              ? baseBk - amt
+              : mode === "add"
+              ? baseBk + amt
+              : NaN;
           if (!Number.isFinite(nextBk)) {
             return res.status(400).json({ ok: false, error: "Unsupported mode" });
           }
-          await fetch(bkUrl, {
+          await fetch(bkDb.url, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ [currency]: nextBk, updatedAt: now }),
@@ -91,8 +107,11 @@ export default async function handler(req, res) {
       }
 
       next = Math.max(0, Math.min(INFINITE_CAP, next));
-      const userUrl = `${dbUrl}/${namespace}/users/${encodeURIComponent(name)}.json${auth}`;
-      const patchRes = await fetch(userUrl, {
+      const userDb = await buildDbUrl(dbUrl, `${namespace}/users/${enc}`);
+      if (!userDb) {
+        return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+      }
+      const patchRes = await fetch(userDb.url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [currency]: next, updatedAt: now }),
@@ -104,39 +123,32 @@ export default async function handler(req, res) {
     }
 
     const note = quote || reason;
-    await Promise.all([
-      fetch(`${dbUrl}/${namespace}/live_gifts.json${auth}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "saku",
-          scope,
-          target: scope === "all" ? "全員" : resolvedTarget,
-          mode,
-          currency: currency === "credits" ? "credit" : "coin",
-          amount: amt,
-          quote: note,
-          at: now,
-        }),
-      }),
-      fetch(`${dbUrl}/${namespace}/adminLogs.json${auth}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "balance",
-          scope,
-          target: scope === "all" ? "全員" : resolvedTarget,
-          currency,
-          mode,
-          amount: amt,
-          reason: note,
-          at: now,
-        }),
-      }),
+    const [giftsDb, logsDb] = await Promise.all([
+      buildDbUrl(dbUrl, `${namespace}/live_gifts`),
+      buildDbUrl(dbUrl, `${namespace}/adminLogs`),
     ]);
 
-    return res.status(200).json({ ok: true, results });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: err?.message || "Internal error" });
-  }
-}
+    if (giftsDb && logsDb) {
+      await Promise.all([
+        fetch(giftsDb.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: "saku",
+            scope,
+            target: scope === "all" ? "全員" : resolvedTarget,
+            mode,
+            currency: currency === "credits" ? "credit" : "coin",
+            amount: amt,
+            quote: note,
+            at: now,
+          }),
+        }),
+        fetch(logsDb.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "balance",
+            scope,
+            target: scope === "all" ? "全員" : resolvedTarget,
+            currency
