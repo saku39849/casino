@@ -1,3 +1,5 @@
+import { buildDbUrl } from "../_firebaseAdmin.js";
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
 
@@ -6,9 +8,8 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
-  const dbUrl = (process.env.FIREBASE_DB_URL || "").replace(/\/+$/, "");
-  const secret = process.env.FIREBASE_DB_SECRET;
-  if (!dbUrl || !secret) {
+  const dbUrl = process.env.FIREBASE_DB_URL;
+  if (!dbUrl) {
     return res.status(500).json({ ok: false, error: "Missing Firebase DB config" });
   }
 
@@ -18,13 +19,15 @@ export default async function handler(req, res) {
   }
 
   const namespace = process.env.S9_NAMESPACE || "s9";
-  const auth = `?auth=${encodeURIComponent(secret)}`;
   const now = Date.now();
 
   try {
     if (scope === "balances") {
-      const usersUrl = `${dbUrl}/${namespace}/users.json${auth}`;
-      const resUsers = await fetch(usersUrl);
+      const usersDb = await buildDbUrl(dbUrl, `${namespace}/users`);
+      if (!usersDb) {
+        return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+      }
+      const resUsers = await fetch(usersDb.url);
       if (!resUsers.ok) return res.status(502).json({ ok: false, error: "Failed to load users" });
       const users = (await resUsers.json()) || {};
 
@@ -38,15 +41,18 @@ export default async function handler(req, res) {
           updatedAt: now,
         };
       }
-      const patchRes = await fetch(usersUrl, {
+      const patchRes = await fetch(usersDb.url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patchBody),
       });
       if (!patchRes.ok) return res.status(502).json({ ok: false, error: "Failed to reset balances" });
     } else {
-      const rootUrl = `${dbUrl}/${namespace}.json${auth}`;
-      const putRes = await fetch(rootUrl, {
+      const rootDb = await buildDbUrl(dbUrl, namespace);
+      if (!rootDb) {
+        return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
+      }
+      const putRes = await fetch(rootDb.url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jackpot: 1000000, jackpot_cap: 100000000000, meta: { resetAt: now } }),
@@ -54,11 +60,14 @@ export default async function handler(req, res) {
       if (!putRes.ok) return res.status(502).json({ ok: false, error: "Failed to reset namespace" });
     }
 
-    await fetch(`${dbUrl}/${namespace}/adminLogs.json${auth}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "reset", scope, at: now }),
-    }).catch(() => {});
+    const logDb = await buildDbUrl(dbUrl, `${namespace}/adminLogs`);
+    if (logDb) {
+      await fetch(logDb.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset", scope, at: now }),
+      }).catch(() => {});
+    }
 
     return res.status(200).json({ ok: true, scope });
   } catch (err) {
