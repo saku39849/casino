@@ -82,7 +82,7 @@
     <section class="grid-2">
       <div class="card">
         <h2>残高・権限・配布操作（4残高同期）</h2>
-        <label style="font-size:0.74rem; color:var(--muted);">対象ユーザー</label>
+        <label style="font-size:0.74rem; color:var(--muted);">対象ユーザー（生存のみ）</label>
         <select id="targetUserSelect"></select>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
@@ -143,8 +143,8 @@
         <div id="userListBox">読み込み中...</div>
       </div>
       <div class="card">
-        <h2>別垢の事前確認ログ（可変枠・複数選択）</h2>
-        <div id="verifListBox">読み込み中...</div>
+        <h2>管理者操作ログ（配布・復元・削除）</h2>
+        <div id="adminLogBox">読み込み中...</div>
       </div>
     </section>
 
@@ -233,24 +233,34 @@
     }
 
     function giftSummaryText(g) {
-      const curLabel = g.currency === "credit" ? "CREDIT" : g.currency === "vault" ? "BANK" : g.currency === "prestige" ? "RANK" : "COIN";
+      const curLabel = g.currency === "credit" || g.currency === "credits" ? "CREDIT" : g.currency === "vault" ? "BANK" : g.currency === "prestige" ? "RANK" : "COIN";
       const op = g.mode === "sub" ? "-" : g.mode === "set" ? "=" : "+";
       const target = g.target || "全員";
-      const note = g.quote ? `「${g.quote}」` : "";
+      const note = g.quote || g.reason ? `「${g.quote || g.reason}」` : "";
       return `${target} へ ${curLabel} ${op}${fmtJpUnit(g.amount)} ${note}`.trim();
+    }
+
+    async function writeAdminLog(entry) {
+      try {
+        await fetch(`${DB_URL}/adminLogs.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...entry, at: entry.at || Date.now() })
+        });
+      } catch (_) {}
     }
 
     async function refreshAll() {
       try {
-        const [usersObj, jpVal, verifObj, giftsObj] = await Promise.all([
+        const [usersObj, jpVal, logsObj, giftsObj] = await Promise.all([
           fetch(`${DB_URL}/users.json`, { cache: "no-store" }).then(r => r.json()),
           fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }).then(r => r.json()),
-          fetch(`${DB_URL}/verifications.json?orderBy="$key"&limitToLast=30`, { cache: "no-store" }).then(r => r.json()),
+          fetch(`${DB_URL}/adminLogs.json?orderBy="$key"&limitToLast=25`, { cache: "no-store" }).then(r => r.json()),
           fetch(`${DB_URL}/live_gifts.json?orderBy="$key"&limitToLast=15`, { cache: "no-store" }).then(r => r.json())
         ]);
         usersCache = (usersObj && typeof usersObj === "object") ? usersObj : {};
-        const entries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && !u.deleted);
-        const deletedEntries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && u.deleted);
+        const entries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && u.deleted !== true);
+        const deletedEntries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && u.deleted === true);
 
         let sumBank = 0, sumCr = 0;
         entries.forEach(([, u]) => {
@@ -311,17 +321,22 @@
             </div>`).join("")
           : `<div class="mono">まだ送信通知はありません</div>`;
 
-        const vList = (verifObj && typeof verifObj === "object") ? Object.entries(verifObj).reverse() : [];
-        document.getElementById("verifListBox").innerHTML = vList.length
-          ? vList.map(([, v]) => `
-            <div class="row-item">
-              <div>
-                <strong>招待: ${esc(v.inviteCode || "-")}</strong> <span class="tag">${Number(v.count || 0)}個</span>
-                <div class="mono">選択: ${esc((v.selectedAccounts || []).join(", ") || "なし")}</div>
-              </div>
-              <span class="mono">${v.at ? new Date(v.at).toLocaleTimeString() : ""}</span>
-            </div>`).join("")
-          : `<div class="mono">事前確認ログはありません</div>`;
+        const lList = (logsObj && typeof logsObj === "object") ? Object.entries(logsObj).reverse() : [];
+        document.getElementById("adminLogBox").innerHTML = lList.length
+          ? lList.map(([, l]) => {
+              const summary = l.action === "balance"
+                ? giftSummaryText(l)
+                : `${esc(l.action || "op")}: ${esc(l.target || "-")} ${l.detail ? `(${esc(l.detail)})` : ""}`;
+              return `
+                <div class="row-item">
+                  <div>
+                    <div><strong>${esc(summary)}</strong></div>
+                    <div class="mono">via ${esc(l.via || "api")}</div>
+                  </div>
+                  <span class="mono">${l.at ? new Date(l.at).toLocaleTimeString() : ""}</span>
+                </div>`;
+            }).join("")
+          : `<div class="mono">操作ログはまだありません</div>`;
       } catch (e) {
         console.error(e);
       }
@@ -340,59 +355,40 @@
         alert("0より大きい金額を入力またはタップしてください。");
         return;
       }
-
-      const apiRes = await fetch("/api/admin/balance", {
-        method: "POST", headers: adminHeaders(adminKey),
-        body: JSON.stringify({ season: "S9", scope, target, currency, mode, amount: amt, quote })
-      }).catch(() => null);
+      if (scope !== "all" && !target) {
+        alert("対象ユーザーを選択してください。");
+        return;
+      }
 
       const label = giftSummaryText({
         target: scope === "all" ? "全員" : target,
-        currency: currency === "credits" ? "credit" : currency,
+        currency,
         mode,
         amount: amt,
         quote
       });
 
-      if (apiRes && apiRes.ok) {
-        showToast(`送信完了: ${label}`);
-        refreshAll();
-        return;
-      }
-
-      const targets = scope === "all"
-        ? Object.keys(usersCache).filter(k => k && k !== "Guest" && !usersCache[k]?.deleted)
-        : (target ? [target] : []);
-      if (!targets.length) return;
-
-      const now = Date.now();
-      for (const name of targets) {
-        const cur = usersCache[name] || {};
-        if (cur.subAdmin && currency !== "prestige") {
-          const bk = await (await fetch(`${DB_URL}/adjutant_backups/${encodeURIComponent(name)}.json`, { cache: "no-store" })).json().catch(() => null);
-          if (bk) {
-            const baseBk = Number(bk[currency] || 0);
-            const nextBk = mode === "set" ? amt : mode === "sub" ? baseBk - amt : baseBk + amt;
-            await fetch(`${DB_URL}/adjutant_backups/${encodeURIComponent(name)}.json`, {
-              method: "PATCH", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ [currency]: nextBk, updatedAt: now })
-            });
-          }
-          continue;
-        }
-        const base = Number(cur[currency] || 0);
-        const next = mode === "set" ? amt : mode === "sub" ? base - amt : base + amt;
-        await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ [currency]: next, updatedAt: now })
+      try {
+        const apiRes = await fetch("/api/admin/balance", {
+          method: "POST",
+          headers: adminHeaders(adminKey),
+          body: JSON.stringify({ season: "S9", scope, target, targetUser: target, currency, mode, amount: amt, quote })
         });
+        const data = await apiRes.json().catch(() => ({}));
+        if (!apiRes.ok || data.ok === false) {
+          const msg = `失敗 (${apiRes.status}): ${data.error || "Unknown error"}`;
+          showToast(msg);
+          alert(msg);
+          return;
+        }
+        await writeAdminLog({ action: "balance", scope, target: scope === "all" ? "全員" : target, currency, mode, amount: amt, reason: quote, via: "api" });
+        showToast(`送信完了: ${label}`);
+        await refreshAll();
+      } catch (err) {
+        const msg = `通信エラー: ${err?.message || err}`;
+        showToast(msg);
+        alert(msg);
       }
-      await fetch(`${DB_URL}/live_gifts.json`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "saku", scope, target: scope === "all" ? "全員" : target, mode, currency: currency === "credits" ? "credit" : currency, amount: amt, quote, at: now })
-      });
-      showToast(`送信完了: ${label}`);
-      refreshAll();
     }
 
     async function toggleAdjutant(name, enable) {
@@ -403,9 +399,11 @@
         method: "POST", headers: adminHeaders(adminKey),
         body: JSON.stringify({ season: "S9", username: name, enable })
       }).catch(() => null);
-      if (apiRes && apiRes.ok) {
+      const data = apiRes ? await apiRes.json().catch(() => ({})) : {};
+      if (apiRes && apiRes.ok && data.ok !== false) {
+        await writeAdminLog({ action: "adjutant", target: name, detail: enable ? "付与" : "解除", via: "api" });
         showToast(`${name}: ${enable ? "副官を付与" : "副官を解除（復元）"}しました`);
-        refreshAll();
+        await refreshAll();
         return;
       }
 
@@ -444,8 +442,9 @@
         });
         await fetch(`${DB_URL}/adjutant_backups/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
       }
+      await writeAdminLog({ action: "adjutant", target: name, detail: enable ? "付与" : "解除", via: "fallback" });
       showToast(`${name}: ${enable ? "副官を付与" : "副官を解除（復元）"}しました`);
-      refreshAll();
+      await refreshAll();
     }
 
     async function applyChatTimeout() {
@@ -454,15 +453,19 @@
       if (!target) return;
       const until = Date.now() + sec * 1000;
       await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(target)}.json`, { method: "PUT", body: String(until) });
+      await writeAdminLog({ action: "timeout", target, detail: `${sec}秒`, via: "db" });
       showToast(`${target} に ${sec} 秒のDMタイムアウトを付与しました`);
+      await refreshAll();
     }
 
     async function deleteUser(name) {
       if (!confirm(`${name} を削除しますか？`)) return;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, updatedAt: Date.now() }) });
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, at: Date.now() }) });
+      const now = Date.now();
+      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, updatedAt: now }) });
+      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, at: now }) });
+      await writeAdminLog({ action: "delete", target: name, via: "db" });
       showToast(`${name} を削除しました`);
-      refreshAll();
+      await refreshAll();
     }
 
     async function restoreUser(name) {
@@ -474,20 +477,29 @@
         method: "POST", headers: adminHeaders(adminKey),
         body: JSON.stringify({ season: "S9", username: name, target: name, targetUser: name })
       }).catch(() => null);
-      if (apiRes && apiRes.ok) {
+      const data = apiRes ? await apiRes.json().catch(() => ({})) : {};
+      if (apiRes && apiRes.ok && data.ok !== false) {
+        await writeAdminLog({ action: "restore", target: name, via: "api" });
         showToast(`${name} を復元しました`);
-        refreshAll();
+        await refreshAll();
         return;
       }
 
       const now = Date.now();
-      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
+      const patchRes = await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deleted: false, restoredAt: now, updatedAt: now })
+        body: JSON.stringify({ deleted: false, forceLogout: false, restoredAt: now, updatedAt: now })
       });
+      if (!patchRes.ok) {
+        const msg = `復元失敗 (${patchRes.status}): ${data.error || "DB更新エラー"}`;
+        showToast(msg);
+        alert(msg);
+        return;
+      }
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
+      await writeAdminLog({ action: "restore", target: name, via: "fallback" });
       showToast(`${name} を復元しました`);
-      refreshAll();
+      await refreshAll();
     }
 
     async function resetSeasonS9() {
@@ -501,8 +513,9 @@
           body: JSON.stringify({ jackpot: 1000000, jackpot_cap: 100000000000 })
         });
       }
+      await writeAdminLog({ action: "reset", target: "S9", via: apiRes?.ok ? "api" : "fallback" });
       showToast("S9 のデータを初期化しました");
-      refreshAll();
+      await refreshAll();
     }
 
     refreshAll();
