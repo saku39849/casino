@@ -8,7 +8,7 @@
     :root {
       --bg: #07090d; --surface: #0e1218; --surface-2: #151b24; --ink: #eceae4; --muted: #8b9099;
       --brass: #d4b270; --brass-bright: #f2dfb3; --brass-soft: rgba(212, 178, 112, 0.34);
-      --line: rgba(236, 234, 228, 0.11); --crimson: #9f2a3c;
+      --line: rgba(236, 234, 228, 0.11); --crimson: #9f2a3c; --ok: #4ec486;
     }
     * { box-sizing: border-box; }
     body {
@@ -36,9 +36,23 @@
     .btn:hover { border-color: var(--brass); color: var(--brass-bright); }
     .btn-brass { border-color: var(--brass); color: var(--brass-bright); background: rgba(212,178,112,0.14); }
     .btn-danger { border-color: rgba(159,42,60,0.7); color: #e29ca6; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+    .chip { padding: 6px 10px; font-size: 0.74rem; border: 1px solid var(--brass-soft); background: var(--surface-2); color: var(--brass-bright); border-radius: 2px; cursor: pointer; }
+    .chip:active { background: rgba(212,178,112,0.28); }
+    .chip-clear { border-color: var(--line); color: var(--muted); }
     .row-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.8rem; }
     .tag { display: inline-block; padding: 2px 6px; border: 1px solid var(--brass-soft); color: var(--brass-bright); font-size: 0.66rem; border-radius: 2px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; color: var(--muted); }
+    .key-status { font-size: 0.7rem; color: var(--muted); align-self: center; }
+    .key-status.ok { color: var(--ok); }
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: rgba(14, 18, 24, 0.96); border: 1px solid var(--brass); color: var(--brass-bright);
+      padding: 10px 16px; border-radius: 2px; font-size: 0.82rem; z-index: 100;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6); max-width: 92vw; text-align: center;
+      display: none;
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
@@ -48,8 +62,9 @@
         <span class="brand-title serif">SAKU ROYALE · ADMIN</span>
         <span class="brand-tag">Mobile Console · S9 (saku)</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input type="password" id="adminKeyInput" class="input" style="width:170px; margin:0; padding:6px 10px;" placeholder="Admin Key (任意)" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="password" id="adminKeyInput" class="input" style="width:170px; margin:0; padding:6px 10px;" placeholder="Admin Key (必須)" />
+        <span id="keyStatus" class="key-status">未入力</span>
         <button class="btn btn-brass" onclick="refreshAll()">再読み込み</button>
         <button class="btn btn-danger" onclick="resetSeasonS9()">S9 全データ初期化</button>
       </div>
@@ -88,7 +103,21 @@
             </select>
           </div>
         </div>
-        <input type="number" id="amountInput" class="input" placeholder="数値（例: 100000）" />
+
+        <label style="font-size:0.74rem; color:var(--muted);">タップで金額を加算</label>
+        <div class="chip-grid">
+          <button type="button" class="chip" onclick="addAmount(1e5)">+10万</button>
+          <button type="button" class="chip" onclick="addAmount(1e6)">+100万</button>
+          <button type="button" class="chip" onclick="addAmount(1e7)">+1000万</button>
+          <button type="button" class="chip" onclick="addAmount(1e8)">+1億</button>
+          <button type="button" class="chip" onclick="addAmount(1e9)">+10億</button>
+          <button type="button" class="chip" onclick="addAmount(1e10)">+100億</button>
+          <button type="button" class="chip" onclick="addAmount(1e12)">+1兆</button>
+          <button type="button" class="chip chip-clear" onclick="clearAmount()">クリア</button>
+        </div>
+
+        <input type="number" id="amountInput" class="input" placeholder="数値（例: 100000）" oninput="updateAmountPreview()" />
+        <div id="amountPreview" class="mono" style="margin:-4px 0 8px;">選択金額: 0</div>
         <input type="text" id="quoteInput" class="input" placeholder="通知メッセージ（任意）" maxlength="80" />
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-brass" style="flex:1;" onclick="applyBalance('personal')">個人へ適用</button>
@@ -103,14 +132,8 @@
       </div>
 
       <div class="card">
-        <h2>JACKPOTプール調整</h2>
-        <input type="number" id="jpInput" class="input" placeholder="新しいJACKPOT値" />
-        <button class="btn btn-brass" style="width:100%;" onclick="updateJackpot()">JACKPOTを更新</button>
-        <div style="margin-top:14px; font-size:0.76rem; color:var(--muted); line-height:1.6;">
-          <div>・DBルート: <span class="mono">https://saku-casino-db-default-rtdb.firebaseio.com/s9</span></div>
-          <div>・副官解除: 付与時に <code>adjutant_backups/{name}</code> へ退避した残高へ復元</div>
-          <div>・API連携（任意）: <code>/api/admin/balance</code>, <code>/api/admin/adjutant</code>, <code>/api/admin/restore</code>, <code>/api/admin/reset</code></div>
-        </div>
+        <h2>送信通知（プレイヤー表示と同じ内容）</h2>
+        <div id="giftFeedBox">読み込み中...</div>
       </div>
     </section>
 
@@ -131,10 +154,14 @@
     </section>
   </main>
 
+  <div id="toast" class="toast"></div>
+
   <script>
     const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com/s9";
     const INFINITE_CAP = 1e300;
+    const ADMIN_KEY_STORAGE = "saku_admin_key_s9";
     let usersCache = {};
+    let toastTimer = null;
 
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function escJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
@@ -143,17 +170,83 @@
       if (!Number.isFinite(v) || Math.abs(v) >= 1e30) return "∞";
       return Math.floor(v).toLocaleString();
     }
-    function adminHeaders() {
-      const k = document.getElementById("adminKeyInput")?.value || "";
-      return k ? { "Content-Type": "application/json", "x-admin-key": k } : { "Content-Type": "application/json" };
+    function fmtJpUnit(n) {
+      const v = Math.floor(Math.abs(Number(n) || 0));
+      if (v === 0) return "0";
+      if (v >= 1e12) return (v / 1e12).toFixed(v % 1e12 === 0 ? 0 : 2) + "兆";
+      if (v >= 1e8) return (v / 1e8).toFixed(v % 1e8 === 0 ? 0 : 2) + "億";
+      if (v >= 1e4) return (v / 1e4).toFixed(v % 1e4 === 0 ? 0 : 1) + "万";
+      return v.toLocaleString();
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    const keyInput = document.getElementById("adminKeyInput");
+    const keyStatus = document.getElementById("keyStatus");
+    function syncKeyStatus() {
+      const k = keyInput.value.trim();
+      if (k) {
+        keyStatus.textContent = "設定済み";
+        keyStatus.classList.add("ok");
+        localStorage.setItem(ADMIN_KEY_STORAGE, k);
+      } else {
+        keyStatus.textContent = "未入力";
+        keyStatus.classList.remove("ok");
+        localStorage.removeItem(ADMIN_KEY_STORAGE);
+      }
+    }
+    keyInput.value = localStorage.getItem(ADMIN_KEY_STORAGE) || "";
+    syncKeyStatus();
+    keyInput.addEventListener("input", syncKeyStatus);
+
+    function requireAdminKey() {
+      const k = keyInput.value.trim();
+      if (!k) {
+        alert("先に右上の Admin Key（必須）を入力してください。");
+        keyInput.focus();
+        return null;
+      }
+      return k;
+    }
+    function adminHeaders(key) {
+      return { "Content-Type": "application/json", "x-admin-key": key };
+    }
+
+    function updateAmountPreview() {
+      const v = Number(document.getElementById("amountInput").value || 0);
+      document.getElementById("amountPreview").textContent = `選択金額: ${fmtJpUnit(v)} (${fmt(v)})`;
+    }
+    function addAmount(delta) {
+      const el = document.getElementById("amountInput");
+      const cur = Number(el.value || 0);
+      el.value = String((Number.isFinite(cur) ? cur : 0) + delta);
+      updateAmountPreview();
+    }
+    function clearAmount() {
+      document.getElementById("amountInput").value = "";
+      updateAmountPreview();
+    }
+
+    function giftSummaryText(g) {
+      const curLabel = g.currency === "credit" ? "CREDIT" : g.currency === "vault" ? "BANK" : g.currency === "prestige" ? "RANK" : "COIN";
+      const op = g.mode === "sub" ? "-" : g.mode === "set" ? "=" : "+";
+      const target = g.target || "全員";
+      const note = g.quote ? `「${g.quote}」` : "";
+      return `${target} へ ${curLabel} ${op}${fmtJpUnit(g.amount)} ${note}`.trim();
     }
 
     async function refreshAll() {
       try {
-        const [usersObj, jpVal, verifObj] = await Promise.all([
+        const [usersObj, jpVal, verifObj, giftsObj] = await Promise.all([
           fetch(`${DB_URL}/users.json`, { cache: "no-store" }).then(r => r.json()),
           fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }).then(r => r.json()),
-          fetch(`${DB_URL}/verifications.json?orderBy="$key"&limitToLast=30`, { cache: "no-store" }).then(r => r.json())
+          fetch(`${DB_URL}/verifications.json?orderBy="$key"&limitToLast=30`, { cache: "no-store" }).then(r => r.json()),
+          fetch(`${DB_URL}/live_gifts.json?orderBy="$key"&limitToLast=15`, { cache: "no-store" }).then(r => r.json())
         ]);
         usersCache = (usersObj && typeof usersObj === "object") ? usersObj : {};
         const entries = Object.entries(usersCache).filter(([k, u]) => k && k !== "Guest" && u && !u.deleted);
@@ -206,6 +299,18 @@
             </div>`).join("")
           : `<div class="mono">削除済みアカウントはありません</div>`;
 
+        const gList = (giftsObj && typeof giftsObj === "object") ? Object.entries(giftsObj).reverse() : [];
+        document.getElementById("giftFeedBox").innerHTML = gList.length
+          ? gList.map(([, g]) => `
+            <div class="row-item">
+              <div>
+                <div><strong>${esc(giftSummaryText(g))}</strong></div>
+                <div class="mono">送信元: ${esc(g.from || "saku")} / 数値: ${fmt(g.amount)}</div>
+              </div>
+              <span class="mono">${g.at ? new Date(g.at).toLocaleTimeString() : ""}</span>
+            </div>`).join("")
+          : `<div class="mono">まだ送信通知はありません</div>`;
+
         const vList = (verifObj && typeof verifObj === "object") ? Object.entries(verifObj).reverse() : [];
         document.getElementById("verifListBox").innerHTML = vList.length
           ? vList.map(([, v]) => `
@@ -223,18 +328,37 @@
     }
 
     async function applyBalance(scope) {
+      const adminKey = requireAdminKey();
+      if (!adminKey) return;
+
       const currency = document.getElementById("currencySelect").value;
       const mode = document.getElementById("modeSelect").value;
       const amt = Number(document.getElementById("amountInput").value || 0);
       const quote = document.getElementById("quoteInput").value.trim();
       const target = document.getElementById("targetUserSelect").value;
-      if (!Number.isFinite(amt)) return;
+      if (!Number.isFinite(amt) || amt <= 0) {
+        alert("0より大きい金額を入力またはタップしてください。");
+        return;
+      }
 
       const apiRes = await fetch("/api/admin/balance", {
-        method: "POST", headers: adminHeaders(),
+        method: "POST", headers: adminHeaders(adminKey),
         body: JSON.stringify({ season: "S9", scope, target, currency, mode, amount: amt, quote })
       }).catch(() => null);
-      if (apiRes && apiRes.ok) { refreshAll(); return; }
+
+      const label = giftSummaryText({
+        target: scope === "all" ? "全員" : target,
+        currency: currency === "credits" ? "credit" : currency,
+        mode,
+        amount: amt,
+        quote
+      });
+
+      if (apiRes && apiRes.ok) {
+        showToast(`送信完了: ${label}`);
+        refreshAll();
+        return;
+      }
 
       const targets = scope === "all"
         ? Object.keys(usersCache).filter(k => k && k !== "Guest" && !usersCache[k]?.deleted)
@@ -265,17 +389,25 @@
       }
       await fetch(`${DB_URL}/live_gifts.json`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "saku", scope, target: scope === "all" ? "全員" : target, mode, currency: currency === "credits" ? "credit" : "coin", amount: amt, quote, at: now })
+        body: JSON.stringify({ from: "saku", scope, target: scope === "all" ? "全員" : target, mode, currency: currency === "credits" ? "credit" : currency, amount: amt, quote, at: now })
       });
+      showToast(`送信完了: ${label}`);
       refreshAll();
     }
 
     async function toggleAdjutant(name, enable) {
+      const adminKey = requireAdminKey();
+      if (!adminKey) return;
+
       const apiRes = await fetch("/api/admin/adjutant", {
-        method: "POST", headers: adminHeaders(),
+        method: "POST", headers: adminHeaders(adminKey),
         body: JSON.stringify({ season: "S9", username: name, enable })
       }).catch(() => null);
-      if (apiRes && apiRes.ok) { refreshAll(); return; }
+      if (apiRes && apiRes.ok) {
+        showToast(`${name}: ${enable ? "副官を付与" : "副官を解除（復元）"}しました`);
+        refreshAll();
+        return;
+      }
 
       const now = Date.now();
       const cur = usersCache[name] || {};
@@ -312,6 +444,7 @@
         });
         await fetch(`${DB_URL}/adjutant_backups/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
       }
+      showToast(`${name}: ${enable ? "副官を付与" : "副官を解除（復元）"}しました`);
       refreshAll();
     }
 
@@ -321,23 +454,31 @@
       if (!target) return;
       const until = Date.now() + sec * 1000;
       await fetch(`${DB_URL}/chat_timeouts/${encodeURIComponent(target)}.json`, { method: "PUT", body: String(until) });
-      alert(`${target} に ${sec} 秒のDMタイムアウトを付与しました。`);
+      showToast(`${target} に ${sec} 秒のDMタイムアウトを付与しました`);
     }
 
     async function deleteUser(name) {
       if (!confirm(`${name} を削除しますか？`)) return;
       await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, updatedAt: Date.now() }) });
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, at: Date.now() }) });
+      showToast(`${name} を削除しました`);
       refreshAll();
     }
 
     async function restoreUser(name) {
+      const adminKey = requireAdminKey();
+      if (!adminKey) return;
       if (!confirm(`${name} のアカウントを復元しますか？`)) return;
+
       const apiRes = await fetch("/api/admin/restore", {
-        method: "POST", headers: adminHeaders(),
+        method: "POST", headers: adminHeaders(adminKey),
         body: JSON.stringify({ season: "S9", username: name, target: name, targetUser: name })
       }).catch(() => null);
-      if (apiRes && apiRes.ok) { refreshAll(); return; }
+      if (apiRes && apiRes.ok) {
+        showToast(`${name} を復元しました`);
+        refreshAll();
+        return;
+      }
 
       const now = Date.now();
       await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
@@ -345,24 +486,22 @@
         body: JSON.stringify({ deleted: false, restoredAt: now, updatedAt: now })
       });
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
-      refreshAll();
-    }
-
-    async function updateJackpot() {
-      const val = Math.max(0, Number(document.getElementById("jpInput").value || 0));
-      await fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(val) });
+      showToast(`${name} を復元しました`);
       refreshAll();
     }
 
     async function resetSeasonS9() {
+      const adminKey = requireAdminKey();
+      if (!adminKey) return;
       if (!confirm("S9（saku）の全データを初期化しますか？ユーザー・DM・ログも消去されます。")) return;
-      const apiRes = await fetch("/api/admin/reset", { method: "POST", headers: adminHeaders(), body: JSON.stringify({ season: "S9" }) }).catch(() => null);
+      const apiRes = await fetch("/api/admin/reset", { method: "POST", headers: adminHeaders(adminKey), body: JSON.stringify({ season: "S9" }) }).catch(() => null);
       if (!apiRes || !apiRes.ok) {
         await fetch(`${DB_URL}.json`, {
           method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ jackpot: 1000000, jackpot_cap: 100000000000 })
         });
       }
+      showToast("S9 のデータを初期化しました");
       refreshAll();
     }
 
