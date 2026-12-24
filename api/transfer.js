@@ -1,51 +1,72 @@
-// Vercel Serverless Function: /api/admin/adjutant (S9)
+import { buildDbUrl } from "./_firebaseAdmin.js";
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-  const key = req.headers["x-admin-key"];
-  if (!process.env.ADMIN_API_KEY || key !== process.env.ADMIN_API_KEY) {
-    return res.status(401).json({ error: "Unauthorized" });
+  const { from, to, amount } = req.body || {};
+  const amt = Math.floor(Number(amount || 0));
+  if (!from || !to || from === to || !Number.isFinite(amt) || amt < 1) {
+    return res.status(400).json({ error: "Invalid transfer payload" });
   }
-  const { username, enable } = req.body || {};
+
   const dbUrl = process.env.FIREBASE_DB_URL;
-  const secret = process.env.FIREBASE_DB_SECRET;
-  if (!username || !dbUrl || !secret) return res.status(400).json({ error: "Missing params" });
+  if (!dbUrl) return res.status(501).json({ error: "Server DB credentials not configured" });
 
-  const auth = `?auth=${encodeURIComponent(secret)}`;
-  const now = Date.now();
-  const cur = await (await fetch(`${dbUrl}/s9/users/${encodeURIComponent(username)}.json${auth}`)).json();
-  if (!cur || cur.deleted) return res.status(404).json({ error: "User not found" });
+  const namespace = process.env.S9_NAMESPACE || "s9";
+  const encFrom = encodeURIComponent(from);
+  const encTo = encodeURIComponent(to);
 
-  if (enable) {
-    const backup = {
-      coins: Number(cur.coins || 0),
-      vault: Number(cur.vault || 0),
-      credits: Number(cur.credits || 0),
-      prestige: Number(cur.prestige || 0),
-      savedAt: now
-    };
-    await fetch(`${dbUrl}/s9/adjutant_backups/${encodeURIComponent(username)}.json${auth}`, {
-      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(backup)
-    });
-    await fetch(`${dbUrl}/s9/users/${encodeURIComponent(username)}.json${auth}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ subAdmin: true, role: "SUB_ADMIN", coins: 1e300, vault: 1e300, credits: 1e300, updatedAt: now })
-    });
-  } else {
-    const bk = await (await fetch(`${dbUrl}/s9/adjutant_backups/${encodeURIComponent(username)}.json${auth}`)).json();
-    await fetch(`${dbUrl}/s9/users/${encodeURIComponent(username)}.json${auth}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        subAdmin: false,
-        role: "USER",
-        coins: bk && typeof bk.coins === "number" ? bk.coins : 100000,
-        vault: bk && typeof bk.vault === "number" ? bk.vault : 0,
-        credits: bk && typeof bk.credits === "number" ? bk.credits : 0,
-        prestige: bk && typeof bk.prestige === "number" ? bk.prestige : Number(cur.prestige || 0),
-        updatedAt: now
-      })
-    });
-    await fetch(`${dbUrl}/s9/adjutant_backups/${encodeURIComponent(username)}.json${auth}`, { method: "DELETE" });
+  const [fromDb, toDb, giftsDb] = await Promise.all([
+    buildDbUrl(dbUrl, `${namespace}/users/${encFrom}`),
+    buildDbUrl(dbUrl, `${namespace}/users/${encTo}`),
+    buildDbUrl(dbUrl, `${namespace}/live_gifts`),
+  ]);
+
+  if (!fromDb || !toDb || !giftsDb) {
+    return res.status(501).json({ error: "Server DB credentials not configured" });
   }
-  return res.status(200).json({ ok: true });
+
+  const [fromRes, toRes] = await Promise.all([fetch(fromDb.url), fetch(toDb.url)]);
+  const fromUser = await fromRes.json().catch(() => null);
+  const toUser = await toRes.json().catch(() => null);
+  if (!fromUser || fromUser.deleted || !toUser || toUser.deleted) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  const fromCoins = Number(fromUser.coins || 0);
+  if (!fromUser.subAdmin && fromCoins < amt) {
+    return res.status(400).json({ error: "Insufficient coins" });
+  }
+
+  const now = Date.now();
+  const nextFromCoins = fromUser.subAdmin ? fromCoins : fromCoins - amt;
+  const nextToCoins = toUser.subAdmin ? Number(toUser.coins || 0) : Number(toUser.coins || 0) + amt;
+
+  await Promise.all([
+    fetch(fromDb.url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coins: nextFromCoins, updatedAt: now }),
+    }),
+    fetch(toDb.url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coins: nextToCoins, updatedAt: now }),
+    }),
+    fetch(giftsDb.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        scope: "personal",
+        target: to,
+        mode: "add",
+        currency: "coin",
+        amount: amt,
+        quote: "個人コイン譲渡",
+        at: now,
+      }),
+    }),
+  ]);
+
+  return res.status(200).json({ ok: true, fromCoins: nextFromCoins, toCoins: nextToCoins });
 }
-```[cite: 13]
