@@ -57,12 +57,18 @@
     .brand-title { font-size: 1rem; font-weight: 500; color: var(--brass); }
     .brand-tag { font-size: 0.64rem; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
     .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-    .hud-item { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; min-width: 66px; max-width: 118px; }
+    .hud-item { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; min-width: 60px; max-width: 118px; }
     .hud-label { font-size: 0.56rem; color: var(--muted); letter-spacing: 0.1em; }
     .hud-val { font-size: 0.84rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .hud-val.brass { color: var(--brass-bright); }
     .hud-val.credit { color: #f6d58e; }
     .hud-val.neg { color: #e29ca6; }
+    @media (max-width: 560px) {
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .hud { width: 100%; justify-content: space-between; gap: 6px; }
+      .hud-item { align-items: flex-start; min-width: 0; flex: 1 1 20%; }
+      .hud .btn { padding: 6px 10px; font-size: 0.72rem; }
+    }
 
     .btn {
       appearance: none; background: transparent; color: var(--ink);
@@ -411,7 +417,7 @@
       <div class="box">
         <button class="btn" id="menuSoundBtn" style="width:100%;" onclick="toggleSound()">サウンド：ON</button>
         <button class="btn btn-danger" style="width:100%; margin-top:8px;" onclick="resetLocalDeviceData()">端末データを初期化</button>
-        <a class="btn" style="width:100%; margin-top:8px; text-decoration:none; display:block; text-align:center;" href="https://s9-community.vercel.app/" target="_blank" rel="noopener">S9 Community</a>
+        <a class="btn" style="width:100%; margin-top:8px; text-decoration:none; display:block; text-align:center;" href="[https://s9-community.vercel.app/](https://s9-community.vercel.app/)" target="_blank" rel="noopener">S9 Community</a>
       </div>
     </aside>
   </div>
@@ -479,7 +485,7 @@
   </div>
 
   <script>
-    const DB_URL = "https://saku-royale-v2-default-rtdb.firebaseio.com/s9";
+    const DB_URL = "[https://saku-royale-v2-default-rtdb.firebaseio.com/s9](https://saku-royale-v2-default-rtdb.firebaseio.com/s9)";
     const RESERVED_ADMIN_NAME = "saku";
     const INFINITE_CAP = 1e300;
     const CREDIT_RATE = 1000;
@@ -1734,4 +1740,3 @@
   </script>
 </body>
 </html>
-```[cite: 10, 11]
