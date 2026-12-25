@@ -322,9 +322,6 @@
     .notice-banner { display: none; margin-bottom: 12px; padding: 10px 14px; border-left: 2px solid var(--brass-bright); background: rgba(212, 178, 112, 0.12); color: var(--brass-bright); font-size: 0.82rem; }
     .notice-banner.show { display: block; }
     .warn-box { padding: 10px 12px; border: 1px solid rgba(159,42,60,0.65); background: rgba(159,42,60,0.14); color: #f2c4cb; font-size: 0.78rem; line-height: 1.5; margin-bottom: 12px; }
-    .choice-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
-    .choice-chip { padding: 6px 10px; font-size: 0.74rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-radius: 2px; }
-    .choice-chip.active { border-color: var(--brass); color: var(--brass-bright); background: rgba(212,178,112,0.14); }
 
     .win-banner, .jp-banner, .gift-toast {
       position: fixed; left: 50%; transform: translateX(-50%) translateY(-12px);
@@ -364,7 +361,7 @@
   </header>
 
   <div class="shell">
-    <div class="notice-banner show" id="renameNoticeBanner">S9（saku）へ完全移行しました。全員新規登録から開始してください。</div>
+    <div class="notice-banner show" id="renameNoticeBanner">S9（saku）へ完全移行しました。ログインまたは新規登録から開始してください。</div>
     <div class="meta-row">
       <div><strong id="hudUserName">未ログイン</strong> <span id="hudRoleBadge"></span></div>
       <div>総資産 <strong id="hudTotalWorth">0</strong> · 前回 <strong id="hudLastWin">0</strong></div>
@@ -429,12 +426,9 @@
         <button class="btn btn-brass" id="authTabRegister" style="flex:1;" onclick="switchAuthMode('register')">新規登録</button>
       </div>
       <h2 class="serif" style="margin:0 0 10px; font-size:1rem; color:var(--brass);" id="authTitle">新規登録</h2>
-      <div style="font-size:0.74rem; color:#e29ca6; margin-bottom:8px;">※特殊文字は使えません（半角英数字・ひらがな・カタカナ・漢字のみ）</div>
-      <button type="button" id="altAccountNoticeBtn" class="btn btn-danger" style="width:100%; margin-bottom:10px;" onclick="closeAuthModal(); openPreAuthModal();">
-        別垢がある人はこちらを押してください（ない人は何も押さなくてOK）
-      </button>
-      <input type="text" id="authUserInput" class="input" placeholder="ユーザー名（2文字以上）" maxlength="24" />
-      <input type="password" id="authPassInput" class="input" placeholder="パスワード（4文字以上）" maxlength="64" />
+      <div style="font-size:0.74rem; color:#e29ca6; margin-bottom:10px;">※特殊文字は使えません（半角英数字・ひらがな・カタカナ・漢字のみ）</div>
+      <input type="text" id="authUserInput" class="input" placeholder="ユーザー名（2文字以上）" maxlength="24" autocomplete="username" />
+      <input type="password" id="authPassInput" class="input" placeholder="パスワード（4文字以上）" maxlength="64" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitAuth()" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn" onclick="closeAuthModal()">閉じる</button>
         <button class="btn btn-brass" id="authSubmitBtn" onclick="submitAuth()">登録</button>
@@ -452,34 +446,6 @@
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn" onclick="closeLogoutWarnModal()">キャンセル</button>
         <button class="btn btn-danger" onclick="closeLogoutWarnModal(); logoutAccount();">理解してログアウト</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="backdrop modal" id="preAuthModal" onclick="if(event.target===this) closePreAuthModal()">
-    <div class="modal-card" style="max-width:440px;">
-      <h2 class="serif" style="margin:0 0 10px; font-size:1rem; color:var(--brass);">別垢の事前確認</h2>
-      <input type="text" id="verifInviteInput" class="input" placeholder="招待コード（必須）" maxlength="32" />
-      <div style="font-size:0.78rem; margin-bottom:6px;">アカウントは何個持っていますか？</div>
-      <select id="verifCountSelect" class="input" onchange="renderVerifAccountChoices()">
-        <option value="1">1個</option>
-        <option value="2">2個</option>
-        <option value="3" selected>3個（3つ選択してください）</option>
-        <option value="4">4個以上</option>
-      </select>
-      <div id="verifExtraCountWrap" style="display:none; margin-bottom:8px;">
-        <input type="number" id="verifCustomCount" class="input" min="4" max="30" value="4" placeholder="所持アカウント数を入力" oninput="renderVerifAccountChoices()" />
-      </div>
-      <div id="verifSelectGuide" style="font-size:0.74rem; color:var(--brass-bright); margin-bottom:6px;"></div>
-      <input type="text" id="verifSearchInput" class="input" placeholder="名前で検索して絞り込み..." oninput="renderVerifAccountChoices()" />
-      <div class="choice-grid" id="verifChoices" style="max-height:180px; overflow-y:auto; border:1px solid var(--line); padding:8px; background:var(--bg);"></div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:0.76rem; margin:10px 0 14px; cursor:pointer;">
-        <input type="checkbox" id="verifConfirmCheck" />
-        <span>上記内容を確認しました（確認必須）</span>
-      </label>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn" onclick="closePreAuthModal()">閉じる</button>
-        <button class="btn btn-brass" onclick="submitPreAuthVerification()">送信して新規登録に戻る</button>
       </div>
     </div>
   </div>
@@ -520,7 +486,6 @@
     let sessionLoginAt = Date.now();
     let chatDmTarget = "", chatMessages = [];
     let chatLastSentAt = 0, chatTimeoutUntil = 0, chatLastSeenTs = Date.now(), chatHasUnread = false;
-    let verifSelectedAccounts = [];
     let slotFastSpin = localStorage.getItem("saku_slot_fast_s9") === "1";
     let publicUsersCache = {};
 
@@ -790,8 +755,6 @@
       document.getElementById("authSubmitBtn").textContent = isLogin ? "ログイン" : "登録";
       document.getElementById("authTabLogin").className = isLogin ? "btn btn-brass" : "btn";
       document.getElementById("authTabRegister").className = !isLogin ? "btn btn-brass" : "btn";
-      const altBtn = document.getElementById("altAccountNoticeBtn");
-      if (altBtn) altBtn.style.display = isLogin ? "none" : "block";
       document.getElementById("authModal").classList.add("open");
     }
     function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
@@ -812,14 +775,47 @@
         let remoteUser = null;
         try { const res = await fetch(`${DB_URL}/users/${encodeURIComponent(username)}.json`, { cache: "no-store" }); remoteUser = await res.json(); } catch (_) {}
         const users = loadUsers();
+        const localUser = users[username];
+
         if (authMode === "register") {
-          if ((remoteUser && !remoteUser.deleted) || users[username]) { alert("そのユーザー名は登録済みです。"); return; }
-          users[username] = { username, pwHash, coins: INITIAL_MEMBER_COINS, vault: 0, credits: 0, prestige: 0, subAdmin: false, quests: {}, online: true, forceLogout: false, lastLoginAt: now, updatedAt: now };
-          fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ season: "S9", userId: username, username, status: "created", at: now }) }).catch(() => {});
+          const isActiveRemote = !!(remoteUser && !remoteUser.deleted);
+          const isActiveLocal = !!(localUser && !localUser.deleted && !remoteUser?.deleted);
+          if (isActiveRemote || isActiveLocal) {
+            alert("そのユーザー名は登録済みです。ログインタブからログインしてください。");
+            return;
+          }
+          if (remoteUser && remoteUser.deleted) {
+            if (remoteUser.pwHash && remoteUser.pwHash !== pwHash) {
+              alert("削除済みアカウントのパスワードが一致しません。");
+              return;
+            }
+            users[username] = {
+              ...remoteUser,
+              username,
+              pwHash,
+              deleted: false,
+              deletedAt: null,
+              forceLogout: false,
+              restoredAt: now,
+              online: true,
+              lastLoginAt: now,
+              updatedAt: now
+            };
+          } else {
+            users[username] = { username, pwHash, coins: INITIAL_MEMBER_COINS, vault: 0, credits: 0, prestige: 0, subAdmin: false, quests: {}, deleted: false, online: true, forceLogout: false, lastLoginAt: now, updatedAt: now };
+            fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ season: "S9", userId: username, username, status: "created", at: now }) }).catch(() => {});
+          }
         } else {
-          const target = (remoteUser && !remoteUser.deleted) ? remoteUser : users[username];
-          if (!target || target.pwHash !== pwHash) { alert("認証情報が一致しません。新規登録から作成してください。"); return; }
-          users[username] = { ...target, username, credits: roundCredit(target.credits || 0), subAdmin: !!target.subAdmin, online: true, forceLogout: false, lastLoginAt: now, updatedAt: now };
+          if (remoteUser && remoteUser.deleted) {
+            alert("このアカウントは削除済みです。新規登録タブから同一パスワードで復活できます。");
+            return;
+          }
+          const target = (remoteUser && !remoteUser.deleted) ? remoteUser : (localUser && !localUser.deleted ? localUser : null);
+          if (!target || target.pwHash !== pwHash) {
+            alert("ユーザー名またはパスワードが一致しません。");
+            return;
+          }
+          users[username] = { ...target, username, deleted: false, credits: roundCredit(target.credits || 0), subAdmin: !!target.subAdmin, online: true, forceLogout: false, lastLoginAt: now, updatedAt: now };
         }
         try { await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(username)}.json`, { method: "DELETE" }); } catch (_) {}
         saveLocalUsers(users); await saveUserToFirebase(username, users[username]);
@@ -848,10 +844,10 @@
         let remoteCheck = null;
         try { const res = await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, { cache: "no-store" }); remoteCheck = await res.json(); } catch (_) {}
         const users = loadUsers();
-        if ((remoteCheck && !remoteCheck.deleted) || users[newName]) {
+        if ((remoteCheck && !remoteCheck.deleted) || (users[newName] && !users[newName].deleted)) {
           alert("その名前はすでに使われています。"); return;
         }
-        const migrated = { ...(users[oldName] || {}), username: newName, updatedAt: Date.now() };
+        const migrated = { ...(users[oldName] || {}), username: newName, deleted: false, updatedAt: Date.now() };
         try {
           await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(migrated) });
           await fetch(`${DB_URL}/users/${encodeURIComponent(oldName)}.json`, { method: "DELETE" });
@@ -868,42 +864,6 @@
     function openLogoutWarningModal() { document.getElementById("logoutWarnModal")?.classList.add("open"); }
     function closeLogoutWarnModal() { document.getElementById("logoutWarnModal")?.classList.remove("open"); }
     function logoutAccount(reason = "") { session = null; localStorage.removeItem(SESSION_KEY); closeMenuDrawer(); syncHud(); renderAuthGate(reason); }
-
-    function openPreAuthModal() {
-      verifSelectedAccounts = [];
-      document.getElementById("verifConfirmCheck").checked = false;
-      const s = document.getElementById("verifSearchInput"); if (s) s.value = "";
-      renderVerifAccountChoices();
-      document.getElementById("preAuthModal")?.classList.add("open");
-    }
-    function closePreAuthModal() { document.getElementById("preAuthModal")?.classList.remove("open"); }
-    function renderVerifAccountChoices() {
-      const sel = Number(document.getElementById("verifCountSelect")?.value || 3);
-      document.getElementById("verifExtraCountWrap").style.display = sel >= 4 ? "block" : "none";
-      const count = sel >= 4 ? Math.max(4, Number(document.getElementById("verifCustomCount")?.value || 4)) : sel;
-      if (verifSelectedAccounts.length > count) verifSelectedAccounts = verifSelectedAccounts.slice(0, count);
-      const q = (document.getElementById("verifSearchInput")?.value || "").trim().toLowerCase();
-      document.getElementById("verifSelectGuide").textContent = `所持数 ${count} 個に合わせて対象垢を選択（現在 ${verifSelectedAccounts.length} / ${count}）`;
-      const pool = Object.keys(publicUsersCache).filter(k => k && k !== "Guest" && k !== RESERVED_ADMIN_NAME);
-      const list = (q ? pool.filter(n => n.toLowerCase().includes(q)) : pool);
-      document.getElementById("verifChoices").innerHTML = list.length
-        ? list.map(n => `<button type="button" class="choice-chip ${verifSelectedAccounts.includes(n) ? "active" : ""}" onclick="toggleVerifAccount('${escapeJsAttr(n)}', ${count})">${escapeHtml(n)}</button>`).join("")
-        : `<span style="font-size:0.74rem; color:var(--muted);">まだ登録済みアカウントがありません</span>`;
-    }
-    function toggleVerifAccount(name, maxCount) {
-      const idx = verifSelectedAccounts.indexOf(name);
-      if (idx >= 0) verifSelectedAccounts.splice(idx, 1);
-      else { if (verifSelectedAccounts.length >= maxCount) verifSelectedAccounts.shift(); verifSelectedAccounts.push(name); }
-      renderVerifAccountChoices();
-    }
-    async function submitPreAuthVerification() {
-      const code = (document.getElementById("verifInviteInput")?.value || "").trim();
-      const sel = Number(document.getElementById("verifCountSelect")?.value || 1);
-      const count = sel >= 4 ? Math.max(4, Number(document.getElementById("verifCustomCount")?.value || 4)) : sel;
-      if (!code || !document.getElementById("verifConfirmCheck")?.checked) { alert("招待コードと確認チェックは必須です。"); return; }
-      try { await fetch(`${DB_URL}/verifications.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inviteCode: code, count, selectedAccounts: [...verifSelectedAccounts], at: Date.now() }) }); } catch (_) {}
-      closePreAuthModal(); openAuthModal("register");
-    }
 
     async function fetchPublicUsers() {
       try {
@@ -968,7 +928,7 @@
           (await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(me)}.json`, { cache: "no-store" })).json(),
           (await fetch(`${DB_URL}/users/${encodeURIComponent(me)}.json`, { cache: "no-store" })).json()
         ]);
-        if (fl && Number(fl.at || 0) >= sessionLoginAt - 2000) {
+        if (fl && Number(fl.at || 0) >= sessionLoginAt - 2000 && !remoteMe?.restoredAt) {
           const users = loadUsers(); delete users[me]; saveLocalUsers(users);
           if (fl.renamedTo) localStorage.setItem(RENAME_NOTICE_KEY, "管理者により名前が変更されました。");
           logoutAccount(fl.renamedTo ? `名前が「${fl.renamedTo}」に変更されました。` : (fl.deleted ? "管理者によりアカウントが削除されました。" : "管理者により強制ログアウトされました。"));
@@ -1027,7 +987,7 @@
         <div style="padding:36px 12px; text-align:center;">
           <h2 class="serif" style="margin:0 0 8px; color:var(--brass); font-size:1.25rem;">SAKU ROYALE · S9</h2>
           ${reason ? `<p style="margin:0 0 12px; font-size:0.82rem; color:#e29ca6;">${escapeHtml(reason)}</p>` : ""}
-          <p style="margin:0 0 22px; font-size:0.82rem; color:var(--muted);">S9（saku）へ移行しました。新規登録して開始してください。</p>
+          <p style="margin:0 0 22px; font-size:0.82rem; color:var(--muted);">S9（saku）へ移行しました。ログインまたは新規登録から開始してください。</p>
           <div style="display:flex; gap:10px; justify-content:center;">
             <button class="btn btn-brass" onclick="openAuthModal('register')">新規登録</button>
             <button class="btn" onclick="openAuthModal('login')">ログイン</button>
