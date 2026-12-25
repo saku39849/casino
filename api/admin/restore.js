@@ -1,41 +1,86 @@
-async function restoreUser(name) {
-  const adminKey = requireAdminKey();
-  if (!adminKey) return;
-  if (!confirm(`${name} のアカウントを復元しますか？`)) return;
+import { buildDbUrl } from "../_firebaseAdmin.js";
 
-  let apiRes = null, data = {};
-  try {
-    apiRes = await fetch("/api/admin/restore", {
-      method: "POST",
-      headers: adminHeaders(adminKey),
-      body: JSON.stringify({ season: "S9", username: name, target: name, targetUser: name })
-    });
-    data = await apiRes.json().catch(() => ({}));
-  } catch (e) {
-    alert(`API通信エラー: ${e?.message || e}`);
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  if (apiRes && apiRes.ok && data.ok !== false) {
-    showToast(`${name} を復元しました`);
-    await refreshAll();
-    return;
+  const key = req.headers["x-admin-key"] || req.body?.adminKey;
+  if (!process.env.ADMIN_API_KEY || key !== process.env.ADMIN_API_KEY) {
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
-  alert(`API失敗 (${apiRes ? apiRes.status : "no-res"}): ${JSON.stringify(data)}`);
+  const dbUrl = process.env.FIREBASE_DB_URL;
+  if (!dbUrl) {
+    return res.status(500).json({ ok: false, error: "Missing Firebase DB config" });
+  }
 
+  const body = req.body || {};
+  const username = String(body.username || body.target || body.targetUser || "").trim();
+  const reason = String(body.reason || "");
+  if (!username) {
+    return res.status(400).json({ ok: false, error: "Missing username" });
+  }
+
+  const namespace = process.env.S9_NAMESPACE || "s9";
+  const enc = encodeURIComponent(username);
   const now = Date.now();
-  const patchRes = await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ deleted: false, forceLogout: false, restoredAt: now, updatedAt: now })
-  });
-  if (!patchRes.ok) {
-    const errTxt = await patchRes.text().catch(() => "");
-    alert(`DBフォールバック失敗 (${patchRes.status}): ${errTxt}`);
-    return;
+
+  const [userDb, backupDb, forcedLogoutDb, logDb] = await Promise.all([
+    buildDbUrl(dbUrl, `${namespace}/users/${enc}`),
+    buildDbUrl(dbUrl, `${namespace}/deleted_users/${enc}`),
+    buildDbUrl(dbUrl, `${namespace}/forced_logouts/${enc}`),
+    buildDbUrl(dbUrl, `${namespace}/adminLogs`),
+  ]);
+
+  if (!userDb || !backupDb || !forcedLogoutDb || !logDb) {
+    return res.status(500).json({ ok: false, error: "Server DB credentials not configured" });
   }
-  await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
-  await writeAdminLog({ action: "restore", target: name, via: "fallback" });
-  showToast(`${name} を復元しました（DB直接）`);
-  await refreshAll();
+
+  try {
+    const [userRes, bkRes] = await Promise.all([fetch(userDb.url), fetch(backupDb.url)]);
+    const curUser = userRes.ok ? await userRes.json().catch(() => null) : null;
+    const bkUser = bkRes.ok ? await bkRes.json().catch(() => null) : null;
+
+    if (!curUser && !bkUser) {
+      return res.status(404).json({ ok: false, error: "User not found" });
+    }
+
+    const base = {
+      ...(curUser && typeof curUser === "object" ? curUser : {}),
+      ...(bkUser && typeof bkUser === "object" ? bkUser : {}),
+    };
+
+    const restored = {
+      ...base,
+      username,
+      deleted: false,
+      forceLogout: false,
+      restoredAt: now,
+      updatedAt: now,
+    };
+
+    const putRes = await fetch(userDb.url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(restored),
+    });
+    if (!putRes.ok) {
+      return res.status(502).json({ ok: false, error: "Failed to restore user" });
+    }
+
+    await Promise.all([
+      fetch(backupDb.url, { method: "DELETE" }).catch(() => {}),
+      fetch(forcedLogoutDb.url, { method: "DELETE" }).catch(() => {}),
+      fetch(logDb.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "restore_user", target: username, reason, at: now }),
+      }).catch(() => {}),
+    ]);
+
+    return res.status(200).json({ ok: true, username, deleted: false });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err?.message || "Internal error" });
+  }
 }
