@@ -76,15 +76,24 @@
       border: 1px solid var(--line); border-radius: 2px; font-size: 0.82rem;
     }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+
+    .chip-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+    .chip {
+      padding: 4px 8px; font-size: 0.68rem; border-radius: 2px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+      cursor: pointer; touch-action: manipulation;
+    }
+    .chip:hover { border-color: var(--brass); color: var(--brass-bright); }
+    .chip.active { border-color: var(--brass); color: var(--brass-bright); background: rgba(212,178,112,0.15); }
 
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     .seg-group { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
     .seg-btn { background: var(--bg); color: var(--muted); border: none; padding: 7px 12px; font-size: 0.75rem; cursor: pointer; }
     .seg-btn.active { background: rgba(212, 178, 112, 0.18); color: var(--brass-bright); font-weight: 600; }
 
-    .user-list { max-height: 460px; overflow-y: auto; border: 1px solid var(--line); background: var(--bg); }
+    .user-list { max-height: 480px; overflow-y: auto; border: 1px solid var(--line); background: var(--bg); }
     .user-row {
       display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
       padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer;
@@ -155,14 +164,20 @@
           <span style="font-size:0.72rem; color:var(--muted);">DB: saku-royale-v2 / s9</span>
         </div>
         <div class="grid-2" style="margin-bottom:0;">
-          <div class="row">
-            <input type="number" id="jpSetInput" class="input" style="flex:1;" placeholder="JP残高を設定" />
-            <button class="btn btn-brass" onclick="setJackpotPool()">JP設定</button>
-            <button class="btn" onclick="resetJackpotPool()">初期値(100万)</button>
+          <div>
+            <div class="row">
+              <input type="number" id="jpSetInput" class="input" style="flex:1;" placeholder="JP残高を設定" />
+              <button class="btn btn-brass" onclick="setJackpotPool()">JP設定</button>
+              <button class="btn" onclick="resetJackpotPool()">初期値(100万)</button>
+            </div>
+            <div class="chip-row" id="jpPresetChips"></div>
           </div>
-          <div class="row">
-            <input type="number" id="jpCapInput" class="input" style="flex:1;" placeholder="JP上限を設定" />
-            <button class="btn" onclick="setJackpotCap()">上限設定</button>
+          <div>
+            <div class="row">
+              <input type="number" id="jpCapInput" class="input" style="flex:1;" placeholder="JP上限を設定" />
+              <button class="btn" onclick="setJackpotCap()">上限設定</button>
+            </div>
+            <div class="chip-row" id="jpCapPresetChips"></div>
           </div>
         </div>
       </section>
@@ -204,12 +219,24 @@
           </div>
 
           <div class="field">
-            <label>残高・ランク直接設定（対象: 選択ユーザー）</label>
-            <div class="grid-2" style="gap:8px; margin-bottom:8px;">
-              <input type="number" id="setCoinInput" class="input" placeholder="COIN" />
-              <input type="number" id="setVaultInput" class="input" placeholder="BANK" />
-              <input type="number" id="setCreditInput" class="input" placeholder="CREDIT" />
-              <input type="number" id="setRankInput" class="input" min="0" max="30" placeholder="Rank (転生)" />
+            <label>残高・ランク直接設定（タップで加算 / 固定）</label>
+            <div class="grid-2" style="gap:10px; margin-bottom:8px;">
+              <div>
+                <input type="number" id="setCoinInput" class="input" placeholder="COIN" />
+                <div class="chip-row" data-target="setCoinInput" data-presets="0,100000,1000000,10000000,100000000"></div>
+              </div>
+              <div>
+                <input type="number" id="setVaultInput" class="input" placeholder="BANK" />
+                <div class="chip-row" data-target="setVaultInput" data-presets="0,1000000,10000000,100000000,1000000000"></div>
+              </div>
+              <div>
+                <input type="number" id="setCreditInput" class="input" placeholder="CREDIT" />
+                <div class="chip-row" data-target="setCreditInput" data-presets="0,100,1000,10000,100000"></div>
+              </div>
+              <div>
+                <input type="number" id="setRankInput" class="input" min="0" max="30" placeholder="Rank (転生)" />
+                <div class="chip-row" data-target="setRankInput" data-mode="set" data-presets="0,1,3,5,8,12"></div>
+              </div>
             </div>
             <div class="row">
               <label style="display:flex; align-items:center; gap:6px; font-size:0.76rem; cursor:pointer;">
@@ -223,13 +250,13 @@
           <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
 
           <div class="field">
-            <label>配布 / 減算（ギフト通知あり）</label>
+            <label>配布 / 減算（タップで金額セット）</label>
             <div class="row" style="margin-bottom:8px;">
               <select id="giftScope" style="width:auto;">
                 <option value="personal">選択ユーザーのみ</option>
                 <option value="all">全員へ配布</option>
               </select>
-              <select id="giftCurrency" style="width:auto;">
+              <select id="giftCurrency" style="width:auto;" onchange="renderGiftChips()">
                 <option value="coin">COIN</option>
                 <option value="credit">CREDIT</option>
               </select>
@@ -240,6 +267,7 @@
               </select>
               <input type="number" id="giftAmount" class="input" style="width:130px;" placeholder="数量" />
             </div>
+            <div class="chip-row" id="giftPresetChips" style="margin-bottom:8px;"></div>
             <div class="row">
               <input type="text" id="giftQuote" class="input" style="flex:1;" placeholder="メッセージ（任意）" />
               <button class="btn btn-brass" onclick="sendGift()">実行</button>
@@ -279,6 +307,64 @@
       return Math.floor(v).toLocaleString();
     }
 
+    function shortLabel(n) {
+      if (n === 0) return "0";
+      if (n >= 1e9) return (n / 1e9) + "B";
+      if (n >= 1e6) return (n / 1e6) + "M";
+      if (n >= 1e3) return (n / 1e3) + "K";
+      return String(n);
+    }
+
+    function initTapChips() {
+      document.querySelectorAll(".chip-row[data-target]").forEach(row => {
+        const targetId = row.dataset.target;
+        const mode = row.dataset.mode || "add";
+        const vals = (row.dataset.presets || "").split(",").map(Number);
+        row.innerHTML = vals.map(v => {
+          const txt = mode === "set" ? `R${v}` : (v === 0 ? "0" : `+${shortLabel(v)}`);
+          return `<button type="button" class="chip" onclick="applyInputPreset('${targetId}', ${v}, '${mode}')">${txt}</button>`;
+        }).join("");
+      });
+
+      const jpRow = document.getElementById("jpPresetChips");
+      jpRow.innerHTML = [1e6, 1e7, 1e8, 1e9, 1e10].map(v =>
+        `<button type="button" class="chip" onclick="document.getElementById('jpSetInput').value=${v}">${shortLabel(v)}</button>`
+      ).join("");
+
+      const capRow = document.getElementById("jpCapPresetChips");
+      capRow.innerHTML = [1e9, 1e10, 1e11, 1e12].map(v =>
+        `<button type="button" class="chip" onclick="document.getElementById('jpCapInput').value=${v}">${shortLabel(v)}</button>`
+      ).join("");
+
+      renderGiftChips();
+    }
+
+    function applyInputPreset(targetId, val, mode) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (mode === "set" || val === 0) {
+        el.value = val;
+      } else {
+        const cur = Number(el.value || 0);
+        el.value = (Number.isFinite(cur) ? cur : 0) + val;
+      }
+    }
+
+    function renderGiftChips() {
+      const cur = document.getElementById("giftCurrency").value;
+      const presets = cur === "credit" ? [10, 100, 1000, 10000, 100000] : [10000, 100000, 1000000, 10000000, 100000000, 1000000000];
+      const box = document.getElementById("giftPresetChips");
+      const activeAmt = Number(document.getElementById("giftAmount").value || 0);
+      box.innerHTML = presets.map(v =>
+        `<button type="button" class="chip ${activeAmt === v ? "active" : ""}" onclick="setGiftAmount(${v})">${shortLabel(v)}</button>`
+      ).join("") + `<button type="button" class="chip" onclick="setGiftAmount(0)">クリア</button>`;
+    }
+
+    function setGiftAmount(v) {
+      document.getElementById("giftAmount").value = v || "";
+      renderGiftChips();
+    }
+
     async function adminLogin() {
       const key = (document.getElementById("adminKeyInput").value || "").trim();
       if (!key) { alert("パスコードを入力してください。"); return; }
@@ -306,6 +392,7 @@
       document.getElementById("loginCard").style.display = "none";
       document.getElementById("consoleRoot").style.display = "block";
       document.getElementById("topActions").style.display = "flex";
+      initTapChips();
       refreshAll();
       clearInterval(pollTimer);
       pollTimer = setInterval(refreshAll, 5000);
@@ -335,8 +422,8 @@
         usersMap = (uObj && typeof uObj === "object") ? uObj : {};
         deletedArchiveMap = (dObj && typeof dObj === "object") ? dObj : {};
 
-        if (typeof jpVal === "number") document.getElementById("jpSetInput").value = jpVal;
-        if (typeof capVal === "number") document.getElementById("jpCapInput").value = capVal;
+        if (typeof jpVal === "number" && !document.activeElement?.id?.startsWith("jp")) document.getElementById("jpSetInput").value = jpVal;
+        if (typeof capVal === "number" && !document.activeElement?.id?.startsWith("jp")) document.getElementById("jpCapInput").value = capVal;
 
         document.getElementById("adminStatusText").textContent = "同期済 " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         renderUserList();
@@ -354,7 +441,7 @@
         const activeRec = usersMap[name];
         const archRec = deletedArchiveMap[name];
         const isDeleted = !!(activeRec?.deleted) || (!activeRec && !!archRec);
-        const rec = { ...(archRec || {}), ...(activeRec || {}), username: name, _deleted: isDeleted, _fromArchive: !activeRec && !!archRec };
+        const rec = { ...(archRec || {}), ...(activeRec || {}), username: name, _deleted: isDeleted };
         out.push(rec);
       }
       return out.sort((a, b) => (a._deleted === b._deleted ? a.username.localeCompare(b.username) : (a._deleted ? 1 : -1)));
@@ -437,23 +524,13 @@
       if (!name) return;
       const base = { ...(deletedArchiveMap[name] || {}), ...(usersMap[name] || {}) };
       if (!base.username) base.username = name;
-      const restored = {
-        ...base,
-        deleted: false,
-        deletedAt: null,
-        forceLogout: false,
-        restoredAt: Date.now(),
-        updatedAt: Date.now()
-      };
+      const restored = { ...base, deleted: false, deletedAt: null, forceLogout: false, restoredAt: Date.now(), updatedAt: Date.now() };
       await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(restored)
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(restored)
       });
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
       await fetch(`${DB_URL}/live_gifts.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ from: "saku", scope: "personal", target: name, mode: "set", currency: "coin", amount: 0, quote: "【通知】アカウントが復活しました", at: Date.now() })
       }).catch(() => {});
       showToast(`${name} を復活しました`);
@@ -467,14 +544,10 @@
       const cur = usersMap[name] || deletedArchiveMap[name] || { username: name };
       const archived = { ...cur, username: name, deleted: true, deletedAt: Date.now(), updatedAt: Date.now() };
       await fetch(`${DB_URL}/deleted_users/${encodeURIComponent(name)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(archived)
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(archived)
       });
       await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deleted: true, deletedAt: Date.now(), updatedAt: Date.now() })
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, deletedAt: Date.now(), updatedAt: Date.now() })
       });
       showToast(`${name} を削除しました`);
       await refreshAll();
@@ -485,9 +558,7 @@
     async function forceLogoutSelectedUser() {
       if (!selectedUsername) return;
       await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(selectedUsername)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now() })
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at: Date.now() })
       });
       showToast(`${selectedUsername} を強制ログアウトしました`);
     }
@@ -506,9 +577,7 @@
         updatedAt: Date.now()
       };
       await fetch(`${DB_URL}/users/${encodeURIComponent(selectedUsername)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       });
       showToast(`${selectedUsername} を保存しました`);
       await refreshAll();
@@ -556,25 +625,13 @@
         const prev = Number(cur[field] || 0);
         const next = mode === "set" ? amount : mode === "sub" ? prev - amount : prev + amount;
         await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ [field]: next, updatedAt: Date.now() })
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [field]: next, updatedAt: Date.now() })
         });
       }
 
       await fetch(`${DB_URL}/live_gifts.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "saku",
-          scope,
-          target: scope === "all" ? "全員" : selectedUsername,
-          mode,
-          currency,
-          amount,
-          quote,
-          at: Date.now()
-        })
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "saku", scope, target: scope === "all" ? "全員" : selectedUsername, mode, currency, amount, quote, at: Date.now() })
       });
 
       showToast("配布を実行しました");
