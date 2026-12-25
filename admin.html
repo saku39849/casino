@@ -381,7 +381,6 @@
           alert(msg);
           return;
         }
-        await writeAdminLog({ action: "balance", scope, target: scope === "all" ? "全員" : target, currency, mode, amount: amt, reason: quote, via: "api" });
         showToast(`送信完了: ${label}`);
         await refreshAll();
       } catch (err) {
@@ -479,7 +478,6 @@
       }).catch(() => null);
       const data = apiRes ? await apiRes.json().catch(() => ({})) : {};
       if (apiRes && apiRes.ok && data.ok !== false) {
-        await writeAdminLog({ action: "restore", target: name, via: "api" });
         showToast(`${name} を復元しました`);
         await refreshAll();
         return;
