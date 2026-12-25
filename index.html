@@ -484,10 +484,19 @@
     let lastWinAmount = 0, lastWinUnit = "COIN";
     let soundOn = true, authMode = "register", actionBusy = false;
     let sessionLoginAt = Date.now();
-    let chatDmTarget = "", chatMessages = [];
+    let chatDmTarget = "", chatMessages = [], chatDraft = "";
     let chatLastSentAt = 0, chatTimeoutUntil = 0, chatLastSeenTs = Date.now(), chatHasUnread = false;
     let slotFastSpin = localStorage.getItem("saku_slot_fast_s9") === "1";
     let publicUsersCache = {};
+    let lastRenderedChatSignature = "";
+
+    function isUserTyping() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+      return !!el.isContentEditable;
+    }
 
     function resetLocalDeviceData() {
       if (!confirm("この端末のS9データをすべて初期化しますか？")) return;
@@ -520,6 +529,10 @@
     }
 
     function isAdjutant(u = getUserObj()) { return !!(u && (u.subAdmin === true || u.role === "SUB_ADMIN")); }
+    function isPrivilegedNoJp(u = getUserObj(), username = session?.username) {
+      const name = String(username || u?.username || "").toLowerCase();
+      return name === RESERVED_ADMIN_NAME || isAdjutant(u);
+    }
     function clampBalance(n, allowNeg = false) {
       const v = Number(n);
       if (!Number.isFinite(v)) return 0;
@@ -581,9 +594,10 @@
       if (!Number.isInteger(abs)) return sign + abs.toLocaleString(undefined, { maximumFractionDigits: 2 });
       return sign + Math.floor(abs).toLocaleString();
     }
-    function toggleAbbr() { abbrMode = !abbrMode; localStorage.setItem("saku_abbr_s9", abbrMode ? "1" : "0"); syncHud(); if (session) renderCurrentGame(); }
+    function toggleAbbr() { abbrMode = !abbrMode; localStorage.setItem("saku_abbr_s9", abbrMode ? "1" : "0"); syncHud(); if (session && !isUserTyping()) renderCurrentGame(); }
 
     function addToJackpotPool(delta) {
+      if (isPrivilegedNoJp()) return;
       const next = jpPool + Math.max(0, Number(delta) || 0);
       if (next >= jpCap) {
         jpPool = INITIAL_JP;
@@ -785,10 +799,6 @@
             return;
           }
           if (remoteUser && remoteUser.deleted) {
-            if (remoteUser.pwHash && remoteUser.pwHash !== pwHash) {
-              alert("削除済みアカウントのパスワードが一致しません。");
-              return;
-            }
             users[username] = {
               ...remoteUser,
               username,
@@ -806,13 +816,17 @@
             fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ season: "S9", userId: username, username, status: "created", at: now }) }).catch(() => {});
           }
         } else {
-          if (remoteUser && remoteUser.deleted) {
-            alert("このアカウントは削除済みです。新規登録タブから同一パスワードで復活できます。");
+          const target = (remoteUser && !remoteUser.deleted) ? remoteUser : (localUser && !localUser.deleted ? localUser : null);
+          if (!target) {
+            alert(remoteUser && remoteUser.deleted ? "このアカウントは削除済みです。新規登録タブから再登録（復活）してください。" : "そのユーザー名は見つかりません。新規登録から作成してください。");
             return;
           }
-          const target = (remoteUser && !remoteUser.deleted) ? remoteUser : (localUser && !localUser.deleted ? localUser : null);
-          if (!target || target.pwHash !== pwHash) {
-            alert("ユーザー名またはパスワードが一致しません。");
+          if (!target.pwHash) {
+            alert("パスワード情報が未設定のアカウントです。新規登録タブから再設定してください。");
+            return;
+          }
+          if (target.pwHash !== pwHash) {
+            alert("パスワードが一致しません。");
             return;
           }
           users[username] = { ...target, username, deleted: false, credits: roundCredit(target.credits || 0), subAdmin: !!target.subAdmin, online: true, forceLogout: false, lastLoginAt: now, updatedAt: now };
@@ -885,6 +899,7 @@
           });
           publicUsersCache = clean;
           if (currentGame === "bank") updateBankDynamic();
+          if (currentGame === "chat") syncChatTargetSelect();
         }
       } catch (_) {}
     }
@@ -902,7 +917,13 @@
         const list = obj && typeof obj === "object" ? Object.entries(obj).map(([id, m]) => ({ id, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)) : [];
         const newest = list.length ? (list[list.length - 1].at || 0) : 0;
         if (currentGame !== "chat" && newest > chatLastSeenTs && list[list.length - 1]?.from !== session.username) { chatHasUnread = true; syncHud(); }
-        if (currentGame === "chat") { chatLastSeenTs = Math.max(chatLastSeenTs, newest); chatHasUnread = false; chatMessages = list; renderChatLog(); }
+        if (currentGame === "chat") {
+          chatLastSeenTs = Math.max(chatLastSeenTs, newest);
+          chatHasUnread = false;
+          chatMessages = list;
+          renderChatLog();
+          syncChatInputState();
+        }
       } catch (_) {}
     }
 
@@ -918,7 +939,14 @@
         const jwObj = await jwRes.json();
         if (jwObj && typeof jwObj === "object") {
           for (const [k, ev] of Object.entries(jwObj)) {
-            if (!seenJpKeys.has(k) && ev && Number(ev.at || 0) >= PAGE_ENTERED_AT - 1500) { seenJpKeys.add(k); showJpBanner(ev.winner || "PLAYER", ev.amount || 0); burstGold(90); }
+            if (!seenJpKeys.has(k) && ev && Number(ev.at || 0) >= PAGE_ENTERED_AT - 1500) {
+              seenJpKeys.add(k);
+              const evUser = publicUsersCache[ev.winner];
+              if (!isPrivilegedNoJp(evUser, ev.winner)) {
+                showJpBanner(ev.winner || "PLAYER", ev.amount || 0);
+                burstGold(90);
+              }
+            }
           }
         }
         await fetchPublicUsers();
@@ -980,7 +1008,7 @@
         await fetchChatData();
       } catch (_) {}
     }
-    setInterval(pollRealtimeSync, 2400);
+    setInterval(pollRealtimeSync, 3200);
 
     function renderAuthGate(reason = "") {
       document.getElementById("stage").innerHTML = `
@@ -1041,6 +1069,7 @@
     }
     function renderCurrentGame() {
       if (!session) return renderAuthGate();
+      lastRenderedChatSignature = "";
       if (currentGame === "roulette") renderRoulette();
       else if (currentGame === "blackjack") renderBlackjack();
       else if (currentGame === "slots") renderSlots();
@@ -1055,7 +1084,7 @@
 
     const canBetCoins = a => session && !getUserObj().frozen && a >= 1 && (isAdjutant() || getCoins() >= a);
     const canBetCredits = a => session && !getUserObj().frozen && a >= 1 && (isAdjutant() || getCredits() >= a);
-    function setFreeBet(v, rerender = false) { const raw = Math.floor(Number(v)); if (!Number.isFinite(raw)) return; bet = Math.max(1, raw); if (rerender) renderCurrentGame(); }
+    function setFreeBet(v, rerender = false) { const raw = Math.floor(Number(v)); if (!Number.isFinite(raw)) return; bet = Math.max(1, raw); if (rerender && !isUserTyping()) renderCurrentGame(); }
     function setMaxBet() { bet = isAdjutant() ? 1000000000 : Math.max(1, getCoins()); renderCurrentGame(); }
     function halfBet() { bet = Math.max(1, Math.floor(bet / 2)); renderCurrentGame(); }
     function doubleBet() { const cap = isAdjutant() ? 1e12 : Math.max(1, getCoins()); bet = Math.max(1, Math.min(cap, bet * 2)); renderCurrentGame(); }
@@ -1067,7 +1096,7 @@
     }
     function vipBetDock(actionHtml, disabledAll = false) {
       const chips = [1, 10, 50, 250];
-      return `<div class="bet-bar"><div class="bet-left"><input type="number" class="bet-input" value="${vipBet}" min="1" ${disabledAll?"disabled":""} oninput="vipBet=Math.max(1,Math.floor(Number(this.value)||1))" onchange="vipBet=Math.max(1,Math.floor(Number(this.value)||1));renderCurrentGame();" /><div class="chip-row">${chips.map(c => `<button class="chip ${vipBet===c?"active":""}" ${disabledAll?"disabled":""} onclick="vipBet=${c};renderCurrentGame();">${c} CR</button>`).join("")}</div></div><div style="display:flex; gap:8px; flex-wrap:wrap;">${actionHtml}</div></div>`;
+      return `<div class="bet-bar"><div class="bet-left"><input type="number" class="bet-input" value="${vipBet}" min="1" ${disabledAll?"disabled":""} oninput="vipBet=Math.max(1,Math.floor(Number(this.value)||1))" onchange="vipBet=Math.max(1,Math.floor(Number(this.value)||1));if(!isUserTyping())renderCurrentGame();" /><div class="chip-row">${chips.map(c => `<button class="chip ${vipBet===c?"active":""}" ${disabledAll?"disabled":""} onclick="vipBet=${c};renderCurrentGame();">${c} CR</button>`).join("")}</div></div><div style="display:flex; gap:8px; flex-wrap:wrap;">${actionHtml}</div></div>`;
     }
 
     /* 1. ROULETTE */
@@ -1227,15 +1256,18 @@
       lineDefs.forEach(coords => { const s0 = grid[coords[0][0]][coords[0][1]], s1 = grid[coords[1][0]][coords[1][1]], s2 = grid[coords[2][0]][coords[2][1]]; if (s0===s1 && s1===s2) { mult += SLOT_SYMBOLS[s0].m; slotWinCells.push(...coords); } });
       const isAllCrown = slotCrownStage === 3 || grid.every(col => col.every(sym => sym === "CROWN"));
       let win = mult > 0 ? scaledCoinPayout(slotBetSnap * mult) : 0;
-      if (isAllCrown) {
+      const noJp = isPrivilegedNoJp();
+      if (isAllCrown && !noJp) {
         const jpWon = Math.min(jpCap, Math.max(INITIAL_JP, jpPool)); win += jpWon; jpPool = INITIAL_JP;
         localStorage.setItem(JP_POOL_KEY, String(jpPool));
         fetch(`${DB_URL}/jackpot.json`, { method:"PUT", body:String(INITIAL_JP) }).catch(()=>{});
         fetch(`${DB_URL}/live_jackpots.json`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ winner: session?.username || "PLAYER", amount: jpWon, at: Date.now() }) }).catch(()=>{});
         showJpBanner(session?.username || "PLAYER", jpWon); burstGold(140);
+      } else if (isAllCrown && noJp) {
+        burstGold(90);
       }
-      if (win > 0) { addDeltaCoins(win, true, isAllCrown ? "JACKPOT" : `${mult || 1}x`); bumpQuest("wins",1); }
-      slotSpinning = false; slotReach = false; slotMsg = isAllCrown ? `JACKPOT！！+${fmtNum(win)}` : (win > 0 ? `当たり +${fmtNum(win)}` : "不成立");
+      if (win > 0) { addDeltaCoins(win, true, (isAllCrown && !noJp) ? "JACKPOT" : `${mult || 1}x`); bumpQuest("wins",1); }
+      slotSpinning = false; slotReach = false; slotMsg = (isAllCrown && !noJp) ? `JACKPOT！！+${fmtNum(win)}` : (isAllCrown && noJp ? `王冠9個揃い（JP対象外） +${fmtNum(win)}` : (win > 0 ? `当たり +${fmtNum(win)}` : "不成立"));
       renderSlots();
     }
 
@@ -1577,12 +1609,13 @@
           : `<div style="font-size:0.76rem; color:var(--muted);">読み込み中...</div>`;
       }
       const tSel = document.getElementById("transferTargetSelect");
-      if (tSel) {
+      if (tSel && document.activeElement !== tSel) {
         const curVal = tSel.value;
         const targets = allEntries.map(u => u.username).filter(n => n !== session?.username);
-        tSel.innerHTML = targets.length
+        const nextHtml = targets.length
           ? targets.map(n => `<option value="${escapeHtml(n)}" ${n === curVal ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")
           : `<option value="">相手なし</option>`;
+        if (tSel.innerHTML !== nextHtml) tSel.innerHTML = nextHtml;
       }
     }
     function renderBank() {
@@ -1660,29 +1693,56 @@
     }
 
     /* 10. PRIVATE DM ONLY CHAT */
-    function setChatDmTarget(name) { chatDmTarget = name; fetchChatData(); }
+    function setChatDmTarget(name) { chatDmTarget = name; lastRenderedChatSignature = ""; fetchChatData(); }
+    function syncChatTargetSelect() {
+      const sel = document.getElementById("chatTargetSelect");
+      if (!sel || document.activeElement === sel) return;
+      const others = Object.keys(publicUsersCache).filter(k => k && k !== "Guest" && k !== session?.username);
+      if (!chatDmTarget && others.length) chatDmTarget = others[0];
+      const nextHtml = others.length
+        ? others.map(n => `<option value="${escapeHtml(n)}" ${n === chatDmTarget ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")
+        : `<option value="">相手なし</option>`;
+      if (sel.innerHTML !== nextHtml) sel.innerHTML = nextHtml;
+      if (chatDmTarget && others.includes(chatDmTarget)) sel.value = chatDmTarget;
+    }
+    function syncChatInputState() {
+      const inp = document.getElementById("chatInput");
+      const btn = document.getElementById("chatSendBtn");
+      if (!inp || !btn) return;
+      const toRemain = Math.max(0, Math.ceil((chatTimeoutUntil - Date.now()) / 1000));
+      const disabled = toRemain > 0 || !chatDmTarget;
+      inp.disabled = disabled;
+      btn.disabled = disabled;
+      inp.placeholder = toRemain > 0 ? `タイムアウト中（残り ${toRemain}秒）` : "個人メッセージを入力（最大140文字）";
+      if (document.activeElement !== inp && inp.value !== chatDraft) inp.value = chatDraft;
+    }
     function renderChat() {
       const others = Object.keys(publicUsersCache).filter(k => k && k !== "Guest" && k !== session?.username);
       if (!chatDmTarget && others.length) chatDmTarget = others[0];
       const toRemain = Math.max(0, Math.ceil((chatTimeoutUntil - Date.now()) / 1000));
+      lastRenderedChatSignature = "";
       document.getElementById("stage").innerHTML = `
         <div class="card-head"><h2 class="card-title serif">個人チャット (DM)</h2><span class="card-note">1対1ルーム専用</span></div>
         <div class="chat-tabs">
           <span class="card-note">相手を選択:</span>
-          <select class="input" style="width:auto; min-width:190px; margin:0;" onchange="setChatDmTarget(this.value)">
+          <select id="chatTargetSelect" class="input" style="width:auto; min-width:190px; margin:0;" onchange="setChatDmTarget(this.value)">
             ${others.length ? others.map(n => `<option value="${escapeHtml(n)}" ${n === chatDmTarget ? "selected" : ""}>${escapeHtml(n)}</option>`).join("") : `<option value="">相手なし</option>`}
           </select>
         </div>
         <div class="chat-log" id="chatLogBox"></div>
         <form class="chat-form" onsubmit="event.preventDefault(); sendChatMessage();">
-          <input type="text" id="chatInput" maxlength="140" placeholder="${toRemain > 0 ? `タイムアウト中（残り ${toRemain}秒）` : "個人メッセージを入力（最大140文字）"}" ${toRemain > 0 ? "disabled" : ""} />
-          <button type="submit" class="btn btn-brass" ${toRemain > 0 ? "disabled" : ""}>送信</button>
+          <input type="text" id="chatInput" maxlength="140" value="${escapeHtml(chatDraft)}" oninput="chatDraft = this.value;" placeholder="${toRemain > 0 ? `タイムアウト中（残り ${toRemain}秒）` : "個人メッセージを入力（最大140文字）"}" ${toRemain > 0 || !chatDmTarget ? "disabled" : ""} />
+          <button type="submit" id="chatSendBtn" class="btn btn-brass" ${toRemain > 0 || !chatDmTarget ? "disabled" : ""}>送信</button>
         </form>`;
       renderChatLog(); fetchChatData();
     }
     function renderChatLog() {
       const box = document.getElementById("chatLogBox"); if (!box) return;
+      const sig = `${chatDmTarget}|${chatMessages.map(m => `${m.id}:${m.from}:${m.at}:${m.text}`).join(";")}`;
+      if (sig === lastRenderedChatSignature) return;
+      lastRenderedChatSignature = sig;
       if (!chatMessages.length) { box.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:40px;">まだメッセージはありません</div>`; return; }
+      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       box.innerHTML = chatMessages.map(m => {
         const isMe = m.from === session?.username, t = m.at ? new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
         const uObj = publicUsersCache[m.from] || (isMe ? getUserObj() : {});
@@ -1691,21 +1751,21 @@
         const frameCls = getRankInfo(senderRank, senderAdj).frame;
         return `<div class="chat-msg ${isMe ? "me" : ""} ${frameCls}"><div class="chat-meta"><span><strong>${escapeHtml(m.from || "?")}</strong>${renderRankBadge(senderRank, senderAdj)} · ${t}</span>${isMe ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteChatMessage('${escapeJsAttr(m.id)}')">削除</button>` : ""}</div><div class="chat-text">${escapeHtml(m.text || "")}</div></div>`;
       }).join("");
-      box.scrollTop = box.scrollHeight;
+      if (nearBottom || chatMessages[chatMessages.length - 1]?.from === session?.username) box.scrollTop = box.scrollHeight;
     }
     async function sendChatMessage() {
       if (!session || !chatDmTarget) return;
       const now = Date.now(); if (chatTimeoutUntil > now || now - chatLastSentAt < 1200) return;
-      const inp = document.getElementById("chatInput"); const text = (inp?.value || "").trim();
+      const inp = document.getElementById("chatInput"); const text = (inp?.value ?? chatDraft).trim();
       if (!text) return;
-      chatLastSentAt = now; inp.value = "";
+      chatLastSentAt = now; chatDraft = ""; if (inp) inp.value = "";
       const path = `${DB_URL}/chat_dm/${dmPairKey(session.username, chatDmTarget)}.json`;
       try { await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: session.username, text, at: now }) }); await fetchChatData(); } catch (_) {}
     }
     async function deleteChatMessage(msgId) {
       if (!session || !msgId || !chatDmTarget) return;
       const path = `${DB_URL}/chat_dm/${dmPairKey(session.username, chatDmTarget)}/${encodeURIComponent(msgId)}.json`;
-      try { await fetch(path, { method: "DELETE" }); chatMessages = chatMessages.filter(m => m.id !== msgId); renderChatLog(); } catch (_) {}
+      try { await fetch(path, { method: "DELETE" }); chatMessages = chatMessages.filter(m => m.id !== msgId); lastRenderedChatSignature = ""; renderChatLog(); } catch (_) {}
     }
 
     showRenamedNoticeIfNeeded();
