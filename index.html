@@ -479,8 +479,7 @@
   </div>
 
   <script>
-    // S9 (saku) 完全統一・バグ修正版
-    const DB_URL = "https://saku-casino-db-default-rtdb.firebaseio.com/s9";
+    const DB_URL = "https://saku-royale-v2-default-rtdb.firebaseio.com/s9";
     const RESERVED_ADMIN_NAME = "saku";
     const INFINITE_CAP = 1e300;
     const CREDIT_RATE = 1000;
@@ -669,7 +668,7 @@
     }
     function showGiftToast(from, target, amount, mode, quote, scope, unit = "coin") {
       const el = document.getElementById("giftToast"); if (!el) return;
-      const uLabel = unit === "credit" ? "CR" : unit === "vault" ? "BANK" : unit === "prestige" ? "RANK" : "コイン";
+      const uLabel = unit === "credit" ? "CR" : "コイン";
       const tag = scope === "all" ? "全員" : "個人";
       const isStatus = String(quote || "").startsWith("【通知】");
       const amtText = isStatus ? String(quote).replace(/^【通知】/, "") : (mode === "set" ? `${uLabel}を ${fmtNum(amount)} に設定` : (mode === "sub" ? `-${fmtNum(amount)} ${uLabel}` : `+${fmtNum(amount)} ${uLabel} 配布`));
@@ -941,41 +940,6 @@
       } catch (_) {}
     }
 
-    async function syncMyRemoteUser(me, remoteMe = null) {
-      const curRemote = remoteMe || await fetch(`${DB_URL}/users/${encodeURIComponent(me)}.json`, { cache: "no-store" }).then(r => r.json()).catch(() => null);
-      if (!curRemote) return null;
-      if (curRemote.deleted) {
-        const users = loadUsers(); delete users[me]; saveLocalUsers(users);
-        logoutAccount("アカウントが削除されました。");
-        return null;
-      }
-      const users = loadUsers();
-      const prev = users[me] || {};
-      const nextSubAdmin = !!curRemote.subAdmin;
-      const changed =
-        Number(curRemote.updatedAt || 0) !== Number(prev.updatedAt || 0) ||
-        nextSubAdmin !== isAdjutant(prev) ||
-        Number(curRemote.coins ?? 0) !== Number(prev.coins ?? 0) ||
-        Number(curRemote.vault ?? 0) !== Number(prev.vault ?? 0) ||
-        roundCredit(curRemote.credits ?? 0) !== roundCredit(prev.credits ?? 0) ||
-        Number(curRemote.prestige ?? 0) !== Number(prev.prestige ?? 0);
-      if (changed) {
-        users[me] = {
-          ...prev,
-          ...curRemote,
-          subAdmin: nextSubAdmin,
-          coins: nextSubAdmin ? INFINITE_CAP : Number(curRemote.coins ?? prev.coins ?? 0),
-          vault: nextSubAdmin ? INFINITE_CAP : Number(curRemote.vault ?? prev.vault ?? 0),
-          credits: nextSubAdmin ? INFINITE_CAP : roundCredit(curRemote.credits ?? prev.credits ?? 0),
-          prestige: Number(curRemote.prestige ?? prev.prestige ?? 0)
-        };
-        saveLocalUsers(users);
-        syncHud();
-        if (currentGame === "bank") updateBankDynamic();
-      }
-      return curRemote;
-    }
-
     async function pollRealtimeSync() {
       try {
         const [jpRes, capRes, jwRes] = await Promise.all([
@@ -995,8 +959,8 @@
         if (!session) return;
         const me = session.username;
         const [fl, remoteMe] = await Promise.all([
-          fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(me)}.json`, { cache: "no-store" }).then(r => r.json()).catch(() => null),
-          fetch(`${DB_URL}/users/${encodeURIComponent(me)}.json`, { cache: "no-store" }).then(r => r.json()).catch(() => null)
+          (await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(me)}.json`, { cache: "no-store" })).json(),
+          (await fetch(`${DB_URL}/users/${encodeURIComponent(me)}.json`, { cache: "no-store" })).json()
         ]);
         if (fl && Number(fl.at || 0) >= sessionLoginAt - 2000) {
           const users = loadUsers(); delete users[me]; saveLocalUsers(users);
@@ -1004,20 +968,32 @@
           logoutAccount(fl.renamedTo ? `名前が「${fl.renamedTo}」に変更されました。` : (fl.deleted ? "管理者によりアカウントが削除されました。" : "管理者により強制ログアウトされました。"));
           return;
         }
-        if (!await syncMyRemoteUser(me, remoteMe)) return;
-
-        const gObj = await fetch(`${DB_URL}/live_gifts.json?orderBy="$key"&limitToLast=6`, { cache: "no-store" }).then(r => r.json()).catch(() => null);
+        if (remoteMe && remoteMe.deleted) { const users = loadUsers(); delete users[me]; saveLocalUsers(users); logoutAccount("アカウントが削除されました。"); return; }
+        if (remoteMe && (Number(remoteMe.updatedAt || 0) > Number(getUserObj().updatedAt || 0) || !!remoteMe.subAdmin !== isAdjutant())) {
+          const users = loadUsers();
+          const prev = users[me] || {};
+          const nextSubAdmin = !!remoteMe.subAdmin;
+          users[me] = {
+            ...prev,
+            ...remoteMe,
+            subAdmin: nextSubAdmin,
+            coins: nextSubAdmin ? INFINITE_CAP : Number(remoteMe.coins ?? prev.coins ?? 0),
+            vault: nextSubAdmin ? INFINITE_CAP : Number(remoteMe.vault ?? prev.vault ?? 0),
+            credits: nextSubAdmin ? INFINITE_CAP : roundCredit(remoteMe.credits ?? prev.credits ?? 0)
+          };
+          saveLocalUsers(users); syncHud();
+          if (currentGame === "bank") updateBankDynamic();
+        }
+        const gObj = await (await fetch(`${DB_URL}/live_gifts.json?orderBy="$key"&limitToLast=8`, { cache: "no-store" })).json();
         if (gObj && typeof gObj === "object") {
-          let matchedGift = false;
+          const meLower = me.toLowerCase();
           for (const [gid, g] of Object.entries(gObj)) {
-            if (seenGiftKeys.has(gid) || !g || Number(g.at || 0) < PAGE_ENTERED_AT - 1500) continue;
-            if (!(g.scope === "all" || g.target === me)) continue;
+            if (seenGiftKeys.has(gid) || !g || Number(g.at || 0) < PAGE_ENTERED_AT - 5000) continue;
+            if (!(g.scope === "all" || String(g.target || "").toLowerCase() === meLower)) continue;
             seenGiftKeys.add(gid);
-            matchedGift = true;
             showGiftToast(g.from || "saku", g.scope === "all" ? "全員" : g.target, g.amount || 0, g.mode || "add", g.quote || "", g.scope || "personal", g.currency || "coin");
             burstGold(36);
           }
-          if (matchedGift) await syncMyRemoteUser(me);
         }
         await fetchChatData();
       } catch (_) {}
@@ -1344,7 +1320,7 @@
 
     let vipBusy = false;
 
-    /* 5. VIP HIGH & LOW (Rank 3) - プール永続化 */
+    /* 5. VIP HIGH & LOW (Rank 3) */
     let hlCard = drawCard(), hlStreak = 0, hlPoolCr = Number(localStorage.getItem(HL_POOL_KEY) || 0) || 0, hlMsg = "次のカードが HIGH か LOW か予想してください（同数はプッシュ）";
     function saveHlPool() { localStorage.setItem(HL_POOL_KEY, String(roundCredit(hlPoolCr))); }
     function cardVal(c) { return c.r === "A" ? 1 : c.r === "2" ? 2 : c.r === "3" ? 3 : c.r === "4" ? 4 : c.r === "5" ? 5 : c.r === "6" ? 6 : c.r === "7" ? 7 : c.r === "8" ? 8 : c.r === "9" ? 9 : c.r === "10" ? 10 : c.r === "J" ? 11 : c.r === "Q" ? 12 : 13; }
@@ -1561,7 +1537,6 @@
           alert(`${target} に ${fmtNum(amt)} コインを譲渡しました。`);
           return;
         }
-        // フォールバック（ローカル/静的環境向け）
         const remoteTarget = await (await fetch(`${DB_URL}/users/${encodeURIComponent(target)}.json`, { cache: "no-store" })).json();
         if (!remoteTarget || remoteTarget.deleted) { alert("相手アカウントが見つかりません。"); return; }
         const targetNextCoins = remoteTarget.subAdmin ? INFINITE_CAP : clampBalance(Number(remoteTarget.coins || 0) + amt, true);
@@ -1759,3 +1734,4 @@
   </script>
 </body>
 </html>
+```[cite: 10, 11]
