@@ -8,34 +8,30 @@
     :root {
       --bg: #07090d;
       --surface: #0e1218;
-      --surface-2: #151b24;
+      --surface-2: #141a23;
       --ink: #eceae4;
       --muted: #8b9099;
       --brass: #d4b270;
       --brass-bright: #f2dfb3;
-      --line: rgba(236, 234, 228, 0.12);
+      --brass-soft: rgba(212, 178, 112, 0.30);
+      --line: rgba(236, 234, 228, 0.11);
       --crimson: #9f2a3c;
       --jade: #246b56;
     }
 
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      min-height: 100dvh;
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 178, 112, 0.11), transparent 62%),
-        var(--bg);
+      margin: 0; min-height: 100dvh;
+      background: radial-gradient(ellipse 75% 40% at 50% -8%, rgba(212, 178, 112, 0.10), transparent 65%), var(--bg);
       color: var(--ink);
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
       font-variant-numeric: tabular-nums;
     }
-
     .serif { font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; letter-spacing: 0.08em; }
 
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(7, 9, 13, 0.94); backdrop-filter: blur(12px);
+      background: rgba(7, 9, 13, 0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
@@ -43,74 +39,83 @@
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand-title { font-size: 1rem; color: var(--brass); font-weight: 600; }
-    .brand-tag { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.14em; }
+    .brand-title { font-size: 1.05rem; color: var(--brass); font-weight: 500; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.12em; }
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 16px; }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 16px 16px 64px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      padding: 18px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 2px;
+      padding: 18px; margin-bottom: 16px;
     }
     .card-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
     }
-    .card-title { margin: 0; font-size: 1rem; color: var(--brass-bright); font-weight: 500; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-    .stat { background: var(--bg); border: 1px solid var(--line); padding: 12px 14px; }
-    .stat span { display: block; font-size: 0.66rem; color: var(--muted); letter-spacing: 0.1em; }
-    .stat strong { font-size: 1.15rem; color: var(--brass-bright); }
-
-    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    .input, select, textarea {
-      width: 100%; padding: 8px 10px; margin-bottom: 10px;
-      background: var(--bg); color: var(--ink); border: 1px solid var(--line);
-      border-radius: 2px; font-size: 0.84rem;
-    }
+    .card-title { margin: 0; font-size: 0.98rem; font-weight: 500; color: var(--brass-bright); }
 
     .btn {
       appearance: none; background: transparent; color: var(--ink);
       border: 1px solid var(--line); border-radius: 2px;
       padding: 7px 12px; font-size: 0.76rem; cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
     .btn:hover:not(:disabled) { border-color: var(--brass); color: var(--brass-bright); }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .btn-brass {
-      border-color: var(--brass); color: var(--brass-bright);
-      background: linear-gradient(180deg, rgba(212,178,112,0.16), rgba(212,178,112,0.05));
-    }
+    .btn-brass { border-color: var(--brass); color: var(--brass-bright); background: rgba(212, 178, 112, 0.10); }
     .btn-brass:hover:not(:disabled) { background: var(--brass); color: var(--bg); }
-    .btn-danger { border-color: rgba(159,42,60,0.7); color: #e8a4ae; }
-    .btn-danger:hover:not(:disabled) { background: rgba(159,42,60,0.24); }
-    .btn-xs { padding: 4px 8px; font-size: 0.7rem; }
+    .btn-jade { border-color: rgba(36, 107, 86, 0.8); color: #9be0ca; background: rgba(36, 107, 86, 0.16); }
+    .btn-jade:hover:not(:disabled) { background: rgba(36, 107, 86, 0.32); }
+    .btn-danger { border-color: rgba(159, 42, 60, 0.7); color: #e8a5b0; background: rgba(159, 42, 60, 0.12); }
+    .btn-danger:hover:not(:disabled) { background: rgba(159, 42, 60, 0.25); }
+    .btn-xs { padding: 4px 8px; font-size: 0.68rem; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
-    th { color: var(--muted); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.06em; }
-
-    .badge {
-      display: inline-block; padding: 2px 6px; font-size: 0.64rem; border-radius: 2px;
-      border: 1px solid var(--line); color: var(--muted);
+    .input, select {
+      width: 100%; padding: 8px 10px; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 2px; font-size: 0.82rem;
     }
-    .badge.adj { border-color: #ffd97d; color: #fff6dc; background: rgba(159,42,60,0.45); }
-    .badge.ok { border-color: rgba(36,107,86,0.8); color: #9ee0cb; background: rgba(36,107,86,0.2); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .seg-group { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+    .seg-btn { background: var(--bg); color: var(--muted); border: none; padding: 7px 12px; font-size: 0.75rem; cursor: pointer; }
+    .seg-btn.active { background: rgba(212, 178, 112, 0.18); color: var(--brass-bright); font-weight: 600; }
+
+    .user-list { max-height: 460px; overflow-y: auto; border: 1px solid var(--line); background: var(--bg); }
+    .user-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+      padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .user-row:hover { background: rgba(212, 178, 112, 0.05); }
+    .user-row.selected { background: rgba(212, 178, 112, 0.12); border-left: 3px solid var(--brass); }
+    .user-row.deleted { opacity: 0.85; background: rgba(159, 42, 60, 0.08); }
+    .user-name { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
+    .user-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .tag {
+      display: inline-block; padding: 1px 6px; font-size: 0.62rem; border-radius: 2px;
+      border: 1px solid var(--line); margin-left: 6px; vertical-align: middle;
+    }
+    .tag.del { border-color: rgba(159, 42, 60, 0.8); color: #f2b6c0; background: rgba(159, 42, 60, 0.2); }
+    .tag.adj { border-color: var(--brass); color: var(--brass-bright); background: rgba(212, 178, 112, 0.14); }
+    .tag.live { border-color: rgba(36, 107, 86, 0.75); color: #9be0ca; background: rgba(36, 107, 86, 0.16); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { padding: 10px; border: 1px solid var(--line); background: var(--bg); }
+    .kpi span { display: block; font-size: 0.62rem; color: var(--muted); }
+    .kpi strong { font-size: 0.92rem; color: var(--brass-bright); }
 
     .toast {
-      position: fixed; right: 18px; bottom: 18px; z-index: 60;
-      padding: 10px 16px; background: var(--surface-2);
-      border: 1px solid var(--brass); color: var(--brass-bright);
-      font-size: 0.82rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      position: fixed; right: 16px; bottom: 16px; z-index: 90;
+      padding: 10px 16px; background: var(--surface-2); border: 1px solid var(--brass);
+      color: var(--brass-bright); font-size: 0.8rem; opacity: 0; transform: translateY(8px);
+      transition: all 0.2s ease; pointer-events: none;
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .auth-box { max-width: 420px; margin: 64px auto; }
   </style>
 </head>
 <body>
@@ -119,165 +124,149 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-title serif">SAKU ROYALE ADMIN</span>
-        <span class="brand-tag">Private Salon · S9</span>
+        <span class="brand-title serif">SAKU ROYALE · ADMIN</span>
+        <span class="brand-sub">S9 Control Console</span>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span id="adminStatus" style="font-size:0.76rem; color:var(--muted);">未認証</span>
-        <button class="btn" onclick="refreshAll()">再読み込み</button>
-        <button class="btn btn-danger" id="logoutBtn" style="display:none;" onclick="logoutAdmin()">ログアウト</button>
+      <div class="row" id="topActions" style="display:none;">
+        <span id="adminStatusText" style="font-size:0.74rem; color:var(--muted);">同期中...</span>
+        <button class="btn" onclick="refreshAll()">手動更新</button>
+        <button class="btn btn-danger" onclick="adminLogout()">ログアウト</button>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="card" id="loginCard">
+  <main class="shell">
+    <section class="card auth-box" id="loginCard">
       <div class="card-head">
-        <h1 class="card-title serif">管理者ログイン (saku)</h1>
-        <span style="font-size:0.72rem; color:var(--muted);">S9 Realtime Database 連動</span>
+        <h1 class="card-title serif">管理者ログイン</h1>
+        <span style="font-size:0.72rem; color:var(--muted);">S9</span>
       </div>
-      <div style="max-width:420px;">
-        <label for="adminPass">管理者パスワード</label>
-        <input type="password" id="adminPass" class="input" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') loginAdmin()" />
-        <button class="btn btn-brass" onclick="loginAdmin()">認証して開く</button>
+      <div class="field">
+        <label>管理者パスコード / キー</label>
+        <input type="password" id="adminKeyInput" class="input" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter') adminLogin()" />
       </div>
+      <button class="btn btn-brass" style="width:100%;" onclick="adminLogin()">コンソールを開く</button>
     </section>
 
-    <div id="consoleBody" style="display:none; flex-direction:column; gap:16px;">
-      <section class="grid-3">
-        <div class="stat"><span>登録ユーザー数</span><strong id="statUsers">0</strong></div>
-        <div class="stat"><span>JACKPOT プール</span><strong id="statJp">0</strong></div>
-        <div class="stat"><span>JACKPOT 上限</span><strong id="statJpCap">0</strong></div>
+    <div id="consoleRoot" style="display:none;">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title serif">ジャックポット・全体操作</h2>
+          <span style="font-size:0.72rem; color:var(--muted);">DB: saku-royale-v2 / s9</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="row">
+            <input type="number" id="jpSetInput" class="input" style="flex:1;" placeholder="JP残高を設定" />
+            <button class="btn btn-brass" onclick="setJackpotPool()">JP設定</button>
+            <button class="btn" onclick="resetJackpotPool()">初期値(100万)</button>
+          </div>
+          <div class="row">
+            <input type="number" id="jpCapInput" class="input" style="flex:1;" placeholder="JP上限を設定" />
+            <button class="btn" onclick="setJackpotCap()">上限設定</button>
+          </div>
+        </div>
       </section>
 
-      <section class="grid-2">
-        <div class="card">
-          <div class="card-head"><h2 class="card-title serif">コイン / クレジット配布・操作</h2></div>
-          <label for="giftScope">配布範囲</label>
-          <select id="giftScope" onchange="toggleGiftTarget()">
-            <option value="personal">個人指定</option>
-            <option value="all">全員</option>
-          </select>
+      <div class="grid-2">
+        <section class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <h2 class="card-title serif">アカウント一覧（復活対応）</h2>
+            <span id="userCounts" style="font-size:0.72rem; color:var(--muted);">0件</span>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="searchInput" class="input" style="flex:1; min-width:160px;" placeholder="ユーザー名で検索..." oninput="renderUserList()" />
+            <div class="seg-group">
+              <button class="seg-btn active" id="filterAll" onclick="setFilter('all')">すべて</button>
+              <button class="seg-btn" id="filterActive" onclick="setFilter('active')">稼働中</button>
+              <button class="seg-btn" id="filterDeleted" onclick="setFilter('deleted')">削除済み・復活対象</button>
+            </div>
+          </div>
+          <div class="user-list" id="userListBox"></div>
+        </section>
 
-          <div id="giftTargetWrap">
-            <label for="giftTarget">対象ユーザー</label>
-            <select id="giftTarget"></select>
+        <section class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <h2 class="card-title serif">選択中アカウント操作</h2>
+            <span id="selectedNameBadge" style="font-size:0.78rem; color:var(--brass-bright);">未選択</span>
           </div>
 
-          <div class="grid-2">
-            <div>
-              <label for="giftCurrency">通貨</label>
-              <select id="giftCurrency">
-                <option value="coin">COIN</option>
-                <option value="credit">CREDIT (CR)</option>
-              </select>
+          <div class="kpi-grid">
+            <div class="kpi"><span>COIN</span><strong id="kpiCoin">0</strong></div>
+            <div class="kpi"><span>BANK</span><strong id="kpiVault">0</strong></div>
+            <div class="kpi"><span>CREDIT</span><strong id="kpiCredit">0</strong></div>
+            <div class="kpi"><span>RANK</span><strong id="kpiRank">R0</strong></div>
+          </div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-jade" id="restoreBtn" onclick="restoreSelectedUser()" disabled>アカウントを復活</button>
+            <button class="btn" id="forceLogoutBtn" onclick="forceLogoutSelectedUser()" disabled>強制ログアウト</button>
+            <button class="btn btn-danger" id="deleteBtn" onclick="softDeleteSelectedUser()" disabled>削除（退避）</button>
+          </div>
+
+          <div class="field">
+            <label>残高・ランク直接設定（対象: 選択ユーザー）</label>
+            <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+              <input type="number" id="setCoinInput" class="input" placeholder="COIN" />
+              <input type="number" id="setVaultInput" class="input" placeholder="BANK" />
+              <input type="number" id="setCreditInput" class="input" placeholder="CREDIT" />
+              <input type="number" id="setRankInput" class="input" min="0" max="30" placeholder="Rank (転生)" />
             </div>
-            <div>
-              <label for="giftMode">操作モード</label>
-              <select id="giftMode">
+            <div class="row">
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.76rem; cursor:pointer;">
+                <input type="checkbox" id="setSubAdminCheck" />
+                <span>副官（∞）にする</span>
+              </label>
+              <button class="btn btn-brass" style="margin-left:auto;" id="saveUserBtn" onclick="saveSelectedUser()" disabled>保存して反映</button>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
+
+          <div class="field">
+            <label>配布 / 減算（ギフト通知あり）</label>
+            <div class="row" style="margin-bottom:8px;">
+              <select id="giftScope" style="width:auto;">
+                <option value="personal">選択ユーザーのみ</option>
+                <option value="all">全員へ配布</option>
+              </select>
+              <select id="giftCurrency" style="width:auto;">
+                <option value="coin">COIN</option>
+                <option value="credit">CREDIT</option>
+              </select>
+              <select id="giftMode" style="width:auto;">
                 <option value="add">加算 (+)</option>
                 <option value="sub">減算 (-)</option>
                 <option value="set">固定設定 (=)</option>
               </select>
+              <input type="number" id="giftAmount" class="input" style="width:130px;" placeholder="数量" />
+            </div>
+            <div class="row">
+              <input type="text" id="giftQuote" class="input" style="flex:1;" placeholder="メッセージ（任意）" />
+              <button class="btn btn-brass" onclick="sendGift()">実行</button>
             </div>
           </div>
-
-          <label for="giftAmount">数量</label>
-          <input type="number" id="giftAmount" class="input" value="100000" min="0" />
-
-          <label for="giftQuote">通知メッセージ（任意）</label>
-          <input type="text" id="giftQuote" class="input" placeholder="例: S9 配布ボーナス" maxlength="80" />
-
-          <button class="btn btn-brass" style="width:100%;" onclick="executeGift()">配布・反映を実行</button>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h2 class="card-title serif">ジャックポット設定</h2></div>
-          <label for="jpPoolInput">現在の JACKPOT プール</label>
-          <input type="number" id="jpPoolInput" class="input" min="0" />
-
-          <label for="jpCapInput">JACKPOT 上限 (CAP)</label>
-          <input type="number" id="jpCapInput" class="input" min="1000000" />
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-brass" style="flex:1;" onclick="saveJackpotConfig()">JP設定を保存</button>
-            <button class="btn" onclick="resetJackpotPool()">初期値に戻す</button>
-          </div>
-
-          <div class="card-head" style="margin-top:18px;"><h2 class="card-title serif">ユーザー名変更・強制ログアウト</h2></div>
-          <label for="renameTarget">対象ユーザー</label>
-          <select id="renameTarget"></select>
-          <label for="renameNewName">新しいユーザー名（2〜24文字・記号不可）</label>
-          <input type="text" id="renameNewName" class="input" maxlength="24" placeholder="新しい名前" />
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-brass" style="flex:1;" onclick="adminRenameUser()">名前変更＋移行</button>
-            <button class="btn btn-danger" onclick="forceLogoutUser()">強制ログアウト</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title serif">ユーザー管理</h2>
-          <input type="text" id="userSearch" class="input" style="max-width:240px; margin:0;" placeholder="ユーザー名で検索..." oninput="renderUsersTable()" />
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ユーザー名</th>
-                <th>種別</th>
-                <th>Rank</th>
-                <th>COIN</th>
-                <th>BANK</th>
-                <th>CREDIT</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="usersTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title serif">別垢事前確認ログ (verifications)</h2>
-          <button class="btn btn-danger btn-xs" onclick="clearVerifications()">全削除</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>日時</th>
-                <th>招待コード</th>
-                <th>申告数</th>
-                <th>選択アカウント</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="verifTbody"></tbody>
-          </table>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   </main>
 
   <script>
     const DB_URL = "https://saku-royale-v2-default-rtdb.firebaseio.com/s9";
-    const ADMIN_AUTH_KEY = "saku_royale_admin_s9";
+    const ADMIN_SESSION_KEY = "saku_admin_authed_s9";
     const INFINITE_CAP = 1e300;
-    const INITIAL_JP = 1000000;
 
-    let adminPassHash = sessionStorage.getItem(ADMIN_AUTH_KEY) || "";
     let usersMap = {};
-    let verifMap = {};
+    let deletedArchiveMap = {};
+    let selectedUsername = "";
+    let listFilter = "all";
+    let pollTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function escapeHtml(s) {
@@ -290,317 +279,309 @@
       return Math.floor(v).toLocaleString();
     }
 
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function loginAdmin() {
-      const pw = document.getElementById("adminPass").value;
-      if (!pw) return;
-      const hash = await sha256(pw);
+    async function adminLogin() {
+      const key = (document.getElementById("adminKeyInput").value || "").trim();
+      if (!key) { alert("パスコードを入力してください。"); return; }
       try {
-        const res = await fetch(`${DB_URL}/admin/passHash.json`, { cache: "no-store" });
-        const remoteHash = await res.json();
-        if (remoteHash && remoteHash !== hash) {
-          alert("パスワードが一致しません。");
+        const res = await fetch(`${DB_URL}/admin_config.json`, { cache: "no-store" });
+        const cfg = await res.json();
+        if (cfg && cfg.passcode && String(cfg.passcode) !== key) {
+          alert("パスコードが一致しません。");
           return;
         }
-        if (!remoteHash) {
-          await fetch(`${DB_URL}/admin/passHash.json`, { method: "PUT", body: JSON.stringify(hash) });
-        }
-        adminPassHash = hash;
-        sessionStorage.setItem(ADMIN_AUTH_KEY, hash);
-        applyAuthUi(true);
-        await refreshAll();
-        showToast("管理者としてログインしました");
-      } catch (_) {
-        alert("通信エラーが発生しました。");
-      }
+      } catch (_) {}
+      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      showConsole();
     }
 
-    function logoutAdmin() {
-      adminPassHash = "";
-      sessionStorage.removeItem(ADMIN_AUTH_KEY);
-      applyAuthUi(false);
+    function adminLogout() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      clearInterval(pollTimer);
+      document.getElementById("consoleRoot").style.display = "none";
+      document.getElementById("topActions").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
     }
 
-    function applyAuthUi(ok) {
-      document.getElementById("loginCard").style.display = ok ? "none" : "block";
-      document.getElementById("consoleBody").style.display = ok ? "flex" : "none";
-      document.getElementById("logoutBtn").style.display = ok ? "inline-block" : "none";
-      document.getElementById("adminStatus").textContent = ok ? "saku (認証済)" : "未認証";
+    function showConsole() {
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("consoleRoot").style.display = "block";
+      document.getElementById("topActions").style.display = "flex";
+      refreshAll();
+      clearInterval(pollTimer);
+      pollTimer = setInterval(refreshAll, 5000);
+    }
+
+    function setFilter(f) {
+      listFilter = f;
+      ["all", "active", "deleted"].forEach(k => {
+        document.getElementById("filter" + k[0].toUpperCase() + k.slice(1))?.classList.toggle("active", k === f);
+      });
+      renderUserList();
     }
 
     async function refreshAll() {
-      if (!adminPassHash) return;
       try {
-        const [uRes, jpRes, capRes, vRes] = await Promise.all([
+        const [uRes, dRes, jpRes, capRes] = await Promise.all([
           fetch(`${DB_URL}/users.json`, { cache: "no-store" }),
+          fetch(`${DB_URL}/deleted_users.json`, { cache: "no-store" }),
           fetch(`${DB_URL}/jackpot.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/jackpot_cap.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/verifications.json`, { cache: "no-store" })
+          fetch(`${DB_URL}/jackpot_cap.json`, { cache: "no-store" })
         ]);
         const uObj = await uRes.json();
-        const jpVal = Number((await jpRes.json()) ?? INITIAL_JP);
-        const capVal = Number((await capRes.json()) ?? 100000000000);
-        const vObj = await vRes.json();
+        const dObj = await dRes.json();
+        const jpVal = await jpRes.json();
+        const capVal = await capRes.json();
 
         usersMap = (uObj && typeof uObj === "object") ? uObj : {};
-        verifMap = (vObj && typeof vObj === "object") ? vObj : {};
+        deletedArchiveMap = (dObj && typeof dObj === "object") ? dObj : {};
 
-        const activeUsers = Object.entries(usersMap).filter(([k, v]) => k && k !== "Guest" && v && !v.deleted);
-        document.getElementById("statUsers").textContent = String(activeUsers.length);
-        document.getElementById("statJp").textContent = fmt(jpVal);
-        document.getElementById("statJpCap").textContent = fmt(capVal);
-        document.getElementById("jpPoolInput").value = Math.floor(jpVal);
-        document.getElementById("jpCapInput").value = Math.floor(capVal);
+        if (typeof jpVal === "number") document.getElementById("jpSetInput").value = jpVal;
+        if (typeof capVal === "number") document.getElementById("jpCapInput").value = capVal;
 
-        populateUserSelects(activeUsers.map(([k]) => k));
-        renderUsersTable();
-        renderVerifTable();
-      } catch (_) {
-        showToast("データ取得に失敗しました");
+        document.getElementById("adminStatusText").textContent = "同期済 " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        renderUserList();
+        renderSelectedInspector();
+      } catch (e) {
+        document.getElementById("adminStatusText").textContent = "通信エラー";
       }
     }
 
-    function populateUserSelects(names) {
-      const opts = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-      const gSel = document.getElementById("giftTarget");
-      const rSel = document.getElementById("renameTarget");
-      const gPrev = gSel.value, rPrev = rSel.value;
-      gSel.innerHTML = opts || `<option value="">対象なし</option>`;
-      rSel.innerHTML = opts || `<option value="">対象なし</option>`;
-      if (gPrev && names.includes(gPrev)) gSel.value = gPrev;
-      if (rPrev && names.includes(rPrev)) rSel.value = rPrev;
+    function getCombinedUsers() {
+      const names = new Set([...Object.keys(usersMap), ...Object.keys(deletedArchiveMap)]);
+      const out = [];
+      for (const name of names) {
+        if (!name || name === "Guest") continue;
+        const activeRec = usersMap[name];
+        const archRec = deletedArchiveMap[name];
+        const isDeleted = !!(activeRec?.deleted) || (!activeRec && !!archRec);
+        const rec = { ...(archRec || {}), ...(activeRec || {}), username: name, _deleted: isDeleted, _fromArchive: !activeRec && !!archRec };
+        out.push(rec);
+      }
+      return out.sort((a, b) => (a._deleted === b._deleted ? a.username.localeCompare(b.username) : (a._deleted ? 1 : -1)));
     }
 
-    function toggleGiftTarget() {
-      const scope = document.getElementById("giftScope").value;
-      document.getElementById("giftTargetWrap").style.display = scope === "all" ? "none" : "block";
+    function renderUserList() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const all = getCombinedUsers();
+      const filtered = all.filter(u => {
+        if (listFilter === "active" && u._deleted) return false;
+        if (listFilter === "deleted" && !u._deleted) return false;
+        if (q && !u.username.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const delCount = all.filter(u => u._deleted).length;
+      document.getElementById("userCounts").textContent = `全${all.length}件 / 削除済${delCount}件`;
+
+      const box = document.getElementById("userListBox");
+      if (!filtered.length) {
+        box.innerHTML = `<div style="padding:20px; text-align:center; color:var(--muted); font-size:0.8rem;">該当アカウントがありません</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(u => {
+        const isSel = u.username === selectedUsername;
+        const tags = [
+          u._deleted ? `<span class="tag del">削除済</span>` : `<span class="tag live">稼働中</span>`,
+          u.subAdmin ? `<span class="tag adj">副官∞</span>` : ""
+        ].join("");
+        return `
+          <div class="user-row ${isSel ? "selected" : ""} ${u._deleted ? "deleted" : ""}" onclick="selectUser('${escapeHtml(u.username)}')">
+            <div>
+              <div class="user-name">${escapeHtml(u.username)}${tags}</div>
+              <div class="user-meta">R${Number(u.prestige || 0)} · COIN ${fmt(u.coins || 0)} · BANK ${fmt(u.vault || 0)} · CR ${fmt(u.credits || 0)}</div>
+            </div>
+            <div class="row" onclick="event.stopPropagation();">
+              ${u._deleted ? `<button class="btn btn-jade btn-xs" onclick="restoreUser('${escapeHtml(u.username)}')">復活</button>` : `<button class="btn btn-danger btn-xs" onclick="softDeleteUser('${escapeHtml(u.username)}')">削除</button>`}
+            </div>
+          </div>`;
+      }).join("");
     }
 
-    async function executeGift() {
+    function selectUser(name) {
+      selectedUsername = name;
+      renderUserList();
+      renderSelectedInspector();
+    }
+
+    function renderSelectedInspector() {
+      const all = getCombinedUsers();
+      const u = all.find(x => x.username === selectedUsername);
+      const disabled = !u;
+      ["restoreBtn", "forceLogoutBtn", "deleteBtn", "saveUserBtn"].forEach(id => {
+        document.getElementById(id).disabled = disabled;
+      });
+      if (!u) {
+        document.getElementById("selectedNameBadge").textContent = "未選択";
+        document.getElementById("kpiCoin").textContent = "0";
+        document.getElementById("kpiVault").textContent = "0";
+        document.getElementById("kpiCredit").textContent = "0";
+        document.getElementById("kpiRank").textContent = "R0";
+        return;
+      }
+      document.getElementById("selectedNameBadge").textContent = `${u.username} ${u._deleted ? "(削除済)" : "(稼働中)"}`;
+      document.getElementById("kpiCoin").textContent = fmt(u.coins || 0);
+      document.getElementById("kpiVault").textContent = fmt(u.vault || 0);
+      document.getElementById("kpiCredit").textContent = fmt(u.credits || 0);
+      document.getElementById("kpiRank").textContent = `R${Number(u.prestige || 0)}`;
+
+      document.getElementById("setCoinInput").value = u.subAdmin ? "" : (u.coins ?? 0);
+      document.getElementById("setVaultInput").value = u.subAdmin ? "" : (u.vault ?? 0);
+      document.getElementById("setCreditInput").value = u.subAdmin ? "" : (u.credits ?? 0);
+      document.getElementById("setRankInput").value = u.prestige ?? 0;
+      document.getElementById("setSubAdminCheck").checked = !!u.subAdmin;
+      document.getElementById("restoreBtn").disabled = !u._deleted;
+    }
+
+    async function restoreUser(name) {
+      if (!name) return;
+      const base = { ...(deletedArchiveMap[name] || {}), ...(usersMap[name] || {}) };
+      if (!base.username) base.username = name;
+      const restored = {
+        ...base,
+        deleted: false,
+        deletedAt: null,
+        forceLogout: false,
+        restoredAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(restored)
+      });
+      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, { method: "DELETE" }).catch(() => {});
+      await fetch(`${DB_URL}/live_gifts.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "saku", scope: "personal", target: name, mode: "set", currency: "coin", amount: 0, quote: "【通知】アカウントが復活しました", at: Date.now() })
+      }).catch(() => {});
+      showToast(`${name} を復活しました`);
+      await refreshAll();
+    }
+
+    function restoreSelectedUser() { if (selectedUsername) restoreUser(selectedUsername); }
+
+    async function softDeleteUser(name) {
+      if (!name || !confirm(`${name} を削除（退避）しますか？復活から復元できます。`)) return;
+      const cur = usersMap[name] || deletedArchiveMap[name] || { username: name };
+      const archived = { ...cur, username: name, deleted: true, deletedAt: Date.now(), updatedAt: Date.now() };
+      await fetch(`${DB_URL}/deleted_users/${encodeURIComponent(name)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(archived)
+      });
+      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deleted: true, deletedAt: Date.now(), updatedAt: Date.now() })
+      });
+      showToast(`${name} を削除しました`);
+      await refreshAll();
+    }
+
+    function softDeleteSelectedUser() { if (selectedUsername) softDeleteUser(selectedUsername); }
+
+    async function forceLogoutSelectedUser() {
+      if (!selectedUsername) return;
+      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(selectedUsername)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ at: Date.now() })
+      });
+      showToast(`${selectedUsername} を強制ログアウトしました`);
+    }
+
+    async function saveSelectedUser() {
+      if (!selectedUsername) return;
+      const isSub = document.getElementById("setSubAdminCheck").checked;
+      const payload = {
+        subAdmin: isSub,
+        role: isSub ? "SUB_ADMIN" : "USER",
+        prestige: Math.max(0, Number(document.getElementById("setRankInput").value || 0)),
+        coins: isSub ? INFINITE_CAP : Number(document.getElementById("setCoinInput").value || 0),
+        vault: isSub ? INFINITE_CAP : Number(document.getElementById("setVaultInput").value || 0),
+        credits: isSub ? INFINITE_CAP : Number(document.getElementById("setCreditInput").value || 0),
+        deleted: false,
+        updatedAt: Date.now()
+      };
+      await fetch(`${DB_URL}/users/${encodeURIComponent(selectedUsername)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      showToast(`${selectedUsername} を保存しました`);
+      await refreshAll();
+    }
+
+    async function setJackpotPool() {
+      const v = Number(document.getElementById("jpSetInput").value);
+      if (!Number.isFinite(v) || v < 0) return;
+      await fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(Math.floor(v)) });
+      showToast("ジャックポットを更新しました");
+      await refreshAll();
+    }
+
+    async function resetJackpotPool() {
+      await fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: "1000000" });
+      showToast("ジャックポットを1,000,000に戻しました");
+      await refreshAll();
+    }
+
+    async function setJackpotCap() {
+      const v = Number(document.getElementById("jpCapInput").value);
+      if (!Number.isFinite(v) || v < 1000000) return;
+      await fetch(`${DB_URL}/jackpot_cap.json`, { method: "PUT", body: String(Math.floor(v)) });
+      showToast("ジャックポット上限を更新しました");
+      await refreshAll();
+    }
+
+    async function sendGift() {
       const scope = document.getElementById("giftScope").value;
-      const target = document.getElementById("giftTarget").value;
       const currency = document.getElementById("giftCurrency").value;
       const mode = document.getElementById("giftMode").value;
       const amount = Number(document.getElementById("giftAmount").value || 0);
-      const quote = document.getElementById("giftQuote").value.trim();
-      const field = currency === "credit" ? "credits" : "coins";
-      const now = Date.now();
-
-      if (!Number.isFinite(amount) || amount < 0) {
-        alert("数量を正しく入力してください。");
-        return;
-      }
+      const quote = (document.getElementById("giftQuote").value || "").trim();
+      if (!Number.isFinite(amount) || amount < 0) { alert("数量を入力してください。"); return; }
+      if (scope === "personal" && !selectedUsername) { alert("対象ユーザーを選択してください。"); return; }
 
       const targets = scope === "all"
-        ? Object.entries(usersMap).filter(([k, v]) => k && k !== "Guest" && v && !v.deleted).map(([k]) => k)
-        : (target ? [target] : []);
+        ? Object.keys(usersMap).filter(k => k && k !== "Guest" && !usersMap[k]?.deleted)
+        : [selectedUsername];
 
-      if (!targets.length) {
-        alert("対象ユーザーがありません。");
-        return;
-      }
-
+      const field = currency === "credit" ? "credits" : "coins";
       for (const name of targets) {
         const cur = usersMap[name] || {};
         if (cur.subAdmin) continue;
-        const base = Number(cur[field] || 0);
-        let nextVal = base;
-        if (mode === "add") nextVal = base + amount;
-        else if (mode === "sub") nextVal = base - amount;
-        else nextVal = amount;
-
+        const prev = Number(cur[field] || 0);
+        const next = mode === "set" ? amount : mode === "sub" ? prev - amount : prev + amount;
         await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ [field]: nextVal, updatedAt: now })
+          body: JSON.stringify({ [field]: next, updatedAt: Date.now() })
         });
       }
 
       await fetch(`${DB_URL}/live_gifts.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "saku", scope, target: scope === "all" ? "全員" : target, currency, mode, amount, quote, at: now })
-      });
-
-      showToast("配布・反映を完了しました");
-      await refreshAll();
-    }
-
-    async function saveJackpotConfig() {
-      const pool = Math.max(0, Number(document.getElementById("jpPoolInput").value || 0));
-      const cap = Math.max(INITIAL_JP, Number(document.getElementById("jpCapInput").value || INITIAL_JP));
-      await Promise.all([
-        fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(Math.min(pool, cap)) }),
-        fetch(`${DB_URL}/jackpot_cap.json`, { method: "PUT", body: String(cap) })
-      ]);
-      showToast("ジャックポット設定を保存しました");
-      await refreshAll();
-    }
-
-    async function resetJackpotPool() {
-      await fetch(`${DB_URL}/jackpot.json`, { method: "PUT", body: String(INITIAL_JP) });
-      showToast("ジャックポットを初期値に戻しました");
-      await refreshAll();
-    }
-
-    async function adminRenameUser() {
-      const oldName = document.getElementById("renameTarget").value;
-      const newName = document.getElementById("renameNewName").value.trim();
-      if (!oldName || !newName || oldName === newName) return;
-      if (!/^[A-Za-z0-9_\-ぁ-んァ-ヶ一-龠ー]{2,24}$/.test(newName) || newName.toLowerCase() === "saku") {
-        alert("名前が不正です（2〜24文字・記号不可・saku禁止）。");
-        return;
-      }
-      const cur = usersMap[oldName];
-      if (!cur) return;
-      const now = Date.now();
-      await fetch(`${DB_URL}/users/${encodeURIComponent(newName)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...cur, username: newName, updatedAt: now })
-      });
-      await fetch(`${DB_URL}/users/${encodeURIComponent(oldName)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deleted: true, updatedAt: now })
-      });
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(oldName)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ renamedTo: newName, at: now })
-      });
-      document.getElementById("renameNewName").value = "";
-      showToast(`${oldName} → ${newName} に移行しました`);
-      await refreshAll();
-    }
-
-    async function forceLogoutUser() {
-      const name = document.getElementById("renameTarget").value;
-      if (!name) return;
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ at: Date.now() })
-      });
-      showToast(`${name} を強制ログアウトしました`);
-    }
-
-    async function toggleAdjutant(name) {
-      const u = usersMap[name];
-      if (!u) return;
-      const next = !u.subAdmin;
-      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          subAdmin: next,
-          coins: next ? INFINITE_CAP : 100000,
-          vault: next ? INFINITE_CAP : 0,
-          credits: next ? INFINITE_CAP : 0,
-          updatedAt: Date.now()
+          from: "saku",
+          scope,
+          target: scope === "all" ? "全員" : selectedUsername,
+          mode,
+          currency,
+          amount,
+          quote,
+          at: Date.now()
         })
       });
-      showToast(`${name} の副官権限を ${next ? "ON" : "OFF"} にしました`);
+
+      showToast("配布を実行しました");
       await refreshAll();
     }
 
-    async function stepPrestige(name, delta) {
-      const u = usersMap[name];
-      if (!u) return;
-      const nextRank = Math.max(0, Number(u.prestige || 0) + delta);
-      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prestige: nextRank, updatedAt: Date.now() })
-      });
-      showToast(`${name} を Rank ${nextRank} に変更しました`);
-      await refreshAll();
-    }
-
-    async function deleteUser(name) {
-      if (!confirm(`${name} を削除しますか？`)) return;
-      const now = Date.now();
-      await fetch(`${DB_URL}/users/${encodeURIComponent(name)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deleted: true, updatedAt: now })
-      });
-      await fetch(`${DB_URL}/forced_logouts/${encodeURIComponent(name)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deleted: true, at: now })
-      });
-      showToast(`${name} を削除しました`);
-      await refreshAll();
-    }
-
-    function renderUsersTable() {
-      const q = (document.getElementById("userSearch").value || "").trim().toLowerCase();
-      const rows = Object.entries(usersMap)
-        .filter(([k, v]) => k && k !== "Guest" && v && !v.deleted && (!q || k.toLowerCase().includes(q)))
-        .sort((a, b) => a[0].localeCompare(b[0]));
-
-      document.getElementById("usersTbody").innerHTML = rows.length
-        ? rows.map(([name, u]) => {
-            const adj = !!u.subAdmin;
-            return `
-              <tr>
-                <td><strong>${escapeHtml(name)}</strong></td>
-                <td><span class="badge ${adj ? "adj" : "ok"}">${adj ? "副官 (∞)" : "通常"}</span></td>
-                <td>R${Number(u.prestige || 0)}</td>
-                <td>${adj ? "∞" : fmt(u.coins)}</td>
-                <td>${adj ? "∞" : fmt(u.vault)}</td>
-                <td>${adj ? "∞" : fmt(u.credits)}</td>
-                <td style="display:flex; gap:4px; flex-wrap:wrap;">
-                  <button class="btn btn-xs" onclick="stepPrestige('${escapeHtml(name)}', 1)">R+1</button>
-                  <button class="btn btn-xs" onclick="stepPrestige('${escapeHtml(name)}', -1)">R-1</button>
-                  <button class="btn btn-xs btn-brass" onclick="toggleAdjutant('${escapeHtml(name)}')">${adj ? "副官解除" : "副官付与"}</button>
-                  <button class="btn btn-xs btn-danger" onclick="deleteUser('${escapeHtml(name)}')">削除</button>
-                </td>
-              </tr>`;
-          }).join("")
-        : `<tr><td colspan="7" style="color:var(--muted);">該当ユーザーなし</td></tr>`;
-    }
-
-    function renderVerifTable() {
-      const entries = Object.entries(verifMap).sort((a, b) => (b[1]?.at || 0) - (a[1]?.at || 0));
-      document.getElementById("verifTbody").innerHTML = entries.length
-        ? entries.map(([id, v]) => {
-            const dt = v?.at ? new Date(v.at).toLocaleString() : "-";
-            const list = Array.isArray(v?.selectedAccounts) ? v.selectedAccounts.join(", ") : "-";
-            return `
-              <tr>
-                <td>${escapeHtml(dt)}</td>
-                <td>${escapeHtml(v?.inviteCode || "-")}</td>
-                <td>${escapeHtml(String(v?.count || 0))}</td>
-                <td>${escapeHtml(list)}</td>
-                <td><button class="btn btn-xs btn-danger" onclick="deleteVerification('${escapeHtml(id)}')">削除</button></td>
-              </tr>`;
-          }).join("")
-        : `<tr><td colspan="5" style="color:var(--muted);">ログなし</td></tr>`;
-    }
-
-    async function deleteVerification(id) {
-      await fetch(`${DB_URL}/verifications/${encodeURIComponent(id)}.json`, { method: "DELETE" });
-      showToast("ログを削除しました");
-      await refreshAll();
-    }
-
-    async function clearVerifications() {
-      if (!confirm("別垢事前確認ログをすべて削除しますか？")) return;
-      await fetch(`${DB_URL}/verifications.json`, { method: "DELETE" });
-      showToast("全削除しました");
-      await refreshAll();
-    }
-
-    if (adminPassHash) {
-      applyAuthUi(true);
-      refreshAll();
-    }
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") showConsole();
   </script>
 </body>
 </html>
